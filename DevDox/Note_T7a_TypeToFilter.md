@@ -35,11 +35,12 @@ do not reach this handler, so text editing there is unaffected.
    trigger filtering / do not steal focus to the filter bar.
 4. Shell places (Control Panel, network) are not filtered by typing.
 
-## Open issues / follow-ups (do NOT guess — ask the user)
-- The `type_to_filter` setting is now **inert**: still written by Settings (`settings.rs:1166`,
-  `settings_view.rs:2512`) but no longer read for gating. Decide one of: (a) remove it entirely, or
-  (b) repurpose it as an opt-out ("use type-ahead selection instead of filtering"). Left in place to keep edits
-  minimal on the shared settings file until you choose.
+## Open issues / follow-ups
+- **Resolved (user choice): `type_to_filter` is now a functional opt-out, not inert.** The gate was kept and the
+  default flipped `false → true` (`settings.rs`). So: on by default = automatic filtering; toggling it OFF opts out
+  to type-ahead selection. Existing users who had `type_to_filter: false` in their config keep that choice (serde reads
+  it); only fresh installs get auto-filter on. The existing Settings label/description ("…when off, typing selects the
+  item whose name starts with those letters") already described this and was left unchanged — no i18n churn.
 - Original T7a also listed `*` focusing the filter box and Esc clearing — not implemented here; the request was
   redirected to "any character filters automatically", which supersedes the `*` special case. Esc-clear already
   works (see checklist item 2).

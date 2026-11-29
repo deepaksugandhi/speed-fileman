@@ -4288,9 +4288,9 @@ impl FolderView {
             }
         }
         let Some(ch) = ev.keystroke.key_char.as_ref().filter(|c| !c.chars().any(|c| c.is_control())) else { return };
-        // Typing filters this folder by name, automatically: any character you type goes to the filter bar and narrows the list.
-        // (was behind Settings → "Typing filters this folder", issue 106; now always on while the list has focus)
-        if !ch.is_empty() && self.location().path().is_some() && !self.picking {
+        // Typing filters this folder by name, automatically: any character you type goes to the filter bar and narrows the list. On by
+        // default (issue 106); turn "Typing filters this folder" off in Settings to fall back to type-ahead selection instead.
+        if !ch.is_empty() && cx.global::<crate::settings::Settings>().type_to_filter && self.location().path().is_some() && !self.picking {
             cx.emit(FolderEvent::StartFilter(ch.clone()));
             cx.stop_propagation();
             return;
