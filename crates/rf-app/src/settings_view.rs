@@ -1725,6 +1725,19 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         ),
         card(
             p,
+            L::PanelLeft,
+            t!("Sekme düzeni"),
+            Some(t!("Yatay: sekmeler pencerenin üstünde bir satırda. Dikey: her bölmenin solunda bir sütunda; genişliği sağ kenarından sürükleyerek ayarlanır.")),
+            dropdown(
+                "tab-layout",
+                p,
+                s.tab_layout,
+                vec![(settings::TabLayout::Horizontal, t!("Yatay").into()), (settings::TabLayout::Vertical, t!("Dikey").into())],
+                |s, v| s.tab_layout = v,
+            ),
+        ),
+        card(
+            p,
             L::Activity,
             t!("Animasyonlar"),
             Some(t!("Sekme açılırken ve kapanırken kısa geçişler. Hiçbir işi geciktirmez.")),

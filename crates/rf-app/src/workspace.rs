@@ -211,6 +211,9 @@ pub struct Workspace {
     sidebar_edge: i8,
     _sidebar_edge_task: Option<Task<()>>,
     tab_scrolled_to: [Option<usize>; 2],
+    /// The vertical tab column's scrolling (Settings > Appearance > "Tab layout"), one per pane, and the tab it last kept in view.
+    vtab_scroll: [ScrollHandle; 2],
+    vtab_scrolled_to: [Option<usize>; 2],
     /// Tab being opened with an animation: (its view, a serial so each opening animates anew).
     tab_anim: Option<(Entity<FolderView>, u64)>,
     tab_anim_serial: u64,
@@ -1063,6 +1066,8 @@ impl Workspace {
             sidebar_edge: 0,
             _sidebar_edge_task: None,
             tab_scrolled_to: [None; 2],
+            vtab_scroll: [ScrollHandle::new(), ScrollHandle::new()],
+            vtab_scrolled_to: [None; 2],
             tab_anim: None,
             tab_anim_serial: 0,
             drag_hover_tab: None,
@@ -2567,7 +2572,7 @@ impl Workspace {
                 .child(div().min_w_0().truncate().child(name))
         });
         // the tab strip: in split mode each pane draws its own (see the pane closure in render), so the titlebar keeps only a drag region here
-        let strip_el: AnyElement = if self.dual {
+        let strip_el: AnyElement = if self.dual || vertical_tabs(cx) {
             div().flex_1().min_w_0().h_full().into_any_element()
         } else {
             self.tab_strip(Side::Left, self.viewport_w - 150. - TITLEBAR_LEAD - 40., p, window, cx)
@@ -2946,6 +2951,206 @@ impl Workspace {
             None => new_tab.into_any_element(),
         };
         h_flex().flex_shrink(1.).min_w_0().h_full().items_end().child(tabs).child(new_tab).into_any_element()
+    }
+
+    /// One pane's vertical tab column (Settings > Appearance > "Tab layout": Vertical): a column at the pane's left edge whose rows are the
+    /// pane's tabs, a full-width "+" at its foot, and a 6 px handle on its right edge that sets the width (shared by both panes). The
+    /// column is the setting's width, at most half of the pane's room (width). Every handler first focuses side.
+    fn vertical_tab_strip(&mut self, side: Side, width: f32, p: &Palette, _window: &Window, cx: &mut Context<Self>) -> AnyElement {
+        let popups_open = self.popups_open(cx);
+        let pane_tabs = self.pane(side).clone();
+        let ix = side as usize;
+        let (row_id, close_id, col_id, list_id, new_tab_id) = match side {
+            Side::Left => ("vtab", "vtab-close", "vtabs", "vtabs-list", "new-tab-v"),
+            Side::Right => ("vtab-r", "vtab-close-r", "vtabs-r", "vtabs-list-r", "new-tab-v-r"),
+        };
+        let (min_w, max_w) = (crate::settings::TAB_STRIP_MIN_W, crate::settings::TAB_STRIP_MAX_W);
+        let col_w = cx.global::<crate::settings::Settings>().tab_strip_width.clamp(min_w, max_w).min(width * 0.5);
+        if self.vtab_scrolled_to[ix] != Some(pane_tabs.active) {
+            // only when the active tab changes, so manual scrolling is not fought every frame
+            self.vtab_scrolled_to[ix] = Some(pane_tabs.active);
+            self.vtab_scroll[ix].scroll_to_item(pane_tabs.active);
+        }
+        let windows_theme = cx.global::<crate::settings::Settings>().windows_file_explorer_theme;
+        let tab_path = cx.global::<crate::settings::Settings>().tab_shows_path;
+        let hints = tab_hints(&pane_tabs.tabs.iter().map(|t| t.read(cx).location().path().map(Path::to_path_buf)).collect::<Vec<_>>());
+        let accent = p.accent;
+        let drop_bg = p.selection;
+        let mut rows = Vec::with_capacity(pane_tabs.tabs.len());
+        for (i, tab) in pane_tabs.tabs.iter().enumerate() {
+            let (title, icon, location) = {
+                let view = tab.read(cx);
+                (view.title(cx), view.tab_icon(), view.location().clone())
+            };
+            let tab_dir = location.path().map(Path::to_path_buf);
+            let shell_tab_icon = if windows_theme && matches!(&location, Location::Path(_)) {
+                tab_dir.as_ref().and_then(|path| {
+                    self.images.update(cx, |images, cx| {
+                        images.shell_icon_ui(&path.to_string_lossy(), 16, cx)
+                    })
+                })
+            } else {
+                None
+            };
+            let windows_home_tab = windows_theme && matches!(&location, Location::Home);
+            // the folder's path instead of its name when Settings says so; a folder of the same name keeps its telling folder below the name
+            let path_title: Option<SharedString> = tab_dir.as_ref().filter(|_| tab_path).map(|d| d.display().to_string().into());
+            let shown: SharedString = path_title.clone().unwrap_or_else(|| title.clone().into());
+            let hint: Option<SharedString> = hints.get(i).cloned().flatten().filter(|_| path_title.is_none()).map(|h| format!("@{h}").into());
+            let active = i == pane_tabs.active;
+            let drag = TabDrag { side, ix: i, title: title.clone().into() };
+            let row = h_flex()
+                .id((row_id, i))
+                .group("tab")
+                .w_full()
+                .min_h(px(28.))
+                .pl_3()
+                .pr_1()
+                .gap_2()
+                .items_center()
+                .rounded(theme::RADIUS)
+                .text_sm()
+                .when(active, |d| d.bg(p.tab_active))
+                .when(!active, |d| d.text_color(p.text_secondary).hover(|s| s.bg(p.hover)))
+                .child(match shell_tab_icon {
+                    Some(image) => img(image).size(px(14.)).flex_shrink_0().into_any_element(),
+                    None if windows_home_tab => crate::icons::windows_home_icon(px(14.)),
+                    None => Icon::new(icon).size(px(14.)).flex_shrink_0().text_color(if active { accent } else { p.text_secondary }).into_any_element(),
+                })
+                .child(
+                    v_flex()
+                        .flex_1()
+                        .min_w_0()
+                        .overflow_hidden()
+                        .py(px(4.))
+                        // the name on up to two lines, the telling folder under it in a lighter colour
+                        .child(div().min_w_0().overflow_hidden().line_clamp(2).when(path_title.is_some(), |d| d.text_xs()).child(shown.clone()))
+                        .when_some(hint, |d, h| d.child(div().min_w_0().truncate().text_xs().text_color(p.text_tertiary).child(h))),
+                )
+                // the folder's whole path on hover
+                .when_some(tab_dir.clone().filter(|_| !popups_open), |d, dir| {
+                    let path = dir.display().to_string();
+                    d.tooltip(move |w, cx| gpui_kit::component::tooltip::Tooltip::new(path.clone()).build(w, cx))
+                })
+                .child(
+                    div()
+                        .id((close_id, i))
+                        .size(px(22.))
+                        .flex_shrink_0()
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .rounded(theme::RADIUS_SM)
+                        .when(!active, |d| d.invisible())
+                        .group_hover("tab", |s| s.visible())
+                        .hover(|s| s.bg(p.pressed))
+                        .child(Icon::new(L::X).size(px(12.)))
+                        // the press stays with the x (as in tab_strip)
+                        .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                        .on_click(cx.listener(move |this, _, window, cx| {
+                            cx.stop_propagation();
+                            this.focus_side(side);
+                            this.close_tab(i, window, cx);
+                        })),
+                )
+                .on_mouse_down(
+                    MouseButton::Left,
+                    cx.listener(move |this, _: &MouseDownEvent, window, cx| {
+                        // Keep the title bar from turning a tab drag into a window move.
+                        cx.stop_propagation();
+                        this.focus_side(side);
+                        this.activate(i, window, cx)
+                    }),
+                )
+                .on_mouse_down(
+                    MouseButton::Middle,
+                    cx.listener(move |this, _: &MouseDownEvent, window, cx| { this.focus_side(side); this.close_tab(i, window, cx) }),
+                )
+                .on_mouse_down(
+                    MouseButton::Right,
+                    cx.listener(move |this, _: &MouseDownEvent, window, cx| { this.focus_side(side); this.tab_menu(i, window, cx) }),
+                )
+                // files dragged over a tab and held there switch to it (Explorer / Files)
+                .on_drag_move::<ExternalPaths>(cx.listener(move |this, ev: &DragMoveEvent<ExternalPaths>, window, cx| {
+                    let over = ev.bounds.contains(&ev.event.position);
+                    if over {
+                        this.focus_side(side);
+                    }
+                    this.drag_over_tab(i, over, window, cx);
+                }))
+                .on_drag(drag, |d: &TabDrag, _, _, cx| cx.new(|_| d.clone()))
+                // a drop marker above the tab (no glass in this column, so the box may take a border)
+                .drag_over::<TabDrag>(move |s, _, _, _| s.border_t_2().border_color(accent))
+                .on_drop(cx.listener(move |this, d: &TabDrag, window, cx| if d.side == side {
+                    this.focus_side(side);
+                    this.move_tab(d.ix, i, window, cx);
+                }))
+                .when_some(tab_dir, |d, dir| {
+                    d.drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(drop_bg))
+                        .on_drag_move::<ExternalPaths>(crate::folder_view::drop_effect_over(dir.clone()))
+                        .on_drop(move |paths: &ExternalPaths, _, cx| drop_files(paths, dir.clone(), cx))
+                });
+            rows.push(row);
+        }
+        // the rows scroll; the "+" stays at the foot, outside the scrolling list
+        let list = v_flex()
+            .id(list_id)
+            .flex_1()
+            .min_h_0()
+            .w_full()
+            .overflow_y_scroll()
+            .track_scroll(&self.vtab_scroll[ix])
+            .children(rows);
+        let new_tab = div()
+            .id(new_tab_id)
+            .w_full()
+            .h(px(28.))
+            .flex_shrink_0()
+            .flex()
+            .items_center()
+            .justify_center()
+            .text_color(p.text_secondary)
+            .hover(|s| s.bg(p.hover))
+            .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new(t!("Yeni sekme  (Ctrl+T)")).build(w, cx))
+            .child(Icon::new(L::Plus).size(px(14.)))
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .on_click(cx.listener(move |this, _, window, cx| {
+                this.focus_side(side);
+                this.open_new_tab(window, cx)
+            }));
+        // the handle on the right edge: dragged, it sets the width live (both columns follow); released, the setting is written
+        let handle = div()
+            .id(("vtabs-resize", ix))
+            .absolute()
+            .top_0()
+            .bottom_0()
+            .right_0()
+            .w(px(6.))
+            .cursor_col_resize()
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .on_drag(ResizeTabStrip, |_, _, _, cx| cx.new(|_| ResizeGhost))
+            .on_mouse_up(MouseButton::Left, |_, _, cx| persist_tab_strip_width(cx));
+        // the width is the pointer's distance from the column's left edge, which does not move while it is dragged
+        v_flex()
+            .id(col_id)
+            .relative()
+            .w(px(col_w))
+            .h_full()
+            .flex_shrink_0()
+            .min_h_0()
+            .bg(p.titlebar_bg)
+            .border_r_1()
+            .border_color(p.divider)
+            .on_drag_move::<ResizeTabStrip>(cx.listener(move |_, e: &DragMoveEvent<ResizeTabStrip>, _, cx| {
+                let w = (f32::from(e.event.position.x) - f32::from(e.bounds.left())).clamp(min_w, max_w);
+                if (w - cx.global::<crate::settings::Settings>().tab_strip_width).abs() > 0.5 {
+                    crate::settings::update_live(cx, |s| s.tab_strip_width = w);
+                }
+            }))
+            .child(list)
+            .child(new_tab)
+            .child(handle)
+            .into_any_element()
     }
 
     /// Live pane resize; the width is kept in settings (written with the next session save).
@@ -5089,6 +5294,21 @@ const PREVIEW_MAX: f32 = 2400.;
 struct ResizeSidebar;
 #[derive(Clone)]
 struct ResizePreview;
+/// The right edge of the vertical tab column: dragged, it sets the column's width.
+#[derive(Clone)]
+struct ResizeTabStrip;
+
+/// Whether the tabs sit in a column at each pane's left (Settings > Appearance > "Tab layout").
+fn vertical_tabs(cx: &App) -> bool {
+    cx.global::<crate::settings::Settings>().tab_layout == crate::settings::TabLayout::Vertical
+}
+
+/// Writes the vertical tab column's width to the settings file (the drag itself only changes it live).
+fn persist_tab_strip_width(cx: &mut App) {
+    let w = cx.global::<crate::settings::Settings>().tab_strip_width;
+    crate::settings::update(cx, |s| s.tab_strip_width = w);
+}
+
 /// The divider between the two panes of a split tab.
 #[derive(Clone)]
 struct ResizeSplit;
@@ -6020,10 +6240,16 @@ impl Render for Workspace {
                 std::thread::spawn(move || snapshot.save());
             });
         }
+        let vertical = vertical_tabs(cx);
         let left_view = self.left.view().clone();
         let right_view = (self.dual && !self.right.tabs.is_empty()).then(|| self.right.view().clone());
         let right_focused = self.active_pane == Side::Right && right_view.is_some();
         let content: AnyElement = match &right_view {
+            None if vertical => {
+                // vertical tabs: the column at the pane's left, the view beside it (also when the right pane is still empty)
+                let strip = self.vertical_tab_strip(Side::Left, self.viewport_w, &p, window, cx);
+                h_flex().size_full().child(strip).child(div().flex_1().min_w_0().h_full().child(left_view.clone())).into_any_element()
+            }
             None if !self.dual => div().size_full().child(left_view.clone()).into_any_element(),
             None => {
                 // split mode with the right pane still empty: the left pane keeps its strip
@@ -6041,8 +6267,11 @@ impl Render for Workspace {
                 let left_w = if side_by_side { self.viewport_w * split } else { self.viewport_w };
                 let right_w = if side_by_side { self.viewport_w * (1. - split) } else { self.viewport_w };
                 // each pane's own strip above its view (the "+" takes 40 px of the width)
-                let left_strip = self.tab_strip(Side::Left, left_w - 40., &p, window, cx);
-                let right_strip = self.tab_strip(Side::Right, right_w - 40., &p, window, cx);
+                let (left_strip, right_strip) = if vertical {
+                    (self.vertical_tab_strip(Side::Left, left_w, &p, window, cx), self.vertical_tab_strip(Side::Right, right_w, &p, window, cx))
+                } else {
+                    (self.tab_strip(Side::Left, left_w - 40., &p, window, cx), self.tab_strip(Side::Right, right_w - 40., &p, window, cx))
+                };
                 let pane = |view: Entity<FolderView>, strip: AnyElement, is_right: bool, active: bool, cx: &mut Context<Self>| {
                     div()
                         // the first pane has its share, the second what is left
@@ -6064,10 +6293,15 @@ impl Render for Workspace {
                             this.set_active_pane(is_right, cx)
                         }))
                         .child(
-                            v_flex()
-                                .size_full()
-                                .child(h_flex().w_full().h(px(28.)).min_w_0().bg(p.titlebar_bg).child(strip))
-                                .child(div().flex_1().min_h_0().w_full().child(view)),
+                            if vertical {
+                                h_flex().size_full().child(strip).child(div().flex_1().min_w_0().h_full().child(view)).into_any_element()
+                            } else {
+                                v_flex()
+                                    .size_full()
+                                    .child(h_flex().w_full().h(px(28.)).min_w_0().bg(p.titlebar_bg).child(strip))
+                                    .child(div().flex_1().min_h_0().w_full().child(view))
+                                    .into_any_element()
+                            },
                         )
                         .when(active, |d| {
                             d.child(div().absolute().top_0().left_0().right_0().h(px(2.)).bg(p.accent))

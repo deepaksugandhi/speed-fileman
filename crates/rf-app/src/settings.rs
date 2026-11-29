@@ -771,6 +771,12 @@ pub struct Settings {
     pub select_on_hover: bool,
     /// Each tab as wide as its name (within the usual limits) instead of all tabs equally wide. Issue 119.
     pub tabs_fit_names: bool,
+    /// The tabs' layout (Settings > Appearance): a row above each pane, or a column at its left. Written only for vertical.
+    #[serde(default, skip_serializing_if = "TabLayout::is_horizontal")]
+    pub tab_layout: TabLayout,
+    /// The width of the vertical tab column (px), shared by both panes: dragged at its right edge. Written only once it has changed.
+    #[serde(skip_serializing_if = "is_default_tab_strip_width")]
+    pub tab_strip_width: f32,
     /// The List layout fills each column from top to bottom and scrolls sideways, as Explorer's List does (issue 170).
     pub list_columns_first: bool,
     /// A folder's tab shows its whole path (smaller, cut at the end) instead of its name (issue 162).
@@ -1055,6 +1061,32 @@ pub enum FerryVisibility {
     Everyone,
 }
 
+/// Settings > Appearance > "Tab layout": the tabs in a row above each pane (horizontal, the default, as before) or in a column at its left
+/// (vertical).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum TabLayout {
+    #[default]
+    Horizontal,
+    Vertical,
+}
+
+impl TabLayout {
+    /// The default is left out of the file.
+    pub fn is_horizontal(&self) -> bool {
+        *self == TabLayout::Horizontal
+    }
+}
+
+/// The vertical tab column's width (px): the least and the most it may be; the default.
+pub const TAB_STRIP_MIN_W: f32 = 90.;
+pub const TAB_STRIP_MAX_W: f32 = 400.;
+const TAB_STRIP_DEFAULT_W: f32 = 160.;
+
+fn is_default_tab_strip_width(w: &f32) -> bool {
+    (*w - TAB_STRIP_DEFAULT_W).abs() < 0.5
+}
+
 impl Default for Settings {
     fn default() -> Self {
         Self {
@@ -1176,6 +1208,8 @@ impl Default for Settings {
             fix_name_characters: true,
             select_on_hover: false,
             tabs_fit_names: false,
+            tab_layout: TabLayout::Horizontal,
+            tab_strip_width: TAB_STRIP_DEFAULT_W,
             list_columns_first: false,
             tab_shows_path: false,
             catch_explorer_windows: false,
@@ -1879,6 +1913,20 @@ mod tests {
         // an entry that names only its tab reads with the rest at their defaults
         let part: Settings = toml::from_str("[[session_panes]]\ntab = 1").unwrap();
         assert_eq!(part.session_panes, [SessionPane { tab: 1, location: String::new(), active: false }]);
+    }
+
+    #[test]
+    fn the_tab_layout_is_horizontal_and_an_old_file_still_loads() {
+        use super::TabLayout;
+        assert_eq!(TabLayout::default(), TabLayout::Horizontal);
+        let d = Settings::default();
+        assert_eq!((d.tab_layout, d.tab_strip_width), (TabLayout::Horizontal, 160.));
+        let text = toml::to_string_pretty(&d).unwrap();
+        assert!(!text.contains("tab_layout") && !text.contains("tab_strip_width"), "default settings must not gain keys");
+        let old: Settings = toml::from_str("show_hidden = true\n").unwrap();
+        assert_eq!((old.tab_layout, old.tab_strip_width), (TabLayout::Horizontal, 160.));
+        let v: Settings = toml::from_str("tab_layout = \"vertical\"\ntab_strip_width = 220.0\n").unwrap();
+        assert_eq!((v.tab_layout, v.tab_strip_width), (TabLayout::Vertical, 220.));
     }
 
     #[test]
