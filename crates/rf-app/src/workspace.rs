@@ -60,6 +60,8 @@ struct TabDrag {
     /// The pane the tab sits in (a tab is only reordered within its own pane).
     side: Side,
     ix: usize,
+    /// How many tabs the source pane had when the drag began (a pane keeps one tab, so a lone tab cannot leave).
+    src_len: usize,
     title: SharedString,
 }
 
@@ -105,6 +107,27 @@ impl PaneTabs {
     fn view(&self) -> &Entity<FolderView> {
         &self.tabs[self.active]
     }
+}
+
+/// The active index of a pane after its tab 'removed' is taken out (the pane had 'len_before' tabs): a tab before the active one
+/// moves it back a slot; taking the active tab itself leaves the tab that slid into its place, or the one before it at the end.
+fn active_after_remove(len_before: usize, active: usize, removed: usize) -> usize {
+    let new_len = len_before.saturating_sub(1);
+    if removed < active || (removed == active && active >= new_len) {
+        active.saturating_sub(1)
+    } else {
+        active.min(new_len.saturating_sub(1))
+    }
+}
+
+/// Where a tab dropped on a pane goes: before the tab at 'at', or at the end when the drop is on empty strip space.
+fn insert_index(target_len: usize, at: Option<usize>) -> usize {
+    at.map_or(target_len, |i| i.min(target_len))
+}
+
+/// A tab may leave its pane only when the pane keeps at least one tab.
+fn can_move_across(src_len: usize) -> bool {
+    src_len > 1
 }
 
 /// Which pane of the window.
@@ -1708,6 +1731,31 @@ impl Workspace {
         cx.notify();
     }
 
+    /// A tab dragged from one pane's strip onto the other pane's (split mode): it leaves 'from' (which keeps at least one tab), lands
+    /// before the tab at 'to_at' (or at the end) and becomes the active tab of 'to', which takes the focus.
+    fn move_tab_across(&mut self, from: Side, from_ix: usize, to: Side, to_at: Option<usize>, window: &mut Window, cx: &mut Context<Self>) {
+        let src_len = self.pane(from).tabs.len();
+        if from == to || !self.dual || from_ix >= src_len || !can_move_across(src_len) {
+            return;
+        }
+        let (src, dst) = match from {
+            Side::Left => (&mut self.left, &mut self.right),
+            Side::Right => (&mut self.right, &mut self.left),
+        };
+        let moved = src.tabs.remove(from_ix);
+        src.active = active_after_remove(src_len, src.active, from_ix);
+        let at = insert_index(dst.tabs.len(), to_at);
+        dst.tabs.insert(at, moved);
+        dst.active = at;
+        self.drag_hover_tab = None;
+        self.tab_scrolled_to = [None; 2];
+        self.vtab_scrolled_to = [None; 2];
+        self.focus_side(to);
+        self.sync_dual(cx);
+        self.focus_active(window, cx);
+        cx.notify();
+    }
+
     /// Asks for a name and saves this window's tabs under it (`settings::NamedSession`); a name already taken is replaced.
     fn save_named_session(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let (tabs, right) = self.session_now(cx);
@@ -2704,7 +2752,7 @@ impl Workspace {
                 tab_w
             };
             let active = i == pane_tabs.active;
-            let drag = TabDrag { side, ix: i, title: title.clone().into() };
+            let drag = TabDrag { side, ix: i, title: title.clone().into(), src_len: pane_tabs.tabs.len() };
             let accent = p.accent;
             let drop_bg = p.selection;
             // Over glass the selected tab is a lens the engine draws behind the scene (the tab's rectangle made taller downwards by its
@@ -2856,10 +2904,12 @@ impl Workspace {
                     .on_drag(drag, |d: &TabDrag, _, _, cx| cx.new(|_| d.clone()))
                     // The drop marker of a tab that carries the glass lens must not change its box: the lens is measured from the box, and a
                     // 2 px left border made the pill jump and narrow while a dragged tab hovered the selected one. It gets a tint instead.
-                    .drag_over::<TabDrag>(move |s, _, _, _| if lens_tab { s.bg(accent.opacity(0.22)) } else { s.border_l_2().border_color(accent) })
+                    .drag_over::<TabDrag>(move |s, d: &TabDrag, _, _| if d.side != side && !can_move_across(d.src_len) { s } else if lens_tab { s.bg(accent.opacity(0.22)) } else { s.border_l_2().border_color(accent) })
                     .on_drop(cx.listener(move |this, d: &TabDrag, window, cx| if d.side == side {
                                 this.focus_side(side);
                                 this.move_tab(d.ix, i, window, cx);
+                            } else {
+                                this.move_tab_across(d.side, d.ix, side, Some(i), window, cx);
                             }))
                     .when_some(tab_dir, |d, dir| {
                         d.drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(drop_bg))
@@ -2960,7 +3010,18 @@ impl Workspace {
             }
             None => new_tab.into_any_element(),
         };
-        h_flex().flex_shrink(1.).min_w_0().h_full().items_end().child(tabs).child(new_tab).into_any_element()
+        // a tab dropped on the strip's empty space (or on the "+", which is inside it) moves to the end of this pane
+        h_flex()
+            .flex_shrink(1.)
+            .min_w_0()
+            .h_full()
+            .items_end()
+            .child(tabs)
+            .child(new_tab)
+            .on_drop(cx.listener(move |this, d: &TabDrag, window, cx| if d.side != side {
+                this.move_tab_across(d.side, d.ix, side, None, window, cx);
+            }))
+            .into_any_element()
     }
 
     /// One pane's vertical tab column (Settings > Appearance > "Tab layout": Vertical): a column at the pane's left edge whose rows are the
@@ -3008,7 +3069,7 @@ impl Workspace {
             let shown: SharedString = path_title.clone().unwrap_or_else(|| title.clone().into());
             let hint: Option<SharedString> = hints.get(i).cloned().flatten().filter(|_| path_title.is_none()).map(|h| format!("@{h}").into());
             let active = i == pane_tabs.active;
-            let drag = TabDrag { side, ix: i, title: title.clone().into() };
+            let drag = TabDrag { side, ix: i, title: title.clone().into(), src_len: pane_tabs.tabs.len() };
             let row = h_flex()
                 .id((row_id, i))
                 .group("tab")
@@ -3090,10 +3151,12 @@ impl Workspace {
                 }))
                 .on_drag(drag, |d: &TabDrag, _, _, cx| cx.new(|_| d.clone()))
                 // a drop marker above the tab (no glass in this column, so the box may take a border)
-                .drag_over::<TabDrag>(move |s, _, _, _| s.border_t_2().border_color(accent))
+                .drag_over::<TabDrag>(move |s, d: &TabDrag, _, _| if d.side != side && !can_move_across(d.src_len) { s } else { s.border_t_2().border_color(accent) })
                 .on_drop(cx.listener(move |this, d: &TabDrag, window, cx| if d.side == side {
                     this.focus_side(side);
                     this.move_tab(d.ix, i, window, cx);
+                } else {
+                    this.move_tab_across(d.side, d.ix, side, Some(i), window, cx);
                 }))
                 .when_some(tab_dir, |d, dir| {
                     d.drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(drop_bg))
@@ -3148,7 +3211,8 @@ impl Workspace {
             .h_full()
             .flex_shrink_0()
             .min_h_0()
-            .bg(p.titlebar_bg)
+            // (a faint veil, so the vertical strip is told apart from the chrome and the file list around it)
+            .bg(vertical_strip_bg(p.text))
             .border_r_1()
             .border_color(p.divider)
             .on_drag_move::<ResizeTabStrip>(cx.listener(move |_, e: &DragMoveEvent<ResizeTabStrip>, _, cx| {
@@ -3160,6 +3224,10 @@ impl Workspace {
             .child(list)
             .child(new_tab)
             .child(handle)
+            // a tab dropped on the column's empty space (or on the "+", which is inside it) moves to the end of this pane
+            .on_drop(cx.listener(move |this, d: &TabDrag, window, cx| if d.side != side {
+                this.move_tab_across(d.side, d.ix, side, None, window, cx);
+            }))
             .into_any_element()
     }
 
@@ -5308,6 +5376,12 @@ struct ResizePreview;
 #[derive(Clone)]
 struct ResizeTabStrip;
 
+/// The vertical tab strip's background: a faint veil of the text colour over whatever is behind (the themes' bars are transparent
+/// over the window backdrop, so a shift of their own colour would not show): darker on a light theme, lighter on a dark one.
+fn vertical_strip_bg(text: Hsla) -> Hsla {
+    Hsla { a: 0.08, ..text }
+}
+
 /// Whether the tabs sit in a column at each pane's left (Settings > Appearance > "Tab layout").
 fn vertical_tabs(cx: &App) -> bool {
     cx.global::<crate::settings::Settings>().tab_layout == crate::settings::TabLayout::Vertical
@@ -6975,6 +7049,7 @@ mod named_session_tests {
 #[cfg(test)]
 mod hidden_places_tests {
     use super::visible_places;
+    use super::{active_after_remove, can_move_across, insert_index};
     use crate::places::Pinned;
     use gpui_kit::assets::IconName as L;
 
@@ -6986,5 +7061,27 @@ mod hidden_places_tests {
         let paths: Vec<_> = shown.iter().map(|p| p.path.to_string_lossy().into_owned()).collect();
         assert_eq!(paths, [r"C:\Users\u\Proton Drive", r"\wsl.localhost\Ubuntu"], "the case of a path does not matter");
         assert_eq!(visible_places(all, &[]).len(), 3);
+    }
+
+    #[test]
+    fn a_tab_moved_out_of_a_pane_keeps_its_active_tab_right() {
+        // 4 tabs with the active one at index 2: a removal before it moves it back a slot, one after it leaves it
+        assert_eq!(active_after_remove(4, 2, 0), 1);
+        assert_eq!(active_after_remove(4, 2, 3), 2);
+        // the active tab itself goes: the tab that slid into its place becomes active, or the one before it when it was last
+        assert_eq!(active_after_remove(4, 2, 2), 2);
+        assert_eq!(active_after_remove(4, 3, 3), 2);
+        // a pane's last tab never leaves
+        assert!(!can_move_across(1));
+        assert!(can_move_across(2));
+    }
+
+    #[test]
+    fn a_dropped_tab_lands_before_the_tab_it_is_dropped_on_or_at_the_end() {
+        assert_eq!(insert_index(3, Some(0)), 0);
+        assert_eq!(insert_index(3, Some(1)), 1);
+        assert_eq!(insert_index(3, Some(3)), 3);
+        assert_eq!(insert_index(3, None), 3);
+        assert_eq!(insert_index(0, None), 0);
     }
 }
