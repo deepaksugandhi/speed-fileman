@@ -1444,6 +1444,10 @@ impl Workspace {
                 .bg(gpui::hsla(0., 0., 0., 0.45))
                 .occlude()
                 .on_mouse_down(MouseButton::Left, close)
+                .capture_action(cx.listener(|this, _: &crate::actions::ClearSelection, window, cx| {
+                    this.close_settings_modal(window, cx);
+                    cx.stop_propagation();
+                }))
                 .capture_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
                     if ev.keystroke.key == "escape" {
                         this.close_settings_modal(window, cx);
@@ -6625,7 +6629,7 @@ impl Render for Workspace {
                 .child(action("coffee-no", t!("Bir daha gösterme"), 2))
         });
         // Taskbar title follows the active folder.
-        let title = format!("{} — rustyfiles", self.active_tab().read(cx).title(cx));
+        let title = format!("{} — Speed Fileman", self.active_tab().read(cx).title(cx));
         if title != self.last_title {
             window.set_window_title(&title);
             self.last_title = title;
