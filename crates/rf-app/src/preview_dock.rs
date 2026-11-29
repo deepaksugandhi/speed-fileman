@@ -114,7 +114,7 @@ impl Workspace {
 
     /// The tab shows two file panes one above the other (the pane at the bottom then has two lists to leave room for).
     pub(super) fn preview_stacked(&self, cx: &App) -> bool {
-        self.tabs[self.active].right.is_some() && !cx.global::<crate::settings::Settings>().dual_pane_vertical
+        self.dual && !cx.global::<crate::settings::Settings>().dual_pane_vertical
     }
 
     /// The saved pane height changed: follow it (called from the settings observer).

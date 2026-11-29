@@ -94,7 +94,7 @@ impl Workspace {
 
     fn finish_address_text(&mut self, outcome: Outcome, tab: Entity<FolderView>, typed: Location, window: &mut Window, cx: &mut Context<Self>) {
         let go = |ws: &mut Self, loc: Location, window: &mut Window, cx: &mut Context<Self>| {
-            if ws.tabs.get(ws.active).is_some_and(|t| t.view() == &tab) {
+            if ws.cur().tabs.get(ws.cur().active).is_some_and(|t| t == &tab) {
                 ws.navigate(loc, window, cx);
             } else {
                 // the user switched tabs in the meantime: the answer belongs to the tab that asked

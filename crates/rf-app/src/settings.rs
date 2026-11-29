@@ -103,6 +103,22 @@ pub struct NamedSession {
     pub tabs: Vec<String>,
     pub panes: Vec<SessionPane>,
     pub active: usize,
+    /// The right pane's tab set (per-pane tabs). `panes` is the old format, read when this is empty.
+    pub right: SessionRight,
+}
+
+/// The right pane of the saved session: its own tab set, kept while the pane is hidden.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SessionRight {
+    /// Its tabs' places, written the way `session_tabs` are ("" = Home).
+    pub tabs: Vec<String>,
+    /// Its active tab.
+    pub active: usize,
+    /// The pane was on screen (else its tabs are kept hidden).
+    pub shown: bool,
+    /// It was the pane with the focus.
+    pub focused: bool,
 }
 
 /// The second pane of a tab in the saved session (issue 20: a window split in two came back with one pane, at the left pane's
@@ -588,6 +604,8 @@ pub struct Settings {
     /// The tabs of the last session that were split in two: the second pane of each (see [`SessionPane`]). A tab that is not named
     /// here had one pane.
     pub session_panes: Vec<SessionPane>,
+    /// The right pane's tab set of the last session (per-pane tabs); `session_tabs` are the left pane's.
+    pub session_right: SessionRight,
     /// Sessions saved by name (the tab strip's menu: "Save session…", "Open session").
     pub saved_sessions: Vec<NamedSession>,
     /// User pins. `None` = the default known folders.
@@ -1040,6 +1058,7 @@ pub enum FerryVisibility {
 impl Default for Settings {
     fn default() -> Self {
         Self {
+            session_right: Default::default(),
             theme: ThemePref::System,
             language: Lang::System,
             default_view: DefaultView::Adaptive,
