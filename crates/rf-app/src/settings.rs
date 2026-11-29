@@ -635,6 +635,9 @@ pub struct Settings {
     /// (right click > Hide), like "Hidden drives"".
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub hidden_places: Vec<String>,
+    /// The Favourites page's links (see `favourites`): files and folders stored for quick navigation, shared by all tabs and panes.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub favourites: Vec<crate::favourites::Favourite>,
     /// The accent colour of rustyfiles as "#RRGGBB"; empty: Windows' own accent (Settings > Appearance).
     pub accent_color: String,
     /// The user's own programs for kinds of files (Settings > File types; `rf_core::openrules`): the first program of a list opens
@@ -1121,6 +1124,7 @@ impl Default for Settings {
             sidebar_hidden: Vec::new(),
             drive_places: Vec::new(),
             home_hidden: Vec::new(),
+            favourites: Vec::new(),
             recent_cleared_ms: 0,
             search_history: Vec::new(),
             toolbar_hidden: Vec::new(),

@@ -1187,6 +1187,7 @@ impl FolderView {
             Location::Shell { .. } => L::Usb,
             Location::DiskUsage(_) => L::ChartPie,
             Location::Downloads => L::ArrowDownToLine,
+            Location::Favourites => L::Star,
             Location::Path(p) if rf_win::network::server_root(p).is_some() => L::Server,
             // the archive itself or a folder inside it (name check only: no disk access here, not even for a `.001` name)
             Location::Path(p) if crate::archive_view::is_browsable_path_by_name(p) => L::FileArchive,
@@ -7064,6 +7065,7 @@ impl Render for FolderView {
         }
         let content = match self.location() {
             Location::Home => self.render_home(&p, cx),
+            Location::Favourites => crate::favourites_view::render(&p, cx),
             Location::Settings => crate::settings_view::render(&p, window, cx, self.lens_owner, &self.settings_scroll),
             Location::DiskUsage(root) => {
                 let root = root.clone();

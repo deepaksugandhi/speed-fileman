@@ -21,6 +21,8 @@ pub enum Location {
     DiskUsage(PathBuf),
     /// HyperDownload's page: what is downloading and what was downloaded.
     Downloads,
+    /// The Favourites page: links to files and folders the user stored (see `favourites`).
+    Favourites,
 }
 
 impl Location {
@@ -39,6 +41,7 @@ impl Location {
             }
             // (HyperDownload's page, as a saved session names it)
             "rustyfiles:downloads" => Some(Location::Downloads),
+            "rustyfiles:favourites" => Some(Location::Favourites),
             _ => None,
         }
     }
@@ -100,7 +103,8 @@ impl Location {
             },
             Location::Search { root, .. } => Some(Location::Path(root.clone())),
             Location::DiskUsage(p) => Some(Location::Path(p.clone())),
-            Location::RecycleBin | Location::Settings | Location::Tag(_) | Location::Library { .. } | Location::Downloads => {
+            Location::RecycleBin | Location::Settings | Location::Tag(_) | Location::Library { .. } | Location::Downloads
+            | Location::Favourites => {
                 Some(Location::Home)
             }
             Location::Shell { parsing, .. } => Some(shell_parent(parsing)),
@@ -120,6 +124,7 @@ impl Location {
             Location::Shell { name, .. } => name.clone(),
             Location::DiskUsage(p) => format!("Disk kullanımı — {}", display_name(p)),
             Location::Downloads => "HyperDownload".into(),
+            Location::Favourites => "Favourites".into(),
             Location::Path(p) => display_name(p),
         }
     }

@@ -496,6 +496,7 @@ fn session_text(loc: &Location) -> String {
         Location::Search { root, .. } => root.to_string_lossy().into_owned(),
         Location::RecycleBin => "shell:RecycleBinFolder".into(),
         Location::Downloads => "rustyfiles:downloads".into(),
+        Location::Favourites => "rustyfiles:favourites".into(),
         Location::Shell { parsing, name } => format!("{SHELL_PREFIX}{parsing}\t{name}"),
         _ => String::new(),
     }
@@ -1432,7 +1433,7 @@ impl Workspace {
             FolderEvent::OpenInNewTab(loc) => {
                 // a locked tab sends the folder it was asked to open here: that tab goes right beside the locked one (right of it, below it
                 // on the vertical strip) and takes the focus
-                let beside = if emitter.read(cx).tab_locked {
+                let beside = if emitter.read(cx).tab_locked || matches!(emitter.read(cx).location(), Location::Favourites) {
                     [Side::Left, Side::Right].into_iter().find_map(|s| this.pane(s).tabs.iter().position(|t| t == emitter).map(|i| (s, i)))
                 } else {
                     None
@@ -5192,6 +5193,19 @@ impl Workspace {
             ));
         }
         col = col.child(self.sidebar_item(
+            "sb-favourites".into(),
+            L::Star,
+            p.accent,
+            t!("Favourites").into(),
+            Location::Favourites,
+            cur == Location::Favourites,
+            false,
+            None,
+            p,
+            cx,
+            &[],
+        ));
+        col = col.child(self.sidebar_item(
             "sb-recycle".into(),
             L::Trash,
             p.text_secondary,
@@ -7124,7 +7138,7 @@ mod launch_tests {
             parsing: r"::{20D04FE0-3AEA-1069-A2D8-08002B30309D}\\?\usb#vid_04e8&pid_6860#r58n#{6ac27878-a6fa-4155-ba85-f98f491d4f33}".into(),
             name: "Galaxy S24".into(),
         };
-        for loc in [Location::Path(PathBuf::from(r"C:\Kullanıcılar\Özer")), Location::RecycleBin, Location::Downloads, phone] {
+        for loc in [Location::Path(PathBuf::from(r"C:\Kullanıcılar\Özer")), Location::RecycleBin, Location::Downloads, Location::Favourites, phone] {
             assert_eq!(parse_launch(&super::session_text(&loc)).0, loc);
         }
         // places a session can't keep come back as Home

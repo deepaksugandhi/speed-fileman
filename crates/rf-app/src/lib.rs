@@ -36,6 +36,8 @@ mod prop_chooser;
 mod hash_panel;
 mod i18n;
 mod i18n_en;
+mod favourites;
+mod favourites_view;
 mod folder_history;
 mod folder_view;
 mod icons;

@@ -201,6 +201,25 @@ impl FolderView {
         ]
     }
 
+    /// The Favourites entry for `items`: they are added to the page, or taken off it when they are all there already.
+    fn favourite_item(items: &[PathBuf], cx: &App) -> Item {
+        let all_in = items.iter().all(|p| crate::favourites::contains(&cx.global::<crate::settings::Settings>().favourites, p));
+        let list = items.to_vec();
+        if all_in {
+            Item::action(t!("Remove from Favourites"), MenuIcon::Lucide(L::Star), move |_, cx| {
+                crate::settings::update(cx, |s| list.iter().for_each(|p| {
+                    crate::favourites::remove(&mut s.favourites, p);
+                }));
+            })
+        } else {
+            Item::action(t!("Add to Favourites"), MenuIcon::Lucide(L::Star), move |_, cx| {
+                crate::settings::update(cx, |s| list.iter().for_each(|p| {
+                    crate::favourites::add(&mut s.favourites, p.clone());
+                }));
+            })
+        }
+    }
+
     fn items_menu(&self, me: &Me, dir: &std::path::Path, items: &[PathBuf], cx: &mut Context<Self>) -> Menu {
         let single_dir = items.len() == 1 && self.selected_is_single_dir();
         // one archive that opens like a folder: it can open in a new tab or window too (Discord, 2026-11-20)
@@ -510,6 +529,9 @@ impl FolderView {
         if mp.tags && !in_archive {
             v.push(Item::sub(t!("Etiketler"), icon(L::Tag), tag_items(me, items, cx)));
         }
+        if !in_archive {
+            v.push(Self::favourite_item(items, cx));
+        }
         if mp.shelf && !in_archive {
             let shelf_items = items.to_vec();
             v.push(Item::action(t!("Rafa ekle"), icon(L::Inbox), act(me, move |_, _, cx| cx.emit(FolderEvent::AddToShelf(shelf_items.clone())))).hint("Ctrl+Shift+S"));
@@ -616,6 +638,7 @@ impl FolderView {
         }
         v.push(Item::Separator);
         v.push(Item::Sub { label: t!("Diğer seçenekleri göster").into(), icon: icon(L::Ellipsis), items: Sub::Pending { key: "more", fallback: None }, click: None });
+        v.push(Self::favourite_item(&[dir.to_path_buf()], cx));
         Menu { quick: self.quick_clipboard(me, false), items: v }
     }
 

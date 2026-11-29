@@ -1,6 +1,16 @@
 //! English translations: (Turkish source string, English). Generated table; keep keys unique.
 
 pub const EN: &[(&str, &str)] = &[
+    ("Favourites", "Favourites"),
+    ("Add to Favourites", "Add to Favourites"),
+    ("Remove from Favourites", "Remove from Favourites"),
+    ("Open", "Open"),
+    ("Open in new tab", "Open in new tab"),
+    ("Show in folder", "Show in folder"),
+    ("Move up", "Move up"),
+    ("Move down", "Move down"),
+    ("Not found", "Not found"),
+    ("Right-click a file or folder, then choose Add to Favourites, or drop one here.", "Right-click a file or folder, then choose Add to Favourites, or drop one here."),
     ("Aranacak metin", "Text to find"),
     ("Yerine yazılacak", "Replace with"),
     ("Tatil_{n:03}", "Holiday_{n:03}"),
