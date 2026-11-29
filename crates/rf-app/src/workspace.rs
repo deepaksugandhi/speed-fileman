@@ -503,9 +503,10 @@ fn session_text(loc: &Location) -> String {
 
 /// What the session keeps of the tabs: the left pane's places, and the right pane's (also while it is hidden) with its active tab,
 /// whether it is shown and whether it had the focus.
-fn session_record(left: &[Location], right: &[Location], right_active: usize, shown: bool, focused: bool) -> (Vec<String>, crate::settings::SessionRight) {
-    let right = crate::settings::SessionRight { tabs: right.iter().map(session_text).collect(), active: right_active, shown: shown && !right.is_empty(), focused };
-    (left.iter().map(session_text).collect(), right)
+fn session_record(left: &[(Location, crate::settings::TabMeta)], right: &[(Location, crate::settings::TabMeta)], right_active: usize, shown: bool, focused: bool) -> (Vec<String>, Vec<crate::settings::TabMeta>, crate::settings::SessionRight) {
+    let right_meta: Vec<crate::settings::TabMeta> = right.iter().map(|(_, m)| m.clone()).collect();
+    let right = crate::settings::SessionRight { tabs: right.iter().map(|(l, _)| session_text(l)).collect(), meta: right_meta, active: right_active, shown: shown && !right.is_empty(), focused };
+    (left.iter().map(|(l, _)| session_text(l)).collect(), left.iter().map(|(_, m)| m.clone()).collect(), right)
 }
 
 /// Where a place written by [`session_text`] leads back to.
@@ -524,6 +525,7 @@ fn right_to_restore(right: &crate::settings::SessionRight, panes: &[crate::setti
     old.sort_by_key(|p| p.tab);
     crate::settings::SessionRight {
         tabs: old.iter().map(|p| p.location.clone()).collect(),
+        meta: Vec::new(),
         active: old.iter().position(|p| p.active).unwrap_or(0),
         shown: true,
         focused: old.iter().any(|p| p.active),
@@ -532,8 +534,16 @@ fn right_to_restore(right: &crate::settings::SessionRight, panes: &[crate::setti
 
 /// What tells that the session has to be written again: the places of all panes (not which pane has the focus: a click from one
 /// pane to the other is not worth a write of the settings file; the focus is written when the places change and at exit).
-fn session_key(left: &[String], right: &crate::settings::SessionRight) -> Vec<String> {
-    left.iter().cloned().chain(right.tabs.iter().map(|t| format!("\u{1}{t}"))).chain([format!("\u{2}{}", right.shown)]).collect()
+fn session_key(left: &[String], left_meta: &[crate::settings::TabMeta], right: &crate::settings::SessionRight) -> Vec<String> {
+    left.iter().cloned().chain(right.tabs.iter().map(|t| format!("\u{1}{t}"))).chain([format!("\u{2}{}", right.shown)])
+        .chain(left_meta.iter().chain(&right.meta).map(|m| format!("\u{3}{m:?}"))).collect()
+}
+
+/// Whether a tab matches the filter text of its pane's list: its title or its folder's path contains the text, ignoring case.
+/// An empty text matches nothing.
+fn tab_matches_filter(query: &str, title: &str, path: Option<&str>) -> bool {
+    let query = query.to_lowercase();
+    !query.is_empty() && (title.to_lowercase().contains(&query) || path.is_some_and(|p| p.to_lowercase().contains(&query)))
 }
 
 /// What a launch message opens: a folder (or Home), and maybe a name to select there.
@@ -1116,10 +1126,10 @@ impl Workspace {
             None if PENDING_NAMED.lock().unwrap().is_some() => {
                 let named = PENDING_NAMED.lock().unwrap().take().unwrap_or_default();
                 this.session_name = Some(named.name.clone());
-                this.restore_session(&named.tabs, named.active, &named.right, &named.panes, window, cx);
+                this.restore_session(&named.tabs, &named.meta, named.active, &named.right, &named.panes, window, cx);
             }
             None if prefs.startup == crate::settings::StartupPref::Continue && !prefs.session_tabs.is_empty() => {
-                this.restore_session(&prefs.session_tabs, prefs.session_active, &prefs.session_right, &prefs.session_panes, window, cx);
+                this.restore_session(&prefs.session_tabs, &prefs.session_meta, prefs.session_active, &prefs.session_right, &prefs.session_panes, window, cx);
             }
             None if prefs.startup == crate::settings::StartupPref::Pages && !prefs.startup_pages.is_empty() => {
                 for t in &prefs.startup_pages {
@@ -1230,10 +1240,11 @@ impl Workspace {
         if let Some(placement) = &placement {
             cx.default_global::<MainPlacements>().0.insert(window.window_handle().window_id(), placement.clone());
         }
-        let (tabs, right) = self.session_now(cx);
+        let (tabs, meta, right) = self.session_now(cx);
         let active = self.left.active;
         cx.update_global::<crate::settings::Settings, _>(|s, _| {
             s.session_tabs = tabs;
+            s.session_meta = meta;
             s.session_right = right;
             s.session_panes = Vec::new(); // (legacy field: read for migration, no longer written)
             s.session_active = active;
@@ -1246,8 +1257,16 @@ impl Workspace {
     }
 
     /// The tabs as the session keeps them, now ([`session_record`]): the left pane's, and the right pane's (kept while hidden).
-    fn session_now(&self, cx: &App) -> (Vec<String>, crate::settings::SessionRight) {
-        let locs = |p: &PaneTabs| p.tabs.iter().map(|v| v.read(cx).location().clone()).collect::<Vec<_>>();
+    fn session_now(&self, cx: &App) -> (Vec<String>, Vec<crate::settings::TabMeta>, crate::settings::SessionRight) {
+        let locs = |p: &PaneTabs| {
+            p.tabs
+                .iter()
+                .map(|v| {
+                    let v = v.read(cx);
+                    (v.location().clone(), crate::settings::TabMeta { name: v.tab_name.clone(), locked: v.tab_locked, file: None })
+                })
+                .collect::<Vec<_>>()
+        };
         session_record(&locs(&self.left), &locs(&self.right), self.right.active, self.dual, self.active_pane == Side::Right)
     }
 
@@ -1256,6 +1275,7 @@ impl Workspace {
     fn restore_session(
         &mut self,
         left: &[String],
+        left_meta: &[crate::settings::TabMeta],
         left_active: usize,
         right: &crate::settings::SessionRight,
         panes: &[crate::settings::SessionPane],
@@ -1269,9 +1289,21 @@ impl Workspace {
         if self.left.tabs.is_empty() {
             self.add_quiet_tab(Location::Home, window, cx);
         }
+        for (view, m) in self.left.tabs.iter().zip(left_meta) {
+            view.update(cx, |v, _| {
+                v.tab_name = m.name.clone();
+                v.tab_locked = m.locked;
+            });
+        }
         for t in &right.tabs {
             let view = self.new_view(session_place(t), window, cx);
             self.right.tabs.push(view);
+        }
+        for (view, m) in self.right.tabs.iter().zip(&right.meta) {
+            view.update(cx, |v, _| {
+                v.tab_name = m.name.clone();
+                v.tab_locked = m.locked;
+            });
         }
         self.right.active = right.active.min(self.right.tabs.len().saturating_sub(1));
         self.dual = right.shown && !self.right.tabs.is_empty();
@@ -1398,12 +1430,30 @@ impl Workspace {
                 }
             }
             FolderEvent::OpenInNewTab(loc) => {
-                let keep = this.cur().active;
-                this.open_tab(loc.clone(), window, cx);
-                // a view asked for by name (disk usage) is what the user wants to see now
-                let wanted = matches!(loc, Location::DiskUsage(_));
-                if !wanted && !cx.global::<crate::settings::Settings>().focus_new_tab {
-                    this.activate(keep, window, cx);
+                // a locked tab sends the folder it was asked to open here: that tab goes right beside the locked one (right of it, below it
+                // on the vertical strip) and takes the focus
+                let beside = if emitter.read(cx).tab_locked {
+                    [Side::Left, Side::Right].into_iter().find_map(|s| this.pane(s).tabs.iter().position(|t| t == emitter).map(|i| (s, i)))
+                } else {
+                    None
+                };
+                if let Some((side, i)) = beside {
+                    this.focus_side(side);
+                    let before = this.cur().tabs.len();
+                    this.open_tab(loc.clone(), window, cx);
+                    // (open_tab may have gone to a tab that was already there: Settings, the Recycle Bin)
+                    if this.cur().tabs.len() > before {
+                        let last = this.cur().tabs.len() - 1;
+                        this.move_tab(last, i + 1, window, cx);
+                    }
+                } else {
+                    let keep = this.cur().active;
+                    this.open_tab(loc.clone(), window, cx);
+                    // a view asked for by name (disk usage) is what the user wants to see now
+                    let wanted = matches!(loc, Location::DiskUsage(_));
+                    if !wanted && !cx.global::<crate::settings::Settings>().focus_new_tab {
+                        this.activate(keep, window, cx);
+                    }
                 }
             }
             FolderEvent::OpenInNewWindow(loc) => {
@@ -1623,6 +1673,10 @@ impl Workspace {
     }
 
     fn close_tab(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
+        // a locked tab stays (its close button is not drawn; middle click, Ctrl+W and the menu come here too)
+        if self.tab_locked_at(ix, cx) {
+            return;
+        }
         // the active index may stay the same while the tab under it changes: re-scroll
         self.tab_scrolled_to = [None; 2];
         // the folder the tab ended on goes to Windows' recent items, so Home's Recent list has it (issue 437: only the last one,
@@ -1669,19 +1723,21 @@ impl Workspace {
         self.active_pane = Side::Left;
         self.tab_scrolled_to = [None; 2];
         self.session_name = Some(named.name.clone());
-        self.restore_session(&named.tabs, named.active, &named.right, &named.panes, window, cx);
+        self.restore_session(&named.tabs, &named.meta, named.active, &named.right, &named.panes, window, cx);
     }
 
     fn close_other_tabs(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let keep = self.cur().active;
+        let kept = self.cur().tabs[keep].clone();
         for i in (0..self.cur().tabs.len()).rev() {
-            if i != keep {
+            if i != keep && !self.tab_locked_at(i, cx) {
                 let tab = self.cur_mut().tabs.remove(i);
                 self.closed.push(tab.read(cx).location().clone());
             }
         }
         self.tab_scrolled_to = [None; 2];
-        self.activate(0, window, cx);
+        let at = self.cur().tabs.iter().position(|t| *t == kept).unwrap_or(0);
+        self.activate(at, window, cx);
     }
 
     /// A new tab asked for by the user (Ctrl+T, "+", the tab menu): Home, or the folder of the tab in front when the setting says so.
@@ -1699,24 +1755,34 @@ impl Workspace {
     fn close_all_tabs(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let old = self.cur().tabs.len();
         self.open_tab(Location::Home, window, cx);
-        // (the new tab is the last one)
+        // (the new tab is the last one; the locked ones stay)
+        let home = self.cur().tabs.last().cloned();
         for i in (0..old.min(self.cur().tabs.len().saturating_sub(1))).rev() {
+            if self.tab_locked_at(i, cx) {
+                continue;
+            }
             let tab = self.cur_mut().tabs.remove(i);
             self.closed.push(tab.read(cx).location().clone());
         }
         self.tab_scrolled_to = [None; 2];
-        self.activate(0, window, cx);
+        let at = home.and_then(|h| self.cur().tabs.iter().position(|t| *t == h)).unwrap_or(0);
+        self.activate(at, window, cx);
     }
 
+    /// Closes the tabs on one side of ix in this pane; the locked ones stay, and the tab at ix (or the first one) is active after.
     fn close_tabs_to_side(&mut self, ix: usize, right: bool, window: &mut Window, cx: &mut Context<Self>) {
         let range: Vec<usize> = if right { (ix + 1..self.cur().tabs.len()).collect() } else { (0..ix).collect() };
+        let kept = self.cur().tabs.get(ix).cloned();
         for i in range.into_iter().rev() {
+            if self.tab_locked_at(i, cx) {
+                continue;
+            }
             let tab = self.cur_mut().tabs.remove(i);
             self.closed.push(tab.read(cx).location().clone());
         }
-        let ix = if right { ix } else { 0 };
         self.tab_scrolled_to = [None; 2];
-        self.activate(ix.min(self.cur().tabs.len() - 1), window, cx);
+        let at = kept.and_then(|k| self.cur().tabs.iter().position(|t| *t == k)).unwrap_or(0);
+        self.activate(at.min(self.cur().tabs.len() - 1), window, cx);
     }
 
     fn move_tab(&mut self, from: usize, to: usize, window: &mut Window, cx: &mut Context<Self>) {
@@ -1756,9 +1822,61 @@ impl Workspace {
         cx.notify();
     }
 
-    /// Asks for a name and saves this window's tabs under it (`settings::NamedSession`); a name already taken is replaced.
+    /// Whether the tab at ix of this pane is locked (Lock tab): it is not closed, nor are the tabs around it moved out of the way.
+    fn tab_locked_at(&self, ix: usize, cx: &App) -> bool {
+        self.cur().tabs.get(ix).is_some_and(|t| t.read(cx).tab_locked)
+    }
+
+    /// The filter text of the focused pane's active tab, when it has one: the tabs of that pane that it matches are highlighted.
+    fn tab_filter_query(&self, side: Side, cx: &App) -> Option<String> {
+        if side != self.active_pane {
+            return None;
+        }
+        let view = self.pane(side).tabs.get(self.pane(side).active)?;
+        let query = view.read(cx).filter.query.clone();
+        (!query.is_empty()).then_some(query)
+    }
+
+    /// Rename tab...: asks for the tab's name (an empty one gives the folder's name back). The name goes with the session.
+    fn rename_tab(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(view) = self.cur().tabs.get(ix).cloned() else { return };
+        let current = view.read(cx).title(cx);
+        let me = cx.entity().downgrade();
+        crate::prompt::show(
+            t!("Sekmeyi yeniden adlandır"),
+            Some(t!("Boş bırakırsanız sekme, klasörün adını gösterir.").to_string()),
+            Some((current, String::new())),
+            vec![
+                crate::prompt::Button::new(t!("Kaydet"), crate::prompt::Kind::Primary, move |text, _, cx| {
+                    let name = text.unwrap_or_default().trim().to_string();
+                    view.update(cx, |v, cx| {
+                        v.tab_name = (!name.is_empty()).then_some(name);
+                        cx.notify();
+                    });
+                    let _ = me.update(cx, |_, cx| cx.notify());
+                    Ok(())
+                }),
+                crate::prompt::Button::cancel(),
+            ],
+            window,
+            cx,
+        );
+    }
+
+    /// Lock tab / Unlock tab.
+    fn toggle_tab_lock(&mut self, ix: usize, cx: &mut Context<Self>) {
+        if let Some(view) = self.cur().tabs.get(ix).cloned() {
+            view.update(cx, |v, cx| {
+                v.tab_locked = !v.tab_locked;
+                cx.notify();
+            });
+        }
+        cx.notify();
+    }
+
+    /// Asks for a name and saves this window's tabs under it (\u0060settings::NamedSession\u0060); a name already taken is replaced.
     fn save_named_session(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let (tabs, right) = self.session_now(cx);
+        let (tabs, meta, right) = self.session_now(cx);
         let active = self.left.active;
         let count = cx.global::<crate::settings::Settings>().saved_sessions.len();
         let first = self.session_name.clone().unwrap_or_else(|| format!("{} {}", t!("Oturum"), count + 1));
@@ -1773,7 +1891,7 @@ impl Workspace {
                     if name.is_empty() {
                         return Err(t!("Bir ad yazın.").to_string());
                     }
-                    let session = crate::settings::NamedSession { name: name.clone(), tabs: tabs.clone(), right: right.clone(), active, ..Default::default() };
+                    let session = crate::settings::NamedSession { name: name.clone(), tabs: tabs.clone(), meta: meta.clone(), right: right.clone(), active, ..Default::default() };
                     crate::settings::update(cx, move |s| remember_named(&mut s.saved_sessions, session));
                     // (the window now holds that session: its name goes beside the tabs)
                     let _ = me.update(cx, |ws, cx| {
@@ -1799,6 +1917,7 @@ impl Workspace {
             }
         };
         let n = self.cur().tabs.len();
+        let locked = self.tab_locked_at(ix, cx);
         let items = vec![
             Item::action(t!("Yeni sekme"), MenuIcon::Lucide(L::Plus), act(|ws, _, w, cx| ws.open_new_tab(w, cx))).hint("Ctrl+T"),
             Item::action(t!("Sekmeyi çoğalt"), MenuIcon::Lucide(L::Copy), act(|ws, ix, w, cx| {
@@ -1807,6 +1926,8 @@ impl Workspace {
                 }
             }))
             .hint("Ctrl+Shift+K"),
+            Item::action(t!("Sekmeyi yeniden adlandır…"), MenuIcon::Lucide(L::PencilLine), act(|ws, ix, w, cx| ws.rename_tab(ix, w, cx))),
+            Item::action(if locked { t!("Sekmenin kilidini aç") } else { t!("Sekmeyi kilitle") }, MenuIcon::Lucide(L::Lock), act(|ws, ix, _, cx| ws.toggle_tab_lock(ix, cx))),
             Item::action(t!("Yeni pencereye taşı"), MenuIcon::Lucide(L::AppWindow), act(|ws, ix, w, cx| ws.detach_tab(ix, w, cx))).enabled(n > 1),
             // (the tab's terminal button as a menu item: the button is not drawn on the vertical strip)
             Item::action(t!("Terminalde aç"), MenuIcon::Lucide(L::SquareTerminal), act(|ws, ix, _, cx| {
@@ -2680,6 +2801,7 @@ impl Workspace {
     fn tab_strip(&mut self, side: Side, width: f32, p: &Palette, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let popups_open = self.popups_open(cx);
         let pane_tabs = self.pane(side).clone();
+        let filter_q = self.tab_filter_query(side, cx);
         let ix = side as usize;
         // only the focused pane's strip draws the glass lens (the lens has one slot)
         let lens_side = !self.dual || side == self.active_pane;
@@ -2722,9 +2844,9 @@ impl Workspace {
         // tabs of folders with the same name: each gets a folder above it that tells them apart (issue 243)
         let hints = tab_hints(&pane_tabs.tabs.iter().map(|t| t.read(cx).location().path().map(Path::to_path_buf)).collect::<Vec<_>>());
         for (i, tab) in pane_tabs.tabs.iter().enumerate() {
-            let (title, icon, location) = {
+            let (title, icon, location, renamed, locked) = {
                 let view = tab.read(cx);
-                (view.title(cx), view.tab_icon(), view.location().clone())
+                (view.title(cx), view.tab_icon(), view.location().clone(), view.tab_name.is_some(), view.tab_locked)
             };
             let tab_dir = location.path().map(Path::to_path_buf);
             let shell_tab_icon = if windows_theme && matches!(&location, Location::Path(_)) {
@@ -2752,6 +2874,8 @@ impl Workspace {
                 tab_w
             };
             let active = i == pane_tabs.active;
+            let path_text = tab_dir.as_ref().map(|d| d.display().to_string());
+            let filter_hit = filter_q.as_deref().is_some_and(|q| tab_matches_filter(q, &title, path_text.as_deref()));
             let drag = TabDrag { side, ix: i, title: title.clone().into(), src_len: pane_tabs.tabs.len() };
             let accent = p.accent;
             let drop_bg = p.selection;
@@ -2790,6 +2914,7 @@ impl Workspace {
                         ))
                     })
                     .when(!active, |d| d.text_color(p.text_secondary).hover(|s| s.bg(p.hover)))
+                    .when(filter_hit && tab_lens.is_none(), |d| d.bg(accent.opacity(0.22)))
                     .child(match shell_tab_icon {
                         Some(image) => {
                             img(image).size(px(14.)).flex_shrink_0().into_any_element()
@@ -2797,6 +2922,7 @@ impl Workspace {
                         None if windows_home_tab => crate::icons::windows_home_icon(px(14.)),
                         None => Icon::new(icon).size(px(14.)).flex_shrink_0().text_color(if active { p.accent } else { p.text_secondary }).into_any_element(),
                     })
+                    .when(locked, |d| d.child(Icon::new(L::Lock).size(px(11.)).flex_shrink_0().text_color(p.text_tertiary)))
                     .child(
                         div()
                             .flex_1()
@@ -2804,6 +2930,7 @@ impl Workspace {
                             .overflow_hidden()
                             .whitespace_nowrap()
                             .text_ellipsis()
+                            .when(renamed, |d| d.italic())
                             .when(path_title.is_some(), |d| d.text_xs())
                             .map(|d| match hint.clone() {
                                 // the name first, the telling folder after it in a lighter colour; the name gives way last
@@ -2854,7 +2981,7 @@ impl Workspace {
                                 })),
                         )
                     })
-                    .child(
+                    .when(!locked, |d| d.child(
                         div()
                             .id((tab_close_id, i))
                             .size(px(22.))
@@ -2876,7 +3003,7 @@ impl Workspace {
                                 this.focus_side(side);
                                 this.close_tab(i, window, cx);
                             })),
-                    )
+                    ))
                     .on_mouse_down(
                         MouseButton::Left,
                         cx.listener(move |this, _: &MouseDownEvent, window, cx| {
@@ -3030,6 +3157,7 @@ impl Workspace {
     fn vertical_tab_strip(&mut self, side: Side, width: f32, p: &Palette, _window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let popups_open = self.popups_open(cx);
         let pane_tabs = self.pane(side).clone();
+        let filter_q = self.tab_filter_query(side, cx);
         let ix = side as usize;
         let (row_id, close_id, col_id, list_id, new_tab_id) = match side {
             Side::Left => ("vtab", "vtab-close", "vtabs", "vtabs-list", "new-tab-v"),
@@ -3049,9 +3177,9 @@ impl Workspace {
         let drop_bg = p.selection;
         let mut rows = Vec::with_capacity(pane_tabs.tabs.len());
         for (i, tab) in pane_tabs.tabs.iter().enumerate() {
-            let (title, icon, location) = {
+            let (title, icon, location, renamed, locked) = {
                 let view = tab.read(cx);
-                (view.title(cx), view.tab_icon(), view.location().clone())
+                (view.title(cx), view.tab_icon(), view.location().clone(), view.tab_name.is_some(), view.tab_locked)
             };
             let tab_dir = location.path().map(Path::to_path_buf);
             let shell_tab_icon = if windows_theme && matches!(&location, Location::Path(_)) {
@@ -3069,6 +3197,8 @@ impl Workspace {
             let shown: SharedString = path_title.clone().unwrap_or_else(|| title.clone().into());
             let hint: Option<SharedString> = hints.get(i).cloned().flatten().filter(|_| path_title.is_none()).map(|h| format!("@{h}").into());
             let active = i == pane_tabs.active;
+            let path_text = tab_dir.as_ref().map(|d| d.display().to_string());
+            let filter_hit = filter_q.as_deref().is_some_and(|q| tab_matches_filter(q, &title, path_text.as_deref()));
             let drag = TabDrag { side, ix: i, title: title.clone().into(), src_len: pane_tabs.tabs.len() };
             let row = h_flex()
                 .id((row_id, i))
@@ -3083,11 +3213,13 @@ impl Workspace {
                 .text_sm()
                 .when(active, |d| d.bg(p.tab_active))
                 .when(!active, |d| d.text_color(p.text_secondary).hover(|s| s.bg(p.hover)))
+                .when(filter_hit, |d| d.bg(accent.opacity(0.22)))
                 .child(match shell_tab_icon {
                     Some(image) => img(image).size(px(14.)).flex_shrink_0().into_any_element(),
                     None if windows_home_tab => crate::icons::windows_home_icon(px(14.)),
                     None => Icon::new(icon).size(px(14.)).flex_shrink_0().text_color(if active { accent } else { p.text_secondary }).into_any_element(),
                 })
+                .when(locked, |d| d.child(Icon::new(L::Lock).size(px(11.)).flex_shrink_0().text_color(p.text_tertiary)))
                 .child(
                     v_flex()
                         .flex_1()
@@ -3095,7 +3227,7 @@ impl Workspace {
                         .overflow_hidden()
                         .py(px(4.))
                         // the name on up to two lines, the telling folder under it in a lighter colour
-                        .child(div().min_w_0().overflow_hidden().line_clamp(2).when(path_title.is_some(), |d| d.text_xs()).child(shown.clone()))
+                        .child(div().min_w_0().overflow_hidden().line_clamp(2).when(renamed, |d| d.italic()).when(path_title.is_some(), |d| d.text_xs()).child(shown.clone()))
                         .when_some(hint, |d, h| d.child(div().min_w_0().truncate().text_xs().text_color(p.text_tertiary).child(h))),
                 )
                 // the folder's whole path on hover
@@ -3103,7 +3235,7 @@ impl Workspace {
                     let path = dir.display().to_string();
                     d.tooltip(move |w, cx| gpui_kit::component::tooltip::Tooltip::new(path.clone()).build(w, cx))
                 })
-                .child(
+                .when(!locked, |d| d.child(
                     div()
                         .id((close_id, i))
                         .size(px(22.))
@@ -3123,7 +3255,7 @@ impl Workspace {
                             this.focus_side(side);
                             this.close_tab(i, window, cx);
                         })),
-                )
+                ))
                 .on_mouse_down(
                     MouseButton::Left,
                     cx.listener(move |this, _: &MouseDownEvent, window, cx| {
@@ -3599,7 +3731,7 @@ impl Workspace {
 
     /// Moves tab `ix` into a new window (tab dragged onto the content area).
     fn detach_tab(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
-        if self.cur().tabs.len() < 2 || ix >= self.cur().tabs.len() {
+        if self.cur().tabs.len() < 2 || ix >= self.cur().tabs.len() || self.tab_locked_at(ix, cx) {
             return;
         }
         let loc = self.cur().tabs[ix].read(cx).location().clone();
@@ -6308,14 +6440,15 @@ impl Render for Workspace {
             self.last_title = title;
         }
         // Keep the saved session current (so it survives a crash or forced shutdown).
-        let (session, right) = self.session_now(cx);
-        let key = session_key(&session, &right);
+        let (session, meta, right) = self.session_now(cx);
+        let key = session_key(&session, &meta, &right);
         if key != self.last_session && self.picker.is_none() {
             self.last_session = key;
             let active = self.left.active;
             cx.defer(move |cx| {
                 cx.update_global::<crate::settings::Settings, _>(|s, _| {
                     s.session_tabs = session;
+                    s.session_meta = meta;
                     s.session_right = right;
                     s.session_panes = Vec::new();
                     s.session_active = active;
@@ -6859,6 +6992,15 @@ mod tests {
     use std::path::{Path, PathBuf};
 
     #[test]
+    fn a_tab_matches_the_filter_by_its_title_or_its_path() {
+        use super::tab_matches_filter;
+        assert!(tab_matches_filter("doc", "Documents", None));
+        assert!(tab_matches_filter("WORK", "Projects", Some(r"C:\Work\x")));
+        assert!(!tab_matches_filter("music", "Documents", Some(r"C:\Work")));
+        assert!(!tab_matches_filter("", "Documents", Some(r"C:\Work")), "an empty filter highlights nothing");
+    }
+
+    #[test]
     fn crumbs() {
         // the names are read on a worker in the app (FolderView::warm_labels); here the same call, first
         rf_win::localized::warm(crate::nav_touch::label_paths(Path::new(r"C:\Users\demo")));
@@ -6927,6 +7069,21 @@ mod launch_tests {
         assert_eq!(launch_window_start(r"C:\Docs", true, docs.clone()), Some(docs));
     }
 
+    /// A tab's name and lock go with the session: a change of either is a change of the session (the key the session is written by).
+    #[test]
+    fn names_and_locks_are_kept_with_the_session() {
+        use super::{session_key, session_record};
+        use crate::settings::TabMeta;
+        let work = Location::Path(PathBuf::from(r"C:\Work"));
+        let named = TabMeta { name: Some("Work".into()), locked: true, file: None };
+        let (left, meta, right) = session_record(&[(work.clone(), named.clone())], &[], 0, false, false);
+        assert_eq!(meta, [named]);
+        assert!(right.meta.is_empty());
+        let (plain_left, plain_meta, plain_right) = session_record(&[(work, TabMeta::default())], &[], 0, false, false);
+        assert_eq!(left, plain_left, "the places are the same");
+        assert_ne!(session_key(&left, &meta, &right), session_key(&plain_left, &plain_meta, &plain_right));
+    }
+
     /// A window split in two panes: the right pane keeps its own tab set (also while hidden), its active tab, whether it is shown and
     /// whether it had the focus. A session of the old format (a second pane for some tabs) becomes a right tab set.
     #[test]
@@ -6934,25 +7091,30 @@ mod launch_tests {
         use super::{right_to_restore, session_key, session_record};
         use crate::settings::{SessionPane, SessionRight};
         let p = |s: &str| Location::Path(PathBuf::from(s));
-        let (left, right) = session_record(&[p(r"C:\Work"), p(r"C:\Users")], &[p(r"D:\Backup"), Location::RecycleBin], 1, true, true);
+        let rec = |l: &[Location], r: &[Location], a: usize, s: bool, f: bool| -> (Vec<String>, SessionRight) {
+            let m = |v: &[Location]| v.iter().map(|x| (x.clone(), crate::settings::TabMeta::default())).collect::<Vec<_>>();
+            let (l, _, r) = session_record(&m(l), &m(r), a, s, f);
+            (l, r)
+        };
+        let (left, right) = rec(&[p(r"C:\Work"), p(r"C:\Users")], &[p(r"D:\Backup"), Location::RecycleBin], 1, true, true);
         assert_eq!(left, [r"C:\Work", r"C:\Users"]);
-        assert_eq!(right, SessionRight { tabs: vec![r"D:\Backup".into(), "shell:RecycleBinFolder".into()], active: 1, shown: true, focused: true });
+        assert_eq!(right, SessionRight { tabs: vec![r"D:\Backup".into(), "shell:RecycleBinFolder".into()], meta: vec![Default::default(); 2], active: 1, shown: true, focused: true });
         // a hidden pane keeps its tabs; with no tab it cannot be shown
-        assert!(!session_record(&[Location::Home], &[p(r"D:\Backup")], 0, false, false).1.shown);
-        assert!(!session_record(&[Location::Home], &[], 0, true, false).1.shown);
+        assert!(!rec(&[Location::Home], &[p(r"D:\Backup")], 0, false, false).1.shown);
+        assert!(!rec(&[Location::Home], &[], 0, true, false).1.shown);
         // the record is written again when a tab goes somewhere else, or the pane is opened or closed; not when only the focus moves
-        let moved = session_record(&[p(r"C:\Work")], &[p(r"E:\")], 0, true, true);
-        let focus = session_record(&[p(r"C:\Work")], &[p(r"D:\Backup")], 0, true, false);
-        let one = session_record(&[p(r"C:\Work")], &[p(r"D:\Backup")], 0, true, true);
-        let closed = session_record(&[p(r"C:\Work")], &[p(r"D:\Backup")], 0, false, false);
-        assert_ne!(session_key(&one.0, &one.1), session_key(&moved.0, &moved.1));
-        assert_ne!(session_key(&one.0, &one.1), session_key(&closed.0, &closed.1));
-        assert_eq!(session_key(&one.0, &one.1), session_key(&focus.0, &focus.1));
+        let moved = rec(&[p(r"C:\Work")], &[p(r"E:\")], 0, true, true);
+        let focus = rec(&[p(r"C:\Work")], &[p(r"D:\Backup")], 0, true, false);
+        let one = rec(&[p(r"C:\Work")], &[p(r"D:\Backup")], 0, true, true);
+        let closed = rec(&[p(r"C:\Work")], &[p(r"D:\Backup")], 0, false, false);
+        assert_ne!(session_key(&one.0, &[], &one.1), session_key(&moved.0, &[], &moved.1));
+        assert_ne!(session_key(&one.0, &[], &one.1), session_key(&closed.0, &[], &closed.1));
+        assert_eq!(session_key(&one.0, &[], &one.1), session_key(&focus.0, &[], &focus.1));
         // the new format is taken as it is; the old one (issue 20) is turned into a right tab set, one tab per second pane, in tab order
         assert_eq!(right_to_restore(&right, &[]), right);
         let old = [SessionPane { tab: 2, location: "shell:RecycleBinFolder".into(), active: false }, SessionPane { tab: 0, location: r"D:\Backup".into(), active: true }, SessionPane { tab: 0, location: r"C:\x".into(), active: false }];
         let migrated = right_to_restore(&SessionRight::default(), &old);
-        assert_eq!(migrated, SessionRight { tabs: vec![r"D:\Backup".into(), "shell:RecycleBinFolder".into()], active: 0, shown: true, focused: true });
+        assert_eq!(migrated, SessionRight { tabs: vec![r"D:\Backup".into(), "shell:RecycleBinFolder".into()], meta: Vec::new(), active: 0, shown: true, focused: true });
         assert_eq!(right_to_restore(&SessionRight::default(), &[]), SessionRight::default(), "a session with no split pane");
     }
 

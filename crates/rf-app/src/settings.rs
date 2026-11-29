@@ -94,6 +94,16 @@ pub enum DatePref {
     Universal,
 }
 
+/// What a tab keeps besides its place (per-pane tabs): its name (Rename tab...), whether it is locked, and the file it links to
+/// (file-link tabs, not written yet). Written beside the tab lists, parallel to them; a missing entry is the default.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct TabMeta {
+    pub name: Option<String>,
+    pub locked: bool,
+    pub file: Option<String>,
+}
+
 /// A window's tabs saved under a name, to open again later in a window of their own (issue 41: "a feature to save or load sessions
 /// (similar to the Lister feature in Directory Opus)"). Written as the last session is: `session_tabs`, `session_panes`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -101,6 +111,8 @@ pub enum DatePref {
 pub struct NamedSession {
     pub name: String,
     pub tabs: Vec<String>,
+    /// Each tab's name and lock, parallel to `tabs`.
+    pub meta: Vec<TabMeta>,
     pub panes: Vec<SessionPane>,
     pub active: usize,
     /// The right pane's tab set (per-pane tabs). `panes` is the old format, read when this is empty.
@@ -113,6 +125,8 @@ pub struct NamedSession {
 pub struct SessionRight {
     /// Its tabs' places, written the way `session_tabs` are ("" = Home).
     pub tabs: Vec<String>,
+    /// Each tab's name and lock, parallel to `tabs`.
+    pub meta: Vec<TabMeta>,
     /// Its active tab.
     pub active: usize,
     /// The pane was on screen (else its tabs are kept hidden).
@@ -600,6 +614,8 @@ pub struct Settings {
     pub restore_session: bool,
     /// Last session's tab locations ("" = Home).
     pub session_tabs: Vec<String>,
+    /// Each tab's name and lock of the last session, parallel to `session_tabs`.
+    pub session_meta: Vec<TabMeta>,
     pub session_active: usize,
     /// The tabs of the last session that were split in two: the second pane of each (see [`SessionPane`]). A tab that is not named
     /// here had one pane.
@@ -1123,6 +1139,7 @@ impl Default for Settings {
             renderer: RendererPref::Auto,
             restore_session: true,
             session_tabs: Vec::new(),
+            session_meta: Vec::new(),
             session_panes: Vec::new(),
             session_active: 0,
             saved_sessions: Vec::new(),
@@ -1897,6 +1914,31 @@ mod tests {
         let bad = Settings::parse_lenient("icon_theme = \"nope\"\nicon_theme_pack = 7\n").unwrap();
         assert_eq!(bad.icon_theme, super::IconThemePref::Legacy, "an unknown older value stays inert");
         assert!(bad.icon_theme_pack.is_empty(), "a non-string pack is ignored");
+    }
+
+    /// A tab's name and lock survive the settings file; a file from before them loads with none.
+    #[test]
+    fn tab_names_and_locks_survive_the_file() {
+        use super::{NamedSession, SessionRight, TabMeta};
+        let meta = vec![TabMeta { name: Some("Work".into()), locked: true, file: None }, TabMeta::default()];
+        let s = Settings { session_tabs: vec!["C:\\".into(), "E:\\".into()], session_meta: meta.clone(), ..Default::default() };
+        let back: Settings = toml::from_str(&toml::to_string_pretty(&s).unwrap()).unwrap();
+        assert_eq!(back.session_meta, meta);
+        let old: Settings = toml::from_str(r##"session_tabs = ["C:\\"]
+[session_right]
+tabs = ["D:\\"]
+"##).unwrap();
+        assert!(old.session_meta.is_empty());
+        assert!(old.session_right.meta.is_empty());
+        let named: NamedSession = toml::from_str(r##"name = "x"
+tabs = ["C:\\"]
+"##).unwrap();
+        assert!(named.meta.is_empty());
+        let right = SessionRight { tabs: vec!["D:\\".into()], meta: vec![TabMeta { name: None, locked: true, file: None }], ..Default::default() };
+        let back_right: SessionRight = toml::from_str(&toml::to_string_pretty(&right).unwrap()).unwrap();
+        assert_eq!(back_right, right);
+        let part: Settings = toml::from_str("[[session_meta]]\nlocked = true\n").unwrap();
+        assert_eq!(part.session_meta, [TabMeta { name: None, locked: true, file: None }]);
     }
 
     /// The second panes of the session survive the settings file, and a file from before them has none.

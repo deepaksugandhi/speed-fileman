@@ -699,6 +699,10 @@ pub struct FolderView {
     pub history: History,
     /// Set by the workspace while this view is one of two panes.
     pub(crate) dual: bool,
+    /// The tab's own name (Rename tab...): shown instead of the folder's name; None = the folder's name.
+    pub(crate) tab_name: Option<String>,
+    /// A locked tab (Lock tab) is not closed, and navigating from it opens the target in a new tab of its pane (see `navigate`).
+    pub(crate) tab_locked: bool,
     /// Set by the workspace: this is the pane that owns the settings page's glass lens (the focused pane, when it shows Settings). The
     /// other pane of a split tab that shows Settings too keeps the flat selection fill, so two panes never fight over one lens slot.
     pub(crate) lens_owner: bool,
@@ -982,6 +986,8 @@ impl FolderView {
         let mut this = Self {
             history: History::new(location),
             dual: false,
+            tab_name: None,
+            tab_locked: false,
             lens_owner: false,
             library_save: None,
             places,
@@ -1142,6 +1148,9 @@ impl FolderView {
     }
 
     pub fn title(&self, cx: &App) -> String {
+        if let Some(name) = &self.tab_name {
+            return name.clone();
+        }
         if let Location::Tag(id) = self.location() {
             if let Some(d) = cx.global::<crate::tags::Tags>().0.def(*id) {
                 return format!("{} {}", crate::t!("Etiket:"), crate::i18n::td(&d.name));
@@ -1194,6 +1203,11 @@ impl FolderView {
     // ---------- navigation ----------
 
     pub fn navigate(&mut self, to: Location, cx: &mut Context<Self>) {
+        // A locked tab keeps its place: the target opens in a new tab of its pane (the workspace handles FolderEvent::OpenInNewTab).
+        if self.tab_locked && to != *self.location() {
+            cx.emit(FolderEvent::OpenInNewTab(to));
+            return;
+        }
         self.remember_scroll();
         if to == Location::RecycleBin {
             self.recycle = None; // fresh listing each visit
