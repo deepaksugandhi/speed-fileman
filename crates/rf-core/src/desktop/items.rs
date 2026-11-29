@@ -359,7 +359,7 @@ pub fn diff(before: &[DesktopItem], after: &[DesktopItem]) -> Vec<ItemChange> {
 /// The desktop's sort commands. Enabled virtual items stay at the front in their fixed order whatever the key; folders come before
 /// files; ties fall back to the natural name order, and the user's folder before the Public one.
 pub fn sort_items(items: &mut [DesktopItem], key: SortKey, dir: SortDir) {
-    let spec = SortSpec { key, dir, dirs_first: true, files_first: false };
+    let spec = SortSpec { key, dir, dirs_first: true, files_first: false, folders_by_name: false };
     items.sort_by(|a, b| match (a.origin, b.origin) {
         (Origin::Virtual(x), Origin::Virtual(y)) => x.cmp(&y),
         (Origin::Virtual(_), _) => std::cmp::Ordering::Less,

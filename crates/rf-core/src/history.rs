@@ -236,6 +236,9 @@ pub fn came_from(from: &Location, to: &Location) -> Option<String> {
     Some(child.file_name()?.to_string_lossy().into_owned())
 }
 
+/// How many entries a long press on Back or Forward lists (the nearest ones, one step each).
+pub const LONG_PRESS_MENU: usize = 10;
+
 /// Browser-style back/forward history.
 #[derive(Debug, Clone)]
 pub struct History {
@@ -308,6 +311,24 @@ impl History {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn long_press_menu_lists_the_nearest_ten_and_its_step_lands_there() {
+        let at = |i: usize| Location::Path(std::path::PathBuf::from(format!("/d{i}"))).cleaned();
+        let mut h = History::new(at(0));
+        for i in 1..=14 {
+            h.navigate(at(i));
+        }
+        // back from d14: d13 is one step away, so the menu shows d13 .. d4 (ten entries)
+        let listed: Vec<Location> = h.back_entries().take(LONG_PRESS_MENU).cloned().collect();
+        assert_eq!(listed.len(), LONG_PRESS_MENU);
+        assert_eq!(listed.first(), Some(&at(13)));
+        assert_eq!(listed.last(), Some(&at(4)));
+        // the entry at the n-th row is reached by n steps back (what a click on it does)
+        assert!(h.back_n(LONG_PRESS_MENU));
+        assert_eq!(h.current(), &at(4));
+        assert_eq!(h.forward_entries().take(LONG_PRESS_MENU).count(), LONG_PRESS_MENU);
+    }
+
     use super::*;
 
     #[test]

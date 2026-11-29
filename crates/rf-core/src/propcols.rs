@@ -266,7 +266,14 @@ pub fn sort_order(entries: &[Entry], values: &[PropValue], spec: &SortSpec) -> V
     let mut idx: Vec<u32> = (0..entries.len() as u32).collect();
     idx.sort_unstable_by(|&x, &y| {
         let (a, b) = (&entries[x as usize], &entries[y as usize]);
-        if spec.dirs_first && a.is_dir() != b.is_dir() {
+        if spec.folders_by_name {
+            match (a.is_dir(), b.is_dir()) {
+                (true, false) => return Ordering::Less,
+                (false, true) => return Ordering::Greater,
+                (true, true) => return natural_cmp(a.shown(), b.shown()),
+                _ => {}
+            }
+        } else if spec.dirs_first && a.is_dir() != b.is_dir() {
             return if a.is_dir() { Ordering::Less } else { Ordering::Greater };
         }
         if spec.files_first && a.is_dir() != b.is_dir() {

@@ -210,6 +210,7 @@ impl Folder {
             dir: if ascending { SortDir::Asc } else { SortDir::Desc },
             dirs_first: folders_first,
             files_first: false,
+            folders_by_name: false,
         };
         // a part of the name, a * / ? pattern, ext:pdf or kind:video (see namequery)
         let query = crate::namequery::NameQuery::parse(&filter);

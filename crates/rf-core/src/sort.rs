@@ -45,11 +45,15 @@ pub struct SortSpec {
     pub dirs_first: bool,
     /// Files before folders (Files' "sort files first"); both false = mixed.
     pub files_first: bool,
+    /// Folders first, each sorted by name A to Z, whatever the key and direction (Settings: "Keep folders first,
+    /// sorted by name"). Off: the key, the direction and `dirs_first` decide as before.
+    #[serde(default)]
+    pub folders_by_name: bool,
 }
 
 impl Default for SortSpec {
     fn default() -> Self {
-        Self { key: SortKey::Name, dir: SortDir::Asc, dirs_first: true, files_first: false }
+        Self { key: SortKey::Name, dir: SortDir::Asc, dirs_first: true, files_first: false, folders_by_name: false }
     }
 }
 
@@ -70,6 +74,14 @@ impl SortSpec {
 
     /// Folders before files (or the reverse), when the spec asks; `None` = decided by the key.
     fn folder_order(&self, a: &Entry, b: &Entry) -> Option<Ordering> {
+        if self.folders_by_name {
+            return match (a.is_dir(), b.is_dir()) {
+                (true, false) => Some(Ordering::Less),
+                (false, true) => Some(Ordering::Greater),
+                (true, true) => Some(natural_cmp(a.shown(), b.shown())),
+                (false, false) => None,
+            };
+        }
         if self.dirs_first && a.is_dir() != b.is_dir() {
             return Some(if a.is_dir() { Ordering::Less } else { Ordering::Greater });
         }
@@ -414,5 +426,27 @@ mod tests {
         assert_eq!(idx, vec![1, 2, 0]);
         let s = s.toggled(SortKey::Size);
         assert_eq!(s.dir, SortDir::Asc);
+    }
+
+    #[test]
+    fn folders_by_name_puts_folders_first_in_name_order_whatever_the_key() {
+        let es = vec![
+            Entry::new("z.txt", EntryKind::File, 10, 5, 0, 0),
+            Entry::new("Zeta", EntryKind::Dir, 0, 1, 0, 0),
+            Entry::new("adir", EntryKind::Dir, 0, 9, 0, 0),
+            Entry::new("b.txt", EntryKind::File, 99, 9, 0, 0),
+        ];
+        let size_desc = SortSpec { key: SortKey::Size, dir: SortDir::Desc, ..SortSpec::default() };
+        let mut idx: Vec<u32> = (0..4).collect();
+        size_desc.sort_indices(&es, &mut idx);
+        assert_eq!(idx, vec![1, 2, 3, 0], "off: the folders keep the key's order");
+        let on = SortSpec { folders_by_name: true, ..size_desc };
+        idx = (0..4).collect();
+        on.sort_indices(&es, &mut idx);
+        assert_eq!(idx, vec![2, 1, 3, 0], "on: folders A to Z, files by the key");
+        let name_desc = SortSpec { key: SortKey::Name, dir: SortDir::Desc, folders_by_name: true, ..SortSpec::default() };
+        idx = (0..4).collect();
+        name_desc.sort_indices(&es, &mut idx);
+        assert_eq!(idx, vec![2, 1, 0, 3], "on: folders stay A to Z even when the direction is descending");
     }
 }

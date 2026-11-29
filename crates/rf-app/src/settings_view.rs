@@ -2348,6 +2348,13 @@ fn layout(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         card(p, L::FolderUp, t!("Önce klasörler"), None, sw("dirs-first", p, s.folders_first, |s, v| s.folders_first = v)),
         card(
             p,
+            L::FolderUp,
+            t!("Klasörler hep önde, ada göre"),
+            Some(t!("Klasörler her zaman önce, A'dan Z'ye sıralanır; dosyalar hangi sütuna göre sıralıysa öyle kalır.")),
+            sw("folders-by-name", p, s.folders_first_by_name, |s, v| s.folders_first_by_name = v),
+        ),
+        card(
+            p,
             L::ListTree,
             t!("Gruplandır"),
             None,

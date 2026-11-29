@@ -767,6 +767,8 @@ pub struct Settings {
     pub default_sort_desc: bool,
     pub default_group: String,
     pub folders_first: bool,
+    /// Folders always first, each A to Z, whatever the sort (see `rf_core::SortSpec::folders_by_name`).
+    pub folders_first_by_name: bool,
     /// Files before folders (ignored while `folders_first` is on).
     pub files_first: bool,
     pub columns: ColumnPrefs,
@@ -1215,6 +1217,7 @@ impl Default for Settings {
             default_sort_desc: false,
             default_group: "none".into(),
             folders_first: true,
+            folders_first_by_name: true,
             files_first: false,
             columns: ColumnPrefs::default(),
             show_system_files: false,

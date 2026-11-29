@@ -3,7 +3,9 @@
 //! moves, names); the page and the menus call them and then `settings::update` writes the list and refreshes the windows.
 
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::time::{Duration, Instant};
 
 /// One stored link: a file or a folder, and the name the user gave it (none: the file name stands in).
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -66,9 +68,121 @@ pub fn display_name(f: &Favourite) -> String {
     f.path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| f.path.to_string_lossy().into_owned())
 }
 
+/// Sets the name of the item at 'path'. A blank name (or none) takes the file's own name back. false when it is not in the list.
+pub fn rename(list: &mut [Favourite], path: &Path, name: Option<&str>) -> bool {
+    let name = name.map(str::trim).filter(|n| !n.is_empty()).map(str::to_string);
+    match list.iter_mut().find(|f| key(&f.path) == key(path)) {
+        Some(f) => {
+            f.name = name;
+            true
+        }
+        None => false,
+    }
+}
+
+/// What the page knows about one stored item's file. A file that is missing (or cannot be read) is exists: false.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Presence {
+    pub exists: bool,
+    pub is_dir: bool,
+}
+
+/// Reads the presence of 'path' from the file system. This can block for a long time on a dead network path: call it off the UI thread.
+pub fn presence_of(path: &Path) -> Presence {
+    match std::fs::metadata(path) {
+        Ok(m) => Presence { exists: true, is_dir: m.is_dir() },
+        Err(_) => Presence { exists: false, is_dir: false },
+    }
+}
+
+/// How long the page's presence results stay fresh while the page is shown.
+pub const RECHECK_EVERY: Duration = Duration::from_secs(10);
+
+/// The Favourites page's cache of its items' presence: the last check's results by stored path, when it finished, and whether a check
+/// is running now. The page only reads it while drawing (an item without a result is unknown, and drawn as present).
+#[derive(Debug, Default)]
+pub struct PresenceCache {
+    results: HashMap<PathBuf, Presence>,
+    checked: Option<Instant>,
+    in_flight: bool,
+}
+
+impl PresenceCache {
+    /// The last known presence of 'path', None while it is unknown.
+    pub fn get(&self, path: &Path) -> Option<Presence> {
+        self.results.get(path).copied()
+    }
+
+    /// Whether a check should start now: none is running, and either there was none yet or the last one is older than RECHECK_EVERY,
+    /// or an item of 'list' has no result yet (it was just added).
+    pub fn wants_check(&self, list: &[Favourite], now: Instant) -> bool {
+        if self.in_flight {
+            return false;
+        }
+        let stale = self.checked.is_none_or(|t| now.saturating_duration_since(t) >= RECHECK_EVERY);
+        stale || list.iter().any(|f| !self.results.contains_key(&f.path))
+    }
+
+    /// A check has started (wants_check said so).
+    pub fn begin(&mut self) {
+        self.in_flight = true;
+    }
+
+    /// The check finished with 'results' (one per path it was given).
+    pub fn finish(&mut self, results: HashMap<PathBuf, Presence>, now: Instant) {
+        self.results = results;
+        self.checked = Some(now);
+        self.in_flight = false;
+    }
+}
+
 /// The folder an item is in, as the page shows it dimmed under the name (empty for a drive root or a bare name).
 pub fn parent_text(f: &Favourite) -> String {
     f.path.parent().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default()
+}
+
+#[cfg(test)]
+mod cache_tests {
+    use super::*;
+
+    fn fav(p: &str) -> Favourite {
+        Favourite { path: PathBuf::from(p), name: None }
+    }
+
+    #[test]
+    fn rename_sets_trims_and_blank_resets_to_the_file_name() {
+        let mut l = vec![fav(r"C:\Work\Plan.docx")];
+        assert!(rename(&mut l, Path::new(r"c:\work\plan.docx"), Some("  Budget  ")));
+        assert_eq!(display_name(&l[0]), "Budget");
+        assert!(rename(&mut l, Path::new(r"C:\Work\Plan.docx"), Some("   ")));
+        assert_eq!(l[0].name, None, "a blank name is the file's own name again");
+        assert_eq!(display_name(&l[0]), "Plan.docx");
+        assert!(!rename(&mut l, Path::new(r"C:\Other"), Some("x")), "not in the list");
+    }
+
+    #[test]
+    fn a_new_item_or_a_stale_check_asks_for_a_check_and_a_running_one_does_not() {
+        let t0 = Instant::now();
+        let list = vec![fav(r"C:\a")];
+        let mut c = PresenceCache::default();
+        assert!(c.wants_check(&list, t0), "never checked");
+        c.begin();
+        assert!(!c.wants_check(&list, t0), "one is running");
+        c.finish(HashMap::from([(PathBuf::from(r"C:\a"), Presence { exists: true, is_dir: true })]), t0);
+        assert!(!c.wants_check(&list, t0), "fresh");
+        assert!(c.wants_check(&list, t0 + RECHECK_EVERY), "every RECHECK_EVERY while shown");
+        let grown = vec![fav(r"C:\a"), fav(r"C:\b")];
+        assert!(c.wants_check(&grown, t0), "an item without a result yet");
+        assert_eq!(c.get(Path::new(r"C:\a")), Some(Presence { exists: true, is_dir: true }));
+        assert_eq!(c.get(Path::new(r"C:\b")), None, "unknown until checked");
+    }
+
+    #[test]
+    fn presence_of_a_missing_path_is_missing() {
+        let dir = std::env::temp_dir();
+        assert!(presence_of(&dir).is_dir && presence_of(&dir).exists);
+        assert_eq!(presence_of(&dir.join("rf-no-such-file-7f3a9c")), Presence { exists: false, is_dir: false });
+    }
 }
 
 #[cfg(test)]

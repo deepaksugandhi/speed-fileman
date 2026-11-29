@@ -330,6 +330,8 @@ struct Marquee {
 
 pub enum FolderEvent {
     OpenInNewTab(Location),
+    /// Opens the folder in a tab beside this one, with the named item of it selected (the Favourites page's "Show in folder").
+    OpenInNewTabSelecting(Location, String),
     /// Open the workspace's sidebar context menu for a Home drive card.
     SidebarMenu(PathBuf),
     BulkRename(Vec<PathBuf>),
@@ -716,6 +718,8 @@ pub struct FolderView {
     list_rows: usize,
     /// The last frame showed an unfinished download's file (`.hdpart`) with its progress: the next one is drawn soon after.
     parts_shown: std::cell::Cell<bool>,
+    /// The Favourites page's check of its items' files (read while drawn, refreshed off the UI thread).
+    pub(crate) fav_presence: crate::favourites::PresenceCache,
     part_tick: bool,
     /// The List filled column by column: each column's left edge and width as drawn last (content coordinates).
     list_cols: Vec<(f32, f32)>,
@@ -1001,6 +1005,7 @@ impl FolderView {
             grid_cols: 1,
             list_rows: 0,
             parts_shown: std::cell::Cell::new(false),
+            fav_presence: Default::default(),
             part_tick: false,
             list_cols: Vec::new(),
             list_widths: None,
@@ -1036,6 +1041,7 @@ impl FolderView {
                 key: prefs.default_sort,
                 dir: if prefs.default_sort_desc { SortDir::Desc } else { SortDir::Asc },
                 dirs_first: prefs.folders_first,
+                folders_by_name: prefs.folders_first_by_name,
                 files_first: !prefs.folders_first && prefs.files_first,
             },
             group: GroupBy::None,
@@ -2645,6 +2651,19 @@ impl FolderView {
         cx.notify();
     }
 
+    /// The "Keep folders first, sorted by name" setting, read on every frame: a change re-sorts the list (the
+    /// sort cache is keyed by the spec, so the flag is part of the key).
+    fn sync_folders_by_name(&mut self, cx: &mut Context<Self>) {
+        let want = cx.global::<crate::settings::Settings>().folders_first_by_name;
+        if self.sort.folders_by_name != want {
+            self.sort.folders_by_name = want;
+            self.sortx_ensure(cx);
+            if !self.sortx_must_wait() {
+                self.rebuild_visible();
+            }
+        }
+    }
+
     /// Uses a view computed elsewhere if it still matches the current entries and settings.
     fn try_install_view(&mut self, view: Option<View>) -> bool {
         match view {
@@ -2879,7 +2898,7 @@ impl FolderView {
             4 => GridStyle::List,
             _ => GridStyle::Tiles,
         };
-        self.sort = SortSpec { key: l.sort, dir: if l.desc { SortDir::Desc } else { SortDir::Asc }, dirs_first: l.dirs_first, files_first: l.files_first };
+        self.sort = SortSpec { key: l.sort, dir: if l.desc { SortDir::Desc } else { SortDir::Asc }, dirs_first: l.dirs_first, files_first: l.files_first, folders_by_name: self.sort.folders_by_name };
         self.row_size = l.row_size.min(ROW_SIZES.len() as u8 - 1);
         self.grid_size = l.grid_size.min(GRID_SIZES.len() as u8 - 1);
         self.group = GroupBy::from_index(l.group);
@@ -7060,12 +7079,13 @@ impl Render for FolderView {
             });
         }
         let p = Palette::for_window(window);
+        self.sync_folders_by_name(cx);
         if self.view_mode == ViewMode::Details {
             self.refresh_auto_cols(window, cx);
         }
         let content = match self.location() {
             Location::Home => self.render_home(&p, cx),
-            Location::Favourites => crate::favourites_view::render(&p, cx),
+            Location::Favourites => crate::favourites_view::render(&p, &mut self.fav_presence, cx),
             Location::Settings => crate::settings_view::render(&p, window, cx, self.lens_owner, &self.settings_scroll),
             Location::DiskUsage(root) => {
                 let root = root.clone();
