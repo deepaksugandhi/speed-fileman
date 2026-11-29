@@ -58,6 +58,7 @@ mod ui_stall;
 mod places;
 mod settings;
 mod settings_merge;
+pub(crate) mod profiles;
 mod shellless;
 pub mod shell;
 mod snip;

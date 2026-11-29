@@ -1471,7 +1471,9 @@ pub fn icon_theme_pack() -> String {
 }
 
 pub fn path() -> Option<PathBuf> {
-    app_dir().map(|d| d.join("settings.toml"))
+    // the active profile's folder (the Default profile is app_dir itself)
+    let dir = app_dir()?;
+    Some(crate::profiles::dir_for(&dir, &crate::profiles::active_id()).join("settings.toml"))
 }
 
 /// What reading the settings file gave.

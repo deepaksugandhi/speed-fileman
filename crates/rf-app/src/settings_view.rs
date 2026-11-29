@@ -861,6 +861,7 @@ fn quick_search_cards(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement
 
 fn general(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     let mut v = vec![
+        card(p, L::User, "Profile", Some("Profiles keep separate tabs, favourites and settings. Use the profile button in the toolbar."), div().into_any_element()),
         card(
             p,
             L::CalendarClock,

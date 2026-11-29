@@ -43,7 +43,8 @@ fn file() -> Option<PathBuf> {
     if cfg!(test) {
         return None;
     }
-    crate::settings::local_data_dir().map(|d| d.join(FILE))
+    // the active profile's folder (the Default profile is local_data_dir itself)
+    crate::settings::local_data_dir().map(|d| crate::profiles::dir_for(&d, &crate::profiles::active_id()).join(FILE))
 }
 
 fn now_ms() -> i64 {

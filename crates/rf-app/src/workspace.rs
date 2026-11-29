@@ -601,6 +601,87 @@ fn step_quick_look(forward: bool, cx: &mut App) {
     }
 }
 
+/// Switches to profile \`id\`: the registry names it and rustyfiles restarts. The new process reads the registry when it starts and
+/// opens that profile's last session; this one saves its settings and session on the way out (see \`crate::restart\`).
+pub(crate) fn switch_profile(id: &str, window: &mut Window, cx: &mut App) {
+    let mut reg = crate::profiles::load_registry();
+    if !reg.set_current(id) {
+        return;
+    }
+    if let Err(e) = crate::profiles::save_registry(&reg) {
+        crate::prompt::notice("Profile", format!("The profile could not be switched: {e}"), window, cx);
+        return;
+    }
+    crate::restart(cx);
+}
+
+/// New profile...: asks for a name, creates the profile and switches to it (a new profile starts with default settings).
+fn profile_new_prompt(window: &mut Window, cx: &mut App) {
+    crate::prompt::show(
+        "New profile",
+        Some("The new profile starts with default settings and no tabs. rustyfiles restarts into it.".to_string()),
+        Some((String::new(), "Name".to_string())),
+        vec![
+            crate::prompt::Button::new("Create", crate::prompt::Kind::Primary, |text, _, cx| {
+                let mut reg = crate::profiles::load_registry();
+                let id = reg.add(&text.unwrap_or_default()).map_err(|e| e.to_string())?;
+                reg.set_current(&id);
+                crate::profiles::save_registry(&reg).map_err(|e| e.to_string())?;
+                crate::restart(cx);
+                Ok(())
+            }),
+            crate::prompt::Button::cancel(),
+        ],
+        window,
+        cx,
+    );
+}
+
+/// Rename profile...: the active profile's name. Its folders keep their names (the id never changes).
+fn profile_rename_prompt(window: &mut Window, cx: &mut App) {
+    let id = crate::profiles::active_id();
+    crate::prompt::show(
+        "Rename profile",
+        Some("The profile's folders keep their names; only the name in the menu changes.".to_string()),
+        Some((crate::profiles::active_name(), String::new())),
+        vec![
+            crate::prompt::Button::new("Save", crate::prompt::Kind::Primary, move |text, _, cx| {
+                let mut reg = crate::profiles::load_registry();
+                reg.rename(&id, &text.unwrap_or_default()).map_err(|e| e.to_string())?;
+                crate::profiles::save_registry(&reg).map_err(|e| e.to_string())?;
+                cx.refresh_windows();
+                Ok(())
+            }),
+            crate::prompt::Button::cancel(),
+        ],
+        window,
+        cx,
+    );
+}
+
+/// Delete profile: asks first, then removes the profile's folders and its entry. The registry refuses the Default and the active
+/// profile; the folders go before the entry is saved, so a folder that can't be removed leaves the profile listed.
+fn profile_delete_prompt(id: String, name: String, window: &mut Window, cx: &mut App) {
+    crate::prompt::show(
+        "Delete profile",
+        Some(format!("Delete \"{name}\"? Its tabs, favourites, recent folders and settings are removed for good.")),
+        None,
+        vec![
+            crate::prompt::Button::new("Delete", crate::prompt::Kind::Danger, move |_, _, cx| {
+                let mut reg = crate::profiles::load_registry();
+                reg.delete(&id).map_err(|e| e.to_string())?;
+                crate::profiles::remove_folders(&id).map_err(|e| format!("The profile's folders could not be removed: {e}"))?;
+                crate::profiles::save_registry(&reg).map_err(|e| e.to_string())?;
+                cx.refresh_windows();
+                Ok(())
+            }),
+            crate::prompt::Button::cancel(),
+        ],
+        window,
+        cx,
+    );
+}
+
 /// Writes every open main window's session and placement into the settings, as closing a window does (a restart quits without
 /// closing them, and the new process opened at the place the window had at its LAST close: seen in a test copy).
 pub fn save_all_sessions(cx: &mut App) {
@@ -1984,6 +2065,60 @@ impl Workspace {
             window,
             cx,
         );
+    }
+
+    /// The profile button's menu: a row per profile (the active one ticked and not clickable; a click switches and restarts), then
+    /// New, Rename the active one, and Delete, a submenu of the others (the Default profile is never offered).
+    fn profile_menu(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        use crate::fluent_menu::{Item, Menu, MenuIcon};
+        let reg = crate::profiles::load_registry();
+        let current = crate::profiles::active_id();
+        let mut items: Vec<Item> = reg
+            .profiles
+            .iter()
+            .map(|p| {
+                let (id, on) = (p.id.clone(), p.id == current);
+                Item::action(p.name.clone(), MenuIcon::None, move |w, cx| switch_profile(&id, w, cx)).checked(on).enabled(!on)
+            })
+            .collect();
+        let others: Vec<Item> = reg
+            .profiles
+            .iter()
+            .filter(|p| p.id != crate::profiles::DEFAULT_ID && p.id != current)
+            .map(|p| {
+                let (id, name) = (p.id.clone(), p.name.clone());
+                Item::action(p.name.clone(), MenuIcon::None, move |w, cx| profile_delete_prompt(id.clone(), name.clone(), w, cx))
+            })
+            .collect();
+        let can_delete = !others.is_empty();
+        items.push(Item::Separator);
+        items.push(Item::action("New profile...", MenuIcon::Lucide(L::Plus), |w, cx| profile_new_prompt(w, cx)));
+        items.push(Item::action("Rename profile...", MenuIcon::Lucide(L::PencilLine), |w, cx| profile_rename_prompt(w, cx)));
+        items.push(Item::sub("Delete a profile...", MenuIcon::Lucide(L::Trash), others).enabled(can_delete));
+        crate::fluent_menu::show(Menu { quick: Vec::new(), items }, window.mouse_position(), window, cx);
+    }
+
+    /// The toolbar's profile button: a user icon and the active profile's name (cut when long). A click opens the profile menu.
+    fn profile_button(&self, p: &Palette, cx: &mut Context<Self>) -> AnyElement {
+        let name = crate::profiles::short_name(&crate::profiles::active_name(), 20);
+        div()
+            .id("profile")
+            .tooltip(move |w, cx| gpui_kit::component::tooltip::Tooltip::new("Profile").build(w, cx))
+            .h(px(32.))
+            .max_w(px(200.))
+            .flex_shrink_0()
+            .flex()
+            .items_center()
+            .gap_1()
+            .px_2()
+            .rounded(theme::RADIUS_SM)
+            .text_color(p.text_secondary)
+            .hover(|s| s.bg(p.hover))
+            .active(|s| s.bg(p.pressed))
+            .on_click(cx.listener(|this, _, window, cx| this.profile_menu(window, cx)))
+            .child(Icon::new(L::User).size(px(16.)))
+            .child(div().min_w_0().overflow_hidden().whitespace_nowrap().child(name))
+            .into_any_element()
     }
 
     fn tab_menu(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
@@ -4113,6 +4248,7 @@ impl Workspace {
             .when(cx.global::<crate::settings::Settings>().toolbar_extra.iter().any(|k| k == "settings"), |d| {
                 d.child(self.nav_button("settings", L::Settings, true, p, cx, |this, w, cx| this.navigate(Location::Settings, w, cx)))
             })
+            .child(self.profile_button(p, cx))
     }
 
     fn enter_search(&mut self, window: &mut Window, cx: &mut Context<Self>) {
