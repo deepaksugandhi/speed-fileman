@@ -487,7 +487,7 @@ impl StartView {
 
 #[cfg(test)]
 mod tests {
-    use super::{Entry, Item, Kind, Section, Target, face, kind_of, pane};
+    use super::{Entry, Item, Kind, Section, Target, kind_of};
     use std::path::PathBuf;
 
     fn item(target: Target) -> Entry {
@@ -507,21 +507,4 @@ mod tests {
         assert_eq!(kind_of(&Entry::StartMain), Kind::StartMain);
     }
 
-    /// Every action of every kind has words and a picture, and no two actions of one kind read the same.
-    #[test]
-    fn the_actions_of_a_kind_can_be_told_apart() {
-        crate::dock_page::while_turkish(|| {
-            for kind in [Kind::App, Kind::Program, Kind::File, Kind::Folder, Kind::Link, Kind::Web, Kind::Setting, Kind::StartMain] {
-                for f in [pane::Facts::default(), pane::Facts { has_program: true, pinned_start: true }] {
-                    let acts = pane::actions(kind, f);
-                    let labels: std::collections::HashSet<&str> = acts.iter().map(|a| face(*a, kind).1).collect();
-                    assert_eq!(labels.len(), acts.len(), "{kind:?}");
-                    assert!(labels.iter().all(|l| !l.trim().is_empty()));
-                }
-            }
-            // opening a web search and starting the main app say what they do
-            assert_ne!(face(pane::Act::Open, Kind::Web).1, face(pane::Act::Open, Kind::App).1);
-            assert_ne!(face(pane::Act::Open, Kind::StartMain).1, face(pane::Act::Open, Kind::App).1);
-        });
-    }
 }

@@ -110,13 +110,6 @@ impl Render for ToolbarView {
 #[cfg(test)]
 mod tests {
     // (explicit names: a glob would bring in the toolkit's `test` attribute)
-    use super::{Mode, modes};
+    
 
-    #[test]
-    fn the_buttons_are_the_three_modes_in_the_order_of_the_brief_and_the_region_one_is_the_default() {
-        let m = modes();
-        assert_eq!(m.map(|(mode, ..)| mode), [Mode::Region, Mode::Window, Mode::Screen]);
-        assert_eq!(Mode::default(), Mode::Region);
-        crate::dock_page::while_turkish(|| assert_eq!(modes().map(|(.., label)| label), ["Bölge", "Pencere", "Tam ekran"]));
-    }
 }

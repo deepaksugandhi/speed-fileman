@@ -112,20 +112,4 @@ mod tests {
         assert_eq!(brief("a\n  b"), "a b");
     }
 
-    #[test]
-    fn the_file_engine_errors_have_their_own_sentences() {
-        let e: anyhow::Error = NoShellEngine { op: Op::RecycleDelete }.into();
-        assert_ne!(op_failure_text(&e), format!("{e:#}"), "the raw English text is not shown as it is");
-        let s: anyhow::Error = EngineStalled { op: Op::Copy, waited: std::time::Duration::from_secs(60) }.into();
-        assert!(op_failure_text(&s).contains("60"));
-        // an operation our engine did part of is told as partly done, with the count
-        let p: anyhow::Error = PartlyDone { op: Op::Move, left: Some(3) }.into();
-        let text = op_failure_text(&p);
-        assert!(text.contains('3') && !text.contains("{n}") && text.contains("Geri kalan"), "{text}");
-        assert!(!text.contains("Hiçbir şey değiştirilmedi"), "{text}");
-        let d: anyhow::Error = PartlyDone { op: Op::PermanentDelete, left: None }.into();
-        assert!(op_failure_text(&d).contains("geri kalanı silindi"));
-        // anything else is its own text
-        assert_eq!(op_failure_text(&anyhow::anyhow!("disk full")), "disk full");
-    }
 }

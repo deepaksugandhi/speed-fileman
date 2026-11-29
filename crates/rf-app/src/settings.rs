@@ -519,7 +519,7 @@ fn is_default_preview_height(h: &f32) -> bool {
 #[serde(default)]
 pub struct Settings {
     pub theme: ThemePref,
-    /// UI language (`system` follows the Windows UI language).
+    /// UI language. English only: an older settings file value (`tr`, `de-DE`, `system`...) loads as English.
     pub language: Lang,
     pub default_view: DefaultView,
     pub show_hidden: bool,
@@ -1092,7 +1092,7 @@ impl Default for Settings {
         Self {
             session_right: Default::default(),
             theme: ThemePref::System,
-            language: Lang::System,
+            language: Lang::En,
             default_view: DefaultView::Adaptive,
             show_hidden: false,
             preview_open: true,

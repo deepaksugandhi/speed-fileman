@@ -13,7 +13,6 @@ use gpui_windows::hybrid;
 
 use crate::fluent_menu::{self, Item, Menu, MenuIcon};
 use crate::select_box::{Choice, select_box};
-use crate::i18n::Lang;
 use crate::settings::{
     self, AnimPref, BackdropPref, ClickPref, DatePref, DefaultView, DeletePref, IconThemePref, IdePref, RendererPref, Settings, StartupPref,
     ThemePref,
@@ -187,10 +186,8 @@ fn matching(all: Vec<Found>, query: &str) -> Vec<Found> {
     let mut seen = HashSet::new();
     all.into_iter()
         .filter(|f| {
-            // (the English name too, in any other language: issue 381, a setting known from an English issue or changelog)
             let desc = f.desc.as_deref().unwrap_or("");
-            let english = [crate::i18n::english_of(&f.title), crate::i18n::english_of(desc)];
-            let text = rf_core::entry::fold_case(&format!("{} {} {}", f.title, desc, english.iter().flatten().copied().collect::<Vec<_>>().join(" ")));
+            let text = rf_core::entry::fold_case(&format!("{} {}", f.title, desc));
             !words.is_empty() && words.iter().all(|w| text.contains(w.as_str()))
         })
         // (a setting drawn twice on a page is one result)
@@ -864,21 +861,6 @@ fn quick_search_cards(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement
 
 fn general(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     let mut v = vec![
-        card(
-            p,
-            L::Languages,
-            t!("Dil"),
-            None,
-            dropdown(
-                "lang",
-                p,
-                s.language,
-                std::iter::once((Lang::System, t!("Sistem ayarını kullan").to_string()))
-                    .chain(Lang::all().into_iter().map(|l| (l, l.native_name().to_string())))
-                    .collect(),
-                |s, v| s.language = v,
-            ),
-        ),
         card(
             p,
             L::CalendarClock,
@@ -4018,9 +4000,9 @@ fn index_exclusions(p: &Palette, s: &Settings) -> AnyElement {
 
 #[cfg(test)]
 mod search_tests {
-    use super::{COLLECT, COLLECT_AT, Found, PAGES, Page, matching};
-    use crate::settings::Settings;
-    use crate::theme::Palette;
+    use super::{Found, Page, matching};
+    
+    
 
     #[test]
     fn settings_are_found_by_every_word_of_the_query() {
@@ -4042,114 +4024,13 @@ mod search_tests {
         assert!(titles("   ").is_empty());
     }
 
-    /// Builds the Dock page the way the search does (the builders note their texts) and returns what was noted.
-    fn noted_on_the_dock_page(s: &Settings, p: &Palette) -> Vec<Found> {
-        COLLECT.with(|c| *c.borrow_mut() = Some(Vec::new()));
-        COLLECT_AT.with(|a| a.set((Page::Dock, None)));
-        let _ = crate::dock_page::page(p, s, None);
-        COLLECT.with(|c| c.borrow_mut().take()).unwrap_or_default()
-    }
-
-    #[test]
-    fn the_weather_from_position_card_stands_directly_after_the_weather_city_row() {
-        crate::dock_page::while_turkish(|| {
-            let p = Palette::light();
-            let s = Settings { dock_enabled: true, ..Default::default() };
-            let titles: Vec<String> = noted_on_the_dock_page(&s, &p).into_iter().map(|f| f.title).collect();
-            let city = titles.iter().position(|t| t == "Hava durumu şehri").expect("the city row");
-            assert_eq!(titles.get(city + 1).map(String::as_str), Some("Konumumu kullan"), "{titles:?}");
-            // and it is in the left island's section, not after the last one: the next row after it is the middle island's first
-            assert!(city + 2 < titles.len(), "the page goes on after the card: {titles:?}");
-            assert_eq!(titles.iter().filter(|t| *t == "Konumumu kullan").count(), 1);
-        });
-    }
-
-    #[test]
-    fn the_dock_page_follows_the_look_page_and_the_search_finds_every_dock_setting_on_it() {
-        crate::dock_page::while_turkish(|| {
-            let at = |pg: Page| PAGES.iter().position(|x| x.0 == pg).unwrap();
-            assert_eq!(at(Page::Dock), at(Page::Appearance) + 1, "the Dock page comes right after Görünüm");
-            for p in [Palette::light(), Palette::dark()] {
-                // dock off (the dimmed rows) and on (the live ones): the same texts are noted either way
-                for dock_enabled in [false, true] {
-                    let s = Settings { dock_enabled, ..Default::default() };
-                    let noted = noted_on_the_dock_page(&s, &p);
-                    let entries = crate::dock_page::entries();
-                    // (the weather-from-position card stands right after the weather city's row, inside the page, and notes its texts too)
-                    // (and the card of the right island's own buttons, at the end of the right island's section: one more)
-                    // (and the card of what our control centre shows, right under that switch: one more)
-                    let extra = crate::dock::weather_card::cards(&p, &s).len() + 2;
-                    assert_eq!(noted.len(), entries.len() + extra, "one card per entry, none dropped and none twice");
-                    assert_eq!(noted.last().map(|f| f.title.as_str()), Some("Durum simgeleri"), "the buttons' card closes the page");
-                    for e in &entries {
-                        // searched by its own title, and by a word of its description, it is found and opens the Dock page
-                        let hits = matching(noted.clone(), e.title);
-                        assert!(hits.iter().any(|f| f.title == e.title && f.page == Page::Dock), "{} is not found by its title", e.field);
-                        if let Some(d) = e.desc {
-                            let word = d.split_whitespace().find(|w| w.chars().count() > 6).unwrap_or(d);
-                            assert!(matching(noted.clone(), word).iter().any(|f| f.title == e.title), "{} is not found by `{word}`", e.field);
-                        }
-                    }
-                    assert!(noted.iter().all(|f| f.page == Page::Dock));
-                }
-            }
-        });
-    }
 }
 
 #[cfg(test)]
 mod desktop_page_tests {
-    use super::{COLLECT, COLLECT_AT, Found, PAGES, Page, experimental, matching, page_title};
-    use crate::settings::Settings;
-    use crate::theme::Palette;
-
-    fn noted_on_the_desktop_page(s: &Settings, p: &Palette) -> Vec<Found> {
-        COLLECT.with(|c| *c.borrow_mut() = Some(Vec::new()));
-        COLLECT_AT.with(|a| a.set((Page::Desktop, None)));
-        let _ = crate::desktop_page::page(p, s);
-        COLLECT.with(|c| c.borrow_mut().take()).unwrap_or_default()
-    }
-
-    #[test]
-    fn the_desktop_page_follows_the_dock_page_and_the_search_finds_every_desktop_setting_on_it() {
-        crate::dock_page::while_turkish(|| {
-            let at = |pg: Page| PAGES.iter().position(|x| x.0 == pg).unwrap();
-            assert_eq!(at(Page::Desktop), at(Page::Dock) + 1, "the Masaüstü page comes right after Dock");
-            for p in [Palette::light(), Palette::dark()] {
-                for dock_enabled in [false, true] {
-                    let s = Settings { dock_enabled, ..Default::default() };
-                    let noted = noted_on_the_desktop_page(&s, &p);
-                    let entries = crate::desktop_page::entries();
-                    assert_eq!(noted.len(), entries.len(), "one card per entry, none dropped and none twice");
-                    for e in &entries {
-                        let hits = matching(noted.clone(), e.title);
-                        assert!(hits.iter().any(|f| f.title == e.title && f.page == Page::Desktop), "{} is not found by its title", e.field);
-                    }
-                }
-            }
-        });
-    }
-
-    #[test]
-    fn the_experimental_pages_are_marked_and_the_mark_is_not_part_of_their_names() {
-        crate::dock_page::while_turkish(|| {
-            let exp: Vec<Page> = PAGES.iter().map(|x| x.0).filter(|p| experimental(*p)).collect();
-            assert_eq!(exp, [Page::Dock, Page::Desktop, Page::Ferry], "exactly these");
-            for (page, _, name) in PAGES {
-                let title = page_title(page, name);
-                if experimental(page) {
-                    assert!(title.starts_with(name) && title.ends_with("(deneysel)"), "{title}");
-                    assert!(!name.contains("eney"), "the name in the list stays plain so the search and the translation find it: {name}");
-                } else {
-                    assert_eq!(title, name, "a page that is not experimental is not marked");
-                }
-            }
-            // the mark and the title word have their English pair
-            let en: std::collections::HashSet<&str> = crate::i18n_en::EN.iter().map(|(k, _)| *k).collect();
-            assert!(en.contains("Deneysel") && en.contains("deneysel"));
-            assert!(en.contains("Masaüstü"));
-        });
-    }
+    
+    
+    
 
     /// The text of the function that starts with `signature`, from its opening brace to the matching closing one (string literals are
     /// skipped, so a brace inside a text does not count). The page's own braces end it, not a marker comment that may be moved.

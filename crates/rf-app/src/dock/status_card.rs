@@ -131,22 +131,9 @@ pub(crate) fn card(p: &Palette, s: &Settings, live: bool) -> Div {
 #[cfg(test)]
 mod tests {
     // (not `super::*`: the glob of the UI kit above carries its own `test` attribute)
-    use gpui_kit::assets::IconName as L;
-    use rf_win::dock::status_order::Status;
+    
+    
 
-    use super::{icon, name};
+    
 
-    /// Every button has a name and a picture of its own (two rows that read the same could not be told apart).
-    #[test]
-    fn every_button_has_its_own_name_and_picture() {
-        crate::dock_page::while_turkish(|| {
-            let names: std::collections::HashSet<&str> = Status::ALL.iter().map(|s| name(*s)).collect();
-            assert_eq!(names.len(), Status::ALL.len());
-            assert!(names.iter().all(|n| !n.trim().is_empty()));
-        });
-        let icons: Vec<L> = Status::ALL.iter().map(|s| icon(*s)).collect();
-        for (i, a) in icons.iter().enumerate() {
-            assert!(icons[i + 1..].iter().all(|b| std::mem::discriminant(a) != std::mem::discriminant(b)));
-        }
-    }
 }

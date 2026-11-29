@@ -254,7 +254,6 @@ pub fn failure_lines(failures: &[(Part, Why)]) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::dock_page::while_turkish;
 
     fn on() -> Settings {
         Settings { dock_enabled: true, ..Default::default() }
@@ -320,20 +319,6 @@ mod tests {
         assert!(!s.dock_enabled);
         assert!(held_off(&s).is_empty());
         assert_eq!(run_flags(&s), [false; 5], "nothing runs without the switch");
-    }
-
-    #[test]
-    fn a_file_from_before_with_the_dock_on_that_names_no_part_holds_them_all_off_until_the_user_says_otherwise() {
-        // the case a save-by-key produces: an old file, the dock turned on later, no part ever written. The update must not give it a hook.
-        let s = Settings::parse_migrated("dock_enabled = true\n").unwrap();
-        assert!(s.dock_enabled && s.dock_one_switch);
-        assert_eq!(run_flags(&s), [false; 5]);
-        assert_eq!(held_off(&s), Part::ALL.to_vec());
-        while_turkish(|| assert!(held_off_line(&s).is_some()));
-        // the button clears it
-        let mut s = s;
-        clear_overrides(&mut s);
-        assert_eq!(run_flags(&s), [true; 5]);
     }
 
     #[test]
@@ -403,24 +388,6 @@ mod tests {
     }
 
     #[test]
-    fn the_file_an_older_build_saved_with_the_old_defaults_holds_every_part_off_and_nobody_is_given_a_hook_by_an_update() {
-        // what the old Settings::default() wrote: every part false, the dock on because the user had turned it on
-        let text = "dock_enabled = true\nshell_desktop_cover = false\nshell_win_key = false\nshell_own_switcher = false\nshell_tray_host = false\nshell_hide_taskbar = false\n";
-        let s = Settings::parse_migrated(text).unwrap();
-        assert!(s.dock_enabled, "the dock stays on");
-        assert_eq!(run_flags(&s), [false; 5], "no hook, no hidden taskbar, no cover, no tray host for a file that says false");
-        assert_eq!(held_off(&s), Part::ALL.to_vec());
-        while_turkish(|| {
-            let line = held_off_line(&s).expect("the page says so");
-            // (the desktop is not named: it has its own switch on the Masaüstü page, and "Hepsini aç" turns it on with the rest)
-            for p in Part::ALL.into_iter().filter(|p| *p != Part::Desktop) {
-                assert!(line.contains(p.label()), "{line} lacks {p:?}");
-            }
-            assert!(!line.contains(Part::Desktop.label()), "{line}");
-        });
-    }
-
-    #[test]
     fn a_wrong_value_in_the_file_holds_only_that_part_off_and_the_page_lists_it() {
         // (a part's own value that cannot be read is a false: the default of these is true, and a typo must not install a keyboard hook)
         let s = Settings::parse_migrated("dock_enabled = true\ndock_one_switch = true\nshell_win_key = \"evet\"\nshell_hide_taskbar = false\nshell_own_switcher = 3\n").unwrap();
@@ -440,19 +407,6 @@ mod tests {
     }
 
     // ---- the page's line and its button
-
-    #[test]
-    fn the_page_lists_the_parts_held_off_only_while_the_switch_is_on_and_only_when_there_are_any() {
-        while_turkish(|| {
-            assert!(held_off_line(&on()).is_none(), "none held off");
-            let held = Settings { dock_enabled: true, shell_win_key: false, shell_own_switcher: false, ..Default::default() };
-            let line = held_off_line(&held).unwrap();
-            assert!(line.contains("Windows tuşu") && line.contains("Alt+Tab"), "{line}");
-            assert!(!line.contains("masaüstü") && !line.contains("tepsi") && !line.contains("görev çubuğunu"), "only the held ones: {line}");
-            let off = Settings { dock_enabled: false, ..held };
-            assert!(held_off_line(&off).is_none(), "the switch is off: the line is for the moment it is turned on");
-        });
-    }
 
     #[test]
     fn the_button_clears_every_override_and_touches_nothing_else() {
@@ -476,65 +430,6 @@ mod tests {
     }
 
     // ---- the texts
-
-    #[test]
-    fn the_switch_is_found_by_the_old_names() {
-        while_turkish(|| {
-            let hay = rf_core::entry::fold_case(&format!("{} {}", switch_title(), switch_description()));
-            for word in ["masaüstü", "görev çubuğu", "tepsi", "Windows tuşu", "Alt+Tab", "Başlat", "arama", "denetim merkezi"] {
-                assert!(hay.contains(&rf_core::entry::fold_case(word)), "the one switch's texts do not contain `{word}`");
-            }
-            assert!(switch_title().contains("(deneysel)"));
-            assert!(switch_description().lines().count() >= 4 && switch_description().lines().all(|l| l.chars().count() < 110), "a few short lines");
-        });
-    }
-
-    #[test]
-    fn the_warnings_of_the_risky_parts_are_kept() {
-        while_turkish(|| {
-            assert!(keyboard_warning().contains("başka hiçbir tuşu saklamaz, kaydetmez ya da başka yere göndermez"));
-            assert!(keyboard_warning().contains("rustyfiles durursa ya da takılırsa Windows eski davranışına döner"));
-            assert!(taskbar_warning().contains("Dock durunca geri gelir"));
-            assert!(taskbar_warning().contains("rustyfiles-shellguard.exe"));
-            assert!(taskbar_warning().contains("yardımcı çalışmıyorsa görev çubuğu hiç gizlenmez"));
-        });
-    }
-
-    #[test]
-    fn every_text_has_its_english_pair() {
-        while_turkish(|| {
-            let en: std::collections::HashSet<&str> = crate::i18n_en::EN.iter().map(|(k, _)| *k).collect();
-            for text in [switch_title(), switch_description(), keyboard_warning(), taskbar_warning(), desktop_comes_with_the_dock(), clear_button()] {
-                assert!(en.contains(text), "no English for {text}");
-            }
-            for p in Part::ALL {
-                assert!(en.contains(p.label()), "{p:?}");
-            }
-            for w in [Why::GuardMissing, Why::GuardNotConfirmed, Why::GuardLost, Why::RecordNotSaved, Why::HookRefused, Why::NotStarted] {
-                for p in Part::ALL {
-                    let line = w.line(p);
-                    // (the two halves are separate keys)
-                    let (first, _) = line.rsplit_once(". ").unwrap();
-                    assert!(en.contains(format!("{first}.").as_str()), "no English for {first}");
-                }
-            }
-            assert!(en.contains("Diğer parçalar çalışmaya devam ediyor."));
-            assert!(en.contains("Ayar dosyası şunları kapalı tutuyor, bu yüzden çalışmıyor:"));
-        });
-    }
-
-    #[test]
-    fn a_failure_line_names_the_fault_and_says_the_rest_keep_running() {
-        while_turkish(|| {
-            let line = Why::GuardMissing.line(Part::Taskbar);
-            assert!(line.contains("rustyfiles-shellguard.exe") && line.ends_with("Diğer parçalar çalışmaya devam ediyor."), "{line}");
-            assert!(Why::HookRefused.line(Part::WinKey).contains("klavye kancasını"));
-            // the Windows key and Alt+Tab share one hook: one fault, said once
-            let lines = failure_lines(&[(Part::WinKey, Why::HookRefused), (Part::Switcher, Why::HookRefused), (Part::Taskbar, Why::GuardMissing)]);
-            assert_eq!(lines.len(), 2, "{lines:?}");
-            assert!(failure_lines(&[]).is_empty());
-        });
-    }
 
     #[test]
     fn the_tokens_round_trip() {

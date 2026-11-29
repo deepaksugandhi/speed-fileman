@@ -693,33 +693,13 @@ fn inert_control(p: &Palette, s: &Settings, e: &Entry) -> AnyElement {
     }
 }
 
-/// For tests that compare texts: the interface language is one process-wide value and one test of `i18n` switches it for a few
-/// milliseconds, so a test that reads the Turkish keys runs its body again when the language was not Turkish all the way through.
-#[cfg(test)]
-pub(crate) fn while_turkish(body: impl Fn()) {
-    for _ in 0..400 {
-        if crate::i18n::is_tr() {
-            let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(&body));
-            if crate::i18n::is_tr() {
-                if let Err(e) = result {
-                    std::panic::resume_unwind(e);
-                }
-                return;
-            }
-        }
-        std::thread::sleep(std::time::Duration::from_millis(5));
-    }
-    panic!("the interface language did not settle on Turkish");
-}
-
-
 #[cfg(test)]
 mod tests {
     use std::collections::HashSet;
 
     // (not `super::*`: the glob of gpui_kit up there brings a `test` of its own that would shadow `#[test]`)
-    use super::{Control, Entry, Needs, RowState, Section, apps_where_choices, city_line, entries, grouped, intro, magnify_choices, search_choices, while_turkish};
-    use crate::dock::parts::{self, Part};
+    use super::{Control, Entry, Needs, RowState, Section, apps_where_choices, entries, grouped, magnify_choices, search_choices};
+    use crate::dock::parts::Part;
     use crate::dock::size_pref::DockSizePref;
     use crate::settings::Settings;
 
@@ -915,57 +895,4 @@ mod tests {
         }
     }
 
-    #[test]
-    fn the_dock_switch_is_marked_experimental_and_every_text_has_its_english_pair() {
-        while_turkish(|| {
-            let en: HashSet<&str> = crate::i18n_en::EN.iter().map(|(k, _)| *k).collect();
-            let has = |text: &str| en.contains(text);
-            for e in entries() {
-                if e.field == "dock_enabled" {
-                    assert!(e.title.contains("(deneysel)"), "{} is experimental and must say so", e.field);
-                    assert_eq!(e.title, parts::switch_title());
-                    assert_eq!(e.desc, Some(parts::switch_description()));
-                }
-                assert!(has(e.title), "no English for the title of {}", e.field);
-                assert!(e.desc.is_none_or(has), "no English for the description of {}", e.field);
-            }
-            for sec in Section::ALL {
-                assert!(has(sec.title()), "{sec:?}");
-            }
-            for text in [intro(), Needs::DockOn.reason()] {
-                assert!(has(text), "{text}");
-            }
-            for (_, l) in magnify_choices() {
-                assert!(has(&l), "{l}");
-            }
-            for (_, l) in apps_where_choices() {
-                assert!(has(&l), "{l}");
-            }
-        });
-    }
-
-    #[test]
-    fn the_switch_says_what_it_does_in_a_few_short_lines_with_the_old_names_in_them() {
-        while_turkish(|| {
-            let desc = entries().into_iter().find(|e| e.field == "dock_enabled").unwrap().desc.unwrap();
-            assert!(desc.lines().count() >= 4);
-            for word in ["Başlat", "arama", "denetim merkezi", "masaüstü", "tepsi simgeleri", "görev çubuğu", "Windows tuşu", "Alt+Tab"] {
-                assert!(desc.contains(word), "the description lacks `{word}`");
-            }
-        });
-    }
-
-    #[test]
-    fn every_entry_has_texts_and_the_city_line_is_made_from_the_city() {
-        while_turkish(|| {
-            for e in entries() {
-                assert!(!e.title.is_empty(), "{}", e.field);
-                assert!(e.desc.is_some_and(|d| !d.is_empty()) || matches!(e.control, Control::City(..)), "{} has no description", e.field);
-                assert!(!e.id.is_empty());
-            }
-            assert!(!intro().is_empty());
-            assert_eq!(city_line("  Erzincan "), "Erzincan");
-            assert!(!city_line("   ").is_empty() && city_line("   ") != "   ");
-        });
-    }
 }

@@ -240,9 +240,8 @@ mod tests {
 
     use rf_core::desktop::virtuals::{IconChoice, VirtualKind};
 
-    use super::{Control, Entry, Section, choice_labels, entries, grouped, intro, kept_line, layout_line, whose_line};
+    use super::{Control, Entry, Section, entries, grouped};
     use crate::dock::parts;
-    use crate::dock_page::while_turkish;
     use crate::settings::Settings;
 
     #[test]
@@ -403,54 +402,4 @@ mod tests {
         assert!(parts::runs(&kept, parts::Part::Desktop), "and off again brings our desktop back");
     }
 
-    #[test]
-    fn every_text_has_its_english_pair() {
-        while_turkish(|| {
-            let en: HashSet<&str> = crate::i18n_en::EN.iter().map(|(k, _)| *k).collect();
-            let has = |text: &str| en.contains(text);
-            for e in entries() {
-                assert!(has(e.title), "no English for the title of {}", e.field);
-                assert!(has(e.desc), "no English for the description of {}", e.field);
-            }
-            for sec in Section::ALL {
-                assert!(has(sec.title()), "{sec:?}");
-            }
-            for text in [intro(), whose_line(), layout_line(), kept_line(), parts::desktop_comes_with_the_dock()] {
-                assert!(has(text), "{text}");
-            }
-            for (_, l) in choice_labels() {
-                assert!(has(&l), "{l}");
-            }
-        });
-    }
-
-    #[test]
-    fn the_page_says_what_is_not_on_it_and_where_it_is() {
-        while_turkish(|| {
-            assert!(layout_line().contains("sağ tıklayınca"));
-            for word in ["Simge boyutu", "ızgaraya hizalama", "otomatik düzenleme", "sıralama"] {
-                assert!(layout_line().contains(word), "{word}");
-            }
-            assert!(whose_line().contains("hiçbir zaman değiştirilmez"));
-        });
-    }
-
-    #[test]
-    fn the_page_says_the_desktop_comes_with_the_dock_and_where_its_switch_is() {
-        while_turkish(|| {
-            let line = parts::desktop_comes_with_the_dock();
-            assert!(line.contains("Dock'la birlikte gelir") && line.contains("Dock sayfasındaki Dock anahtarı"), "{line}");
-            assert!(!line.contains("sayfanın başındaki"), "the Dock switch is not at the top of THIS page: {line}");
-        });
-    }
-
-    #[test]
-    fn every_entry_has_texts() {
-        while_turkish(|| {
-            for e in entries() {
-                let Entry { id, title, desc, .. } = e;
-                assert!(!id.is_empty() && !title.is_empty() && !desc.is_empty(), "{}", e.field);
-            }
-        });
-    }
 }

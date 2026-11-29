@@ -214,38 +214,11 @@ impl Render for NoticeView {
 
 #[cfg(test)]
 mod tests {
-    use std::path::PathBuf;
+    
 
-    use rf_win::snip::clip::Written;
+    
 
     // (explicit names: `use super::*` would bring in the toolkit's own `test` attribute through its glob and break `#[test]`)
-    use super::{Headline, Outcome, headline_text, subtitle};
+    
 
-    fn outcome(saved: Option<Result<PathBuf, String>>) -> Outcome {
-        Outcome { size: Some((1280, 720)), copied: Ok(Written::All), saved, has_png: true }
-    }
-
-    #[test]
-    fn the_second_line_is_the_size_then_the_file_name_and_says_when_a_save_failed_or_is_going_on() {
-        crate::dock_page::while_turkish(|| {
-            assert_eq!(subtitle(&outcome(None), false), "1280 \u{d7} 720");
-            let saved = outcome(Some(Ok(PathBuf::from("C:\\x\\Ekran alıntısı 2026-11-13 030405.png"))));
-            assert_eq!(subtitle(&saved, false), "Ekran alıntısı 2026-11-13 030405.png");
-            assert_eq!(subtitle(&outcome(Some(Err("disk".into()))), false), "Dosya kaydedilemedi");
-            assert_eq!(subtitle(&outcome(None), true), "Kaydediliyor…");
-            let none = Outcome { size: None, copied: Err("x".into()), saved: None, has_png: false };
-            assert_eq!(subtitle(&none, false), "");
-        });
-    }
-
-    #[test]
-    fn every_headline_has_its_words() {
-        crate::dock_page::while_turkish(|| {
-            assert_eq!(headline_text(Headline::Copied), "Panoya kopyalandı");
-            assert_eq!(headline_text(Headline::CopiedAndSaved), "Panoya kopyalandı ve kaydedildi");
-            assert_eq!(headline_text(Headline::SavedOnly), "Kaydedildi");
-            assert_eq!(headline_text(Headline::NotCopied), "Panoya kopyalanamadı");
-            assert_eq!(headline_text(Headline::Failed), "Alıntı alınamadı");
-        });
-    }
 }

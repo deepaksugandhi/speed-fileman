@@ -1,16 +1,3 @@
-<p align="center">
-  <b>English</b> ·
-  <a href="README.zh-CN.md">简体中文</a> ·
-  <a href="README.zh-TW.md">繁體中文</a> ·
-  <a href="README.ja.md">日本語</a> ·
-  <a href="README.de.md">Deutsch</a> ·
-  <a href="README.es.md">Español</a> ·
-  <a href="README.fr.md">Français</a> ·
-  <a href="README.pt-BR.md">Português (Brasil)</a> ·
-  <a href="README.ru.md">Русский</a> ·
-  <a href="README.tr.md">Türkçe</a>
-</p>
-
 <img alt="rustyfiles: a file manager for Windows and macOS that never freezes. Written in Rust. Drawn as a rustyfiles window on a folder of 100,000 files, opened in 281 ms" src="docs/readme/cover.png" width="100%">
 
 <p align="center">
@@ -208,7 +195,6 @@ All numbers: one machine (Ryzen 7 9800X3D, NVMe SSD, Windows 11), November 2026.
   apps, files, bookmarks and Windows' settings.
 - **Windows.** Optionally the default file manager, including <kbd>Win</kbd>+<kbd>E</kbd> and other
   apps' Open and Save dialogs.
-- **49 languages**, following the system's.
 
 <details>
 <summary><b>Every feature in detail</b></summary>
@@ -260,12 +246,6 @@ for good and nothing is overwritten. Rules that run by themselves are off by def
 **Search.** Quick search (<kbd>Alt</kbd>+<kbd>Space</kbd>) finds apps, files and folders, browser
 bookmarks and Windows' settings pages. What you open often comes first, and what you chose for the
 same letters before is the first row.
-
-**Languages.** 49 of them, following the system's display language (or pick one in Settings ›
-General). The interface is written in Turkish and English; the other languages started from the Files
-community's wording and are machine-translated from there on. Right-to-left names and text read right
-to left (thanks to @ialhabbal); the interface itself is not mirrored yet. Corrections are welcome:
-each language is one JSON file in `crates/rf-app/locales/`.
 
 </details>
 
@@ -347,7 +327,7 @@ disk.
 
 The same file manager, drawn natively with AppKit and Liquid Glass over the same Rust core: tabs,
 dual pane, every view, Quick Look on <kbd>Space</kbd>, archives as folders, bulk rename, disk usage,
-the Shelf, colour tags, Git status, Connect to Server, Ferry and the same 49 languages. The Dock, the
+the Shelf, colour tags, Git status, Connect to Server, Ferry. The Dock, the
 desktop, HyperSearch and DirectLook stay on Windows for now, and HyperDownload's Mac build follows in
 its own release. Apple silicon and Intel Macs with macOS 26 (Tahoe). It updates itself like the Windows app.
 

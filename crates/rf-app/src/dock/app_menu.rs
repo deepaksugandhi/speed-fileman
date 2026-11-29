@@ -853,7 +853,7 @@ fn location_of(file: &std::path::Path) -> std::path::PathBuf {
 
 #[cfg(test)]
 mod tests {
-    use super::{Basis, EntryPicture, Fixed, basis_changed, entry_picture, fixed_label};
+    use super::{Basis, EntryPicture, basis_changed, entry_picture};
     use rf_win::dock::layout::Rect;
 
     #[test]
@@ -873,21 +873,6 @@ mod tests {
         let back = crate::settings::Settings::parse_lenient_pub(&toml::to_string_pretty(&off).unwrap()).unwrap();
         assert!(!back.dock_app_menu);
         assert!(crate::settings::Settings::parse_lenient_pub("dock_app_menu = 3\n").unwrap().dock_app_menu, "a wrong value falls back to the default");
-    }
-
-    #[test]
-    fn the_fixed_rows_read_in_turkish_and_the_count_is_in_brackets() {
-        assert_eq!(fixed_label(Fixed::Pin, "x").1, "Dock'a sabitle");
-        assert_eq!(fixed_label(Fixed::Unpin, "x").1, "Dock'tan kaldır");
-        assert_eq!(fixed_label(Fixed::CloseWindow, "x").1, "Pencereyi kapat");
-        assert_eq!(fixed_label(Fixed::CloseAll(3), "x").1, "Tüm pencereleri kapat (3)");
-        assert_eq!(fixed_label(Fixed::EndTask, "x").1, "Görevi sonlandır");
-    }
-
-    #[test]
-    fn the_name_row_is_the_apps_name_or_a_plain_word_when_it_has_none() {
-        assert_eq!(fixed_label(Fixed::Open, "Notepad").1, "Notepad");
-        assert_eq!(fixed_label(Fixed::Open, "  ").1, "Uygulamayı başlat");
     }
 
     #[test]
