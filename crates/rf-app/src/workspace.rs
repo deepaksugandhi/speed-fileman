@@ -1760,6 +1760,16 @@ impl Workspace {
             }))
             .hint("Ctrl+Shift+K"),
             Item::action(t!("Yeni pencereye taşı"), MenuIcon::Lucide(L::AppWindow), act(|ws, ix, w, cx| ws.detach_tab(ix, w, cx))).enabled(n > 1),
+            // (the tab's terminal button as a menu item: the button is not drawn on the vertical strip)
+            Item::action(t!("Terminalde aç"), MenuIcon::Lucide(L::SquareTerminal), act(|ws, ix, _, cx| {
+                if let Some(dir) = ws.cur().tabs.get(ix).and_then(|t| tab_terminal_dir(t.read(cx).location())) {
+                    cx.background_spawn(async move {
+                        let _ = rf_win::shell::open_terminal(&dir);
+                    })
+                    .detach();
+                }
+            }))
+            .enabled(self.cur().tabs.get(ix).and_then(|t| tab_terminal_dir(t.read(cx).location())).is_some()),
             Item::Separator,
             Item::action(t!("Diğer sekmeleri kapat"), MenuIcon::None, act(|ws, ix, w, cx| {
                 ws.cur_mut().active = ix;
