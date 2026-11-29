@@ -85,11 +85,13 @@ impl Conflict {
     }
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Resolve {
     Replace,
     Skip,
-    KeepBoth,
+    /// Keep both under a new name. `None` = the engine picks a free "name (2)…" style name; `Some(name)` is a caller-chosen
+    /// destination file name, validated here and falling back to a free name if it is empty, has illegal characters, or already exists.
+    KeepBoth(Option<String>),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -304,8 +306,8 @@ impl Plan {
     /// Applies the user's answers to the conflicts.
     fn resolve(&mut self, answers: &[Resolve]) {
         let conflicts = std::mem::take(&mut self.conflicts);
-        for ((c, mut job), r) in conflicts.into_iter().zip(answers.iter().copied()) {
-            let r = if r == Resolve::Replace && c.mismatched() { Resolve::KeepBoth } else { r };
+        for ((c, mut job), r) in conflicts.into_iter().zip(answers.iter().cloned()) {
+            let r = if r == Resolve::Replace && c.mismatched() { Resolve::KeepBoth(None) } else { r };
             match r {
                 Resolve::Skip => {}
                 Resolve::Replace => {
@@ -313,8 +315,11 @@ impl Plan {
                     self.undo.push((job.src.clone(), job.dst.clone()));
                     self.jobs.push(job);
                 }
-                Resolve::KeepBoth => {
-                    let dst = self.free_name(&c.dst, c.src_dir);
+                Resolve::KeepBoth(name_override) => {
+                    let dst = match name_override {
+                        Some(name) => self.both_name(&c, name.as_str()),
+                        None => self.free_name(&c.dst, c.src_dir),
+                    };
                     if job.op == Op::Rename || !c.src_dir {
                         self.taken.insert(key(&dst));
                         self.undo.push((job.src.clone(), dst.clone()));
@@ -325,6 +330,29 @@ impl Plan {
                 }
             }
         }
+    }
+
+    /// Keep both under a caller-chosen name, or fall back to "name (2)…" if it is empty, carries an illegal character, or already
+    /// exists at the destination (on disk or planned by this transfer). The dialog validates for the user; this keeps the engine safe.
+    fn both_name(&self, c: &Conflict, name: &str) -> PathBuf {
+        let parent = c.dst.parent().unwrap_or_else(|| Path::new(""));
+        let candidate = parent.join(name);
+        if self.usable(&candidate) {
+            candidate
+        } else {
+            self.free_name(&c.dst, c.src_dir)
+        }
+    }
+
+    /// A destination the transfer may write: a non-empty name with no Windows-forbidden character and neither on disk nor already taken.
+    fn usable(&self, p: &Path) -> bool {
+        let Some(name) = p.file_name().map(|n| n.to_string_lossy().into_owned()) else {
+            return false;
+        };
+        if name.is_empty() || name.chars().any(|c| matches!(c, '\\' | '/' | ':' | '*' | '?' | '"' | '<' | '>' | '|')) {
+            return false;
+        }
+        !self.taken.contains(&key(p)) && std::fs::symlink_metadata(p).is_err()
     }
 
     /// "name (2).ext", "name (3).ext", … : the first that neither exists nor is planned.
@@ -643,7 +671,7 @@ fn execute(kind: Transfer, sources: &[PathBuf], dest_dir: &Path, tracker: &Track
         let list: Vec<Conflict> = p.conflicts.iter().map(|c| c.0.clone()).collect();
         let answers = match &tracker.ask {
             Some(ask) => ask(&list),
-            None => Some(vec![Resolve::KeepBoth; list.len()]),
+            None => Some((0..list.len()).map(|_| Resolve::KeepBoth(None)).collect()),
         };
         match answers {
             Some(a) => p.resolve(&a),
@@ -1529,7 +1557,7 @@ mod tests {
         assert_eq!(std::fs::read(dst.join("kaynak/alt/yeni.txt")).unwrap(), b"sadece kaynakta");
         assert!(dst.join("kaynak/alt/sadece hedefte.txt").exists());
         // keep both
-        transfer(Transfer::Copy, &[src.clone()], &dst, Arc::new(answering(Resolve::KeepBoth))).unwrap();
+        transfer(Transfer::Copy, &[src.clone()], &dst, Arc::new(answering(Resolve::KeepBoth(None)))).unwrap();
         assert_eq!(std::fs::read(dst.join("kaynak/alt/aynı (2).txt")).unwrap(), b"yeni");
         assert_eq!(std::fs::read(dst.join("kaynak/alt/aynı.txt")).unwrap(), b"eski");
         // replace (a read-only target included), no temporary file left behind
@@ -1560,7 +1588,7 @@ mod tests {
         std::fs::write(src.join("a.txt"), b"yeni a").unwrap();
         std::fs::write(src.join("a (2).txt"), b"kaynaktaki a (2)").unwrap();
         std::fs::write(dst.join("a.txt"), b"eski a").unwrap();
-        transfer(Transfer::Copy, &[src.join("a.txt"), src.join("a (2).txt")], &dst, Arc::new(answering(Resolve::KeepBoth))).unwrap();
+        transfer(Transfer::Copy, &[src.join("a.txt"), src.join("a (2).txt")], &dst, Arc::new(answering(Resolve::KeepBoth(None)))).unwrap();
         assert_eq!(std::fs::read(dst.join("a.txt")).unwrap(), b"eski a");
         assert_eq!(std::fs::read(dst.join("a (2).txt")).unwrap(), b"kaynaktaki a (2)");
         assert_eq!(std::fs::read(dst.join("a (3).txt")).unwrap(), b"yeni a");

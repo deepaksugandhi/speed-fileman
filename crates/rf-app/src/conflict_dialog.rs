@@ -12,6 +12,7 @@ use gpui_kit::assets::IconName as L;
 use gpui_kit::component::{Icon, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
+use gpui_kit::component::input::{Input, InputState};
 use rf_win::fastcopy::{Conflict, Resolve};
 
 use crate::select_box::{Choice, select_box};
@@ -21,11 +22,24 @@ use crate::theme::{self, Palette};
 /// Rows drawn in the list; the rest keep both.
 const SHOWN: usize = 200;
 
+/// Turn a typed destination name into a "keep both" resolve. Empty = let the engine pick a free name.
+fn name_resolve(text: &str) -> Resolve {
+    if text.is_empty() {
+        Resolve::KeepBoth(None)
+    } else {
+        Resolve::KeepBoth(Some(text.to_string()))
+    }
+}
+
 pub type Reply = Sender<Option<Vec<Resolve>>>;
 
 pub struct ConflictView {
     list: Vec<Conflict>,
     choice: Vec<Resolve>,
+    /// The one shared inline editor for editing a "keep both" destination name (shown in at most one row).
+    name_input: Entity<InputState>,
+    /// Which row is currently being name-edited (`None` = rows show a clickable chip instead).
+    edit_ix: Option<usize>,
     /// The per-item list instead of the three big answers.
     each: bool,
     /// Keyboard highlight among the big answers (0..4).
@@ -45,7 +59,7 @@ pub fn show_shared(list: Vec<Conflict>, reply: Rc<RefCell<Option<Reply>>>, windo
     let target = window.or_else(|| cx.active_window()).or_else(|| cx.windows().first().copied());
     let Some(target) = target else {
         if let Some(r) = reply.borrow_mut().take() {
-            let _ = r.send(Some(vec![Resolve::KeepBoth; list.len()]));
+            let _ = r.send(Some((0..list.len()).map(|_| Resolve::KeepBoth(None)).collect()));
         }
         return;
     };
@@ -57,7 +71,8 @@ pub fn show_shared(list: Vec<Conflict>, reply: Rc<RefCell<Option<Reply>>>, windo
         }
         let restore = window.focused(cx);
         let n = list.len();
-        let view = cx.new(|cx| ConflictView { list, choice: vec![Resolve::KeepBoth; n], each: false, hl: 0, reply: r2, focus: cx.focus_handle() });
+        let name_input = cx.new(|cx| InputState::new(window, cx).placeholder(t!("Yeni ikincil ad (boşsa otomatik)")));
+        let view = cx.new(|cx| ConflictView { list, choice: (0..n).map(|_| Resolve::KeepBoth(None)).collect(), name_input, edit_ix: None, each: false, hl: 0, reply: r2, focus: cx.focus_handle() });
         window.focus(&view.read(cx).focus.clone(), cx);
         window.activate_window();
         cx.set_global(Host(Some((window.window_handle(), view, restore))));
@@ -104,7 +119,7 @@ fn ms(t: Option<SystemTime>) -> Option<i64> {
 const BIG: [(Option<Resolve>, L); 4] = [
     (Some(Resolve::Replace), L::Replace),
     (Some(Resolve::Skip), L::SkipForward),
-    (Some(Resolve::KeepBoth), L::CopyPlus),
+    (Some(Resolve::KeepBoth(None)), L::CopyPlus),
     (None, L::ListChecks),
 ];
 
@@ -139,7 +154,7 @@ impl ConflictView {
     }
 
     fn pick_big(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
-        match BIG[ix].0 {
+        match BIG[ix].0.clone() {
             Some(r) => self.all(r, window, cx),
             None => {
                 self.each = true;
@@ -148,8 +163,37 @@ impl ConflictView {
         }
     }
 
+    /// Open the inline editor for row `i`'s keep-both name (replaces the chip with a text field).
+    fn start_name_edit(&mut self, i: usize, window: &mut Window, cx: &mut Context<Self>) {
+        // A fresh state so its default value matches this row's current choice.
+        let input = cx.new(|cx| InputState::new(window, cx)
+            .default_value(match &self.choice[i] {
+                Resolve::KeepBoth(Some(s)) => s.as_str().to_string(),
+                _ => String::new(),
+            })
+            .placeholder(t!("Yeni ikincil ad (boşsa otomatik)")));
+        self.name_input = input.clone();
+        self.edit_ix = Some(i);
+        input.update(cx, |s, cx| s.focus(window, cx));
+        cx.notify();
+    }
+
     fn on_key(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         match ev.keystroke.key.as_str() {
+            "enter" if self.edit_ix.is_some() => {
+                let text = self.name_input.read(cx).value().to_string();
+                self.choice[self.edit_ix.unwrap()] = name_resolve(&text);
+                self.edit_ix = None;
+                cx.notify();
+                cx.stop_propagation();
+                return;
+            }
+            "escape" if self.edit_ix.is_some() => {
+                self.edit_ix = None;
+                cx.notify();
+                cx.stop_propagation();
+                return;
+            }
             "escape" if self.each => {
                 self.each = false;
                 cx.notify();
@@ -181,9 +225,9 @@ impl Drop for ConflictView {
     }
 }
 
-fn label(r: Resolve) -> &'static str {
+fn label(r: &Resolve) -> &'static str {
     match r {
-        Resolve::KeepBoth => t!("İkisini de tut"),
+        Resolve::KeepBoth(_) => t!("İkisini de tut"),
         Resolve::Replace => t!("Değiştir"),
         Resolve::Skip => t!("Atla"),
     }
@@ -225,8 +269,8 @@ impl ConflictView {
                 (Some(Resolve::Replace), false) => (t!("Dosyaları değiştir"), t!("Gelenler, hedeftekilerin yerine geçer")),
                 (Some(Resolve::Skip), true) => (t!("Bu dosyayı atla"), t!("Hedefteki olduğu gibi kalır")),
                 (Some(Resolve::Skip), false) => (t!("Bu dosyaları atla"), t!("Hedeftekiler olduğu gibi kalır")),
-                (Some(Resolve::KeepBoth), true) => (t!("İkisini de tut"), t!("Gelen dosya \"(2)\" gibi yeni bir adla eklenir")),
-                (Some(Resolve::KeepBoth), false) => (t!("İkisini de tut"), t!("Gelenler \"(2)\" gibi yeni adlarla eklenir")),
+                (Some(Resolve::KeepBoth(_)), true) => (t!("İkisini de tut"), t!("Gelen dosya \"(2)\" gibi yeni bir adla eklenir")),
+                (Some(Resolve::KeepBoth(_)), false) => (t!("İkisini de tut"), t!("Gelenler \"(2)\" gibi yeni adlarla eklenir")),
                 (None, _) => (t!("Her dosya için seç…"), t!("Boyutları ve tarihleri karşılaştırarak")),
             }
         };
@@ -236,7 +280,7 @@ impl ConflictView {
             if r.is_none() && one {
                 continue;
             }
-            let (title, desc) = text(*r);
+            let (title, desc) = text((*r).clone());
             let on = ix == self.hl;
             col = col.child(
                 h_flex()
@@ -281,9 +325,19 @@ impl ConflictView {
         for (i, c) in self.list.iter().take(SHOWN).enumerate() {
             let name = c.src.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
             let (src_newer, dst_newer) = newer_flags(c);
-            let options: Vec<Resolve> = if c.mismatched() { vec![Resolve::KeepBoth, Resolve::Skip] } else { vec![Resolve::KeepBoth, Resolve::Replace, Resolve::Skip] };
-            let current = self.choice[i];
+            let options: Vec<Resolve> = if c.mismatched() { vec![Resolve::KeepBoth(None), Resolve::Skip] } else { vec![Resolve::KeepBoth(None), Resolve::Replace, Resolve::Skip] };
             let me2 = me.clone();
+            let editing = self.edit_ix == Some(i);
+            let keep_both = matches!(self.choice[i], Resolve::KeepBoth(_));
+            // Owned rows (label + selected flag + the resolve to store back) so stored closures never borrow `self`.
+            let opts: Vec<(String, bool, Resolve)> = options.iter().map(|r| {
+                (label(r).to_owned(), *r == self.choice[i], r.clone())
+            }).collect();
+            let chip_text = if let Resolve::KeepBoth(Some(s)) = &self.choice[i] {
+                s.clone()
+            } else {
+                t!("Adı düzenle").to_string()
+            };
             rows = rows.child(
                 h_flex()
                     .px_3()
@@ -302,20 +356,41 @@ impl ConflictView {
                             .child(side(p, t!("Gelen"), c.src_size, c.src_dir, c.src_time, src_newer))
                             .child(side(p, t!("Hedefte"), c.dst_size, c.dst_dir, c.dst_time, dst_newer)),
                     )
-                    .child(div().w(px(170.)).flex_shrink_0().child(select_box(SharedString::from(format!("conflict-{i}")), p, label(current), move |_| {
-                        options
-                            .iter()
-                            .map(|&r| {
-                                let me3 = me2.clone();
-                                Choice::new(label(r), r == current, move |_, cx| {
-                                    me3.update(cx, |v, cx| {
-                                        v.choice[i] = r;
-                                        cx.notify();
-                                    })
+                    .child(
+                        if editing {
+                            div().w(px(200.)).flex_shrink_0().child(Input::new(&self.name_input).appearance(false))
+                        } else {
+                            h_flex()
+                                .gap_1()
+                                .items_center()
+                                .child(select_box(SharedString::from(format!("conflict-{i}")), p, label(&self.choice[i]), move |_| {
+                                    opts.clone().into_iter().map(|(lbl, sel, r)| {
+                                        let me3 = me2.clone();
+                                        Choice::new(lbl, sel, move |_, cx| {
+                                            me3.update(cx, |v, cx| {
+                                                v.choice[i] = r.clone();
+                                                cx.notify();
+                                            })
+                                        })
+                                    }).collect()
+                                }))
+                                .when(keep_both, |d| {
+                                    d.child(
+                                        h_flex()
+                                            .id(format!("conflict-edit-{i}"))
+                                            .px_2()
+                                            .py_1()
+                                            .gap_2()
+                                            .items_center()
+                                            .rounded(px(4.))
+                                            .bg(p.hover)
+                                            .cursor_pointer()
+                                            .child(chip_text)
+                                            .on_click(cx.listener(move |v, _, window, cx| v.start_name_edit(i, window, cx))),
+                                    )
                                 })
-                            })
-                            .collect()
-                    }))),
+                        }
+                    ),
             );
         }
         if self.list.len() > SHOWN {

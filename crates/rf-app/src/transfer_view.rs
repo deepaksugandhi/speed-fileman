@@ -282,12 +282,12 @@ fn answer_buttons(ops: &Entity<Ops>, p: &Palette, v: &OpView) -> Vec<AnyElement>
     let id = v.id;
     let ans = |name: &'static str, label: &'static str, r: Resolve, primary: bool| {
         let ops = ops.clone();
-        text_button((name, id as usize), p, label, primary, move |_, cx| ops.update(cx, |o, cx| o.answer(id, r, cx)))
+        text_button((name, id as usize), p, label, primary, move |_, cx| ops.update(cx, |o, cx| o.answer(id, r.clone(), cx)))
     };
     vec![
         ans("q-replace", t!("Değiştir"), Resolve::Replace, false),
         ans("q-skip", t!("Atla"), Resolve::Skip, false),
-        ans("q-both", t!("İkisini de tut"), Resolve::KeepBoth, true),
+        ans("q-both", t!("İkisini de tut"), Resolve::KeepBoth(None), true),
         // the full list is the dialog's: opened here, in the window the click is in
         text_button(("q-each", id as usize), p, t!("Seç…"), false, {
             let ops = ops.clone();

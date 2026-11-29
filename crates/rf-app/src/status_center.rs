@@ -1946,9 +1946,9 @@ mod tests {
         assert!(rx_b.try_recv().is_err());
         // the dialog answered the first one before the strip: the strip's answer is not sent
         let taken = o.ops[0].question.as_ref().unwrap().reply.borrow_mut().take();
-        taken.unwrap().send(Some(vec![Resolve::KeepBoth; 2])).unwrap();
+        taken.unwrap().send(Some((0..2).map(|_| Resolve::KeepBoth(None)).collect())).unwrap();
         assert!(o.answered(1, Resolve::Skip).is_none());
-        assert_eq!(rx_a.try_recv().unwrap(), Some(vec![Resolve::KeepBoth; 2]));
+        assert_eq!(rx_a.try_recv().unwrap(), Some((0..2).map(|_| Resolve::KeepBoth(None)).collect()));
         assert!(rx_a.try_recv().is_err());
         // an operation that is not there
         assert!(o.answered(99, Resolve::Skip).is_none());
