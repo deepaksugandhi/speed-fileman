@@ -1,0 +1,313 @@
+crates/rf-win/src/dock/calendar.rs:179:    let table = if lang == Lang::Tr { &MONTHS_TR } else { &MONTHS_EN };
+crates/rf-win/src/dock/calendar.rs:185:    let table = if lang == Lang::Tr { &DAYS_TR } else { &DAYS_EN };
+crates/rf-win/src/dock/calendar.rs:191:    let table = if lang == Lang::Tr { &DAYS_SHORT_TR } else { &DAYS_SHORT_EN };
+crates/rf-win/src/dock/calendar.rs:203:        Lang::Tr => format!("{} {} {} {}", d.day, month_name(d.month, lang), d.year, day_name(d.weekday(), lang)),
+crates/rf-win/src/dock/calendar.rs:204:        Lang::En => format!("{}, {} {}, {}", day_name(d.weekday(), lang), month_name(d.month, lang), d.day, d.year),
+crates/rf-win/src/dock/calendar.rs:302:mod tests {
+crates/rf-win/src/dock/calendar.rs:466:        assert_eq!(month_name(11, Lang::Tr), "Kasım");
+crates/rf-win/src/dock/calendar.rs:467:        assert_eq!(month_name(11, Lang::En), "November");
+crates/rf-win/src/dock/calendar.rs:468:        assert_eq!(month_name(1, Lang::Tr), "Ocak");
+crates/rf-win/src/dock/calendar.rs:469:        assert_eq!(month_name(8, Lang::Tr), "Ağustos");
+crates/rf-win/src/dock/calendar.rs:470:        assert_eq!(month_name(0, Lang::En), "");
+crates/rf-win/src/dock/calendar.rs:471:        assert_eq!(month_name(13, Lang::Tr), "");
+crates/rf-win/src/dock/calendar.rs:472:        assert_eq!(day_name(0, Lang::Tr), "Pazartesi");
+crates/rf-win/src/dock/calendar.rs:473:        assert_eq!(day_name(6, Lang::Tr), "Pazar");
+crates/rf-win/src/dock/calendar.rs:474:        assert_eq!(day_name(3, Lang::En), "Thursday");
+crates/rf-win/src/dock/calendar.rs:475:        assert_eq!(day_name(7, Lang::En), "");
+crates/rf-win/src/dock/calendar.rs:476:        assert_eq!(day_short(0, Lang::Tr), "Pt");
+crates/rf-win/src/dock/calendar.rs:477:        assert_eq!(day_short(2, Lang::Tr), "Ça");
+crates/rf-win/src/dock/calendar.rs:478:        assert_eq!(day_short(6, Lang::En), "Su");
+crates/rf-win/src/dock/calendar.rs:480:        for lang in [Lang::Tr, Lang::En] {
+crates/rf-win/src/dock/calendar.rs:488:        assert_eq!(month_title(2026, 11, Lang::Tr), "Kasım 2026");
+crates/rf-win/src/dock/calendar.rs:489:        assert_eq!(month_title(2026, 11, Lang::En), "November 2026");
+crates/rf-win/src/dock/calendar.rs:490:        assert_eq!(long_date(d(2026, 11, 12), Lang::Tr), "12 Kasım 2026 Perşembe");
+crates/rf-win/src/dock/calendar.rs:491:        assert_eq!(long_date(d(2026, 11, 12), Lang::En), "Thursday, November 12, 2026");
+crates/rf-win/src/dock/calendar.rs:492:        assert_eq!(long_date(d(2024, 2, 29), Lang::En), "Thursday, February 29, 2024");
+crates/rf-core/src/format.rs:73:pub fn set_english(on: bool) {
+crates/rf-core/src/format.rs:90:pub fn set_units(u: Option<Units>) {
+crates/rf-core/src/format.rs:117:/// flag: `set_english` alone made every language but Turkish say "3 h ago". The function is asked for a template ("{n} min ago",
+crates/rf-core/src/format.rs:124:pub fn set_relative_words(f: RelativeWords) {
+crates/rf-core/src/format.rs:141:/// The words for a language nothing was handed over for: English, or Turkish when `set_english` was not called.
+crates/rf-core/src/format.rs:161:/// A relative time with its number: "5 min ago", "az önce". The words come from [`set_relative_words`]; without it, English or
+crates/rf-core/src/format.rs:162:/// Turkish by `en` (the flag `set_english` sets).
+crates/rf-core/src/format.rs:288:mod tests {
+crates/rf-core/src/format.rs:304:        // nothing handed over yet: the words follow the `en` flag, as they did before `set_relative_words`
+crates/rf-core/src/format.rs:321:        set_relative_words(german);
+crates/rf-app/src\archive_view.rs:527:mod tests {
+crates/rf-app/src\command_palette.rs:495:mod tests {
+crates/rf-app/src\aliases.rs:117:mod tests {
+crates/rf-app/src\address_cmd.rs:204:mod tests {
+crates/rf-app/src\addons.rs:220:mod tests {
+crates/rf-app/src\bench.rs:544:mod tests {
+crates/rf-app/src\bench_view.rs:1089:mod tests {
+crates/rf-app/src\i18n.rs:36:            Lang::System => "system",
+crates/rf-app/src\i18n.rs:37:            Lang::Tr => "tr",
+crates/rf-app/src\i18n.rs:38:            Lang::En => "en",
+crates/rf-app/src\i18n.rs:39:            Lang::Other(i) => LOCALES.get(i as usize).map_or("en", |l| l.0),
+crates/rf-app/src\i18n.rs:45:            "system" => Lang::System,
+crates/rf-app/src\i18n.rs:46:            "tr" | "tr-TR" => Lang::Tr,
+crates/rf-app/src\i18n.rs:47:            "en" | "en-US" => Lang::En,
+crates/rf-app/src\i18n.rs:48:            c => LOCALES.iter().position(|l| l.0.eq_ignore_ascii_case(c)).map_or(Lang::System, |i| Lang::Other(i as u16)),
+crates/rf-app/src\i18n.rs:55:            Lang::System => system_lang(),
+crates/rf-app/src\i18n.rs:63:            Lang::System => "",
+crates/rf-app/src\i18n.rs:64:            Lang::Tr => "Türkçe",
+crates/rf-app/src\i18n.rs:65:            Lang::En => "English",
+crates/rf-app/src\i18n.rs:66:            Lang::Other(_) => {
+crates/rf-app/src\i18n.rs:76:        let mut v = vec![Lang::Tr, Lang::En];
+crates/rf-app/src\i18n.rs:77:        let mut others: Vec<Lang> = (0..LOCALES.len() as u16).map(Lang::Other).filter(|l| !l.is_rtl()).collect();
+crates/rf-app/src\i18n.rs:90:/// Written right to left; translated, but not offered yet (see [`Lang::all`]).
+crates/rf-app/src\i18n.rs:101:        Ok(Lang::from_code(&String::deserialize(d)?))
+crates/rf-app/src\i18n.rs:162:        "tr" => return Lang::Tr,
+crates/rf-app/src\i18n.rs:163:        "en" if lower != "en-gb" => return Lang::En,
+crates/rf-app/src\i18n.rs:165:        "ar" | "he" | "iw" | "fa" => return Lang::En,
+crates/rf-app/src\i18n.rs:168:    let pick = |code: &str| LOCALES.iter().position(|l| l.0.eq_ignore_ascii_case(code)).map(|i| Lang::Other(i as u16));
+crates/rf-app/src\i18n.rs:189:        .map_or(Lang::En, |i| Lang::Other(i as u16))
+crates/rf-app/src\i18n.rs:194:    use windows::Win32::Globalization::{GetUserDefaultUILanguage, LCIDToLocaleName};
+crates/rf-app/src\i18n.rs:198:        return Lang::En;
+crates/rf-app/src\i18n.rs:220:        Lang::Tr | Lang::System => 0,
+crates/rf-app/src\i18n.rs:221:        Lang::En => 1,
+crates/rf-app/src\i18n.rs:222:        Lang::Other(i) => 2 + i,
+crates/rf-app/src\i18n.rs:228:    rf_core::format::set_english(l != Lang::Tr);
+crates/rf-app/src\i18n.rs:229:    rf_core::format::set_relative_words(relative_words);
+crates/rf-app/src\i18n.rs:231:    rf_core::format::set_units(match l {
+crates/rf-app/src\i18n.rs:232:        Lang::Other(_) => rf_core::format::units_for(l.code()),
+crates/rf-app/src\i18n.rs:267:        0 => Lang::Tr,
+crates/rf-app/src\i18n.rs:268:        1 => Lang::En,
+crates/rf-app/src\i18n.rs:269:        n => Lang::Other(n - 2),
+crates/rf-app/src\i18n.rs:274:    active() == Lang::Tr
+crates/rf-app/src\i18n.rs:303:        Lang::En => return None,
+crates/rf-app/src\i18n.rs:304:        Lang::Tr | Lang::System => (u16::MAX, None),
+crates/rf-app/src\i18n.rs:305:        Lang::Other(i) => (i, Some(i)),
+crates/rf-app/src\i18n.rs:329:        Lang::Tr | Lang::System => None,
+crates/rf-app/src\i18n.rs:330:        Lang::En => EN.get(key).copied(),
+crates/rf-app/src\i18n.rs:331:        Lang::Other(i) => table(i).and_then(|t| t.get(&key_id(key)).copied()).or_else(|| EN.get(key).copied()),
+crates/rf-app/src\i18n.rs:369:        Lang::Tr | Lang::System => tr,
+crates/rf-app/src\i18n.rs:370:        Lang::En => en,
+crates/rf-app/src\i18n.rs:371:        Lang::Other(i) => table(i).and_then(|t| t.get(&key_id(&format!("en:{en}"))).copied()).unwrap_or(en),
+crates/rf-app/src\i18n.rs:410:        Lang::Other(i) => table(i).and_then(|t| t.get(&key_id(key)).copied()),
+crates/rf-app/src\i18n.rs:419:        Lang::Tr | Lang::System => format!("%{v}"),
+crates/rf-app/src\i18n.rs:426:        Lang::Tr | Lang::System => tr.replace("{n}", &n.to_string()),
+crates/rf-app/src\i18n.rs:452:mod tests {
+crates/rf-app/src\i18n.rs:473:        assert_eq!(Lang::from_code("tr"), Lang::Tr);
+crates/rf-app/src\i18n.rs:474:        assert_eq!(Lang::from_code("en"), Lang::En);
+crates/rf-app/src\i18n.rs:475:        assert_eq!(Lang::from_code("system"), Lang::System);
+crates/rf-app/src\i18n.rs:476:        assert_eq!(Lang::from_code("xx-YY"), Lang::System);
+crates/rf-app/src\i18n.rs:477:        assert_eq!(match_tag("tr-TR"), Lang::Tr);
+crates/rf-app/src\i18n.rs:478:        assert_eq!(match_tag("en-US"), Lang::En);
+crates/rf-app/src\i18n.rs:479:        for l in Lang::all() {
+crates/rf-app/src\i18n.rs:480:            assert_eq!(Lang::from_code(l.code()), l);
+crates/rf-app/src\i18n.rs:484:        assert_eq!(match_tag("ar-SA"), Lang::En);
+crates/rf-app/src\i18n.rs:486:            assert_eq!(match_tag("de-AT"), Lang::Other(i as u16));
+crates/rf-app/src\i18n.rs:489:            assert_eq!(match_tag("zh-TW"), Lang::Other(i as u16));
+crates/rf-app/src\i18n.rs:492:            assert_eq!(match_tag("es-MX"), Lang::Other(i as u16));
+crates/rf-app/src\i18n.rs:499:        set(Lang::Tr);
+crates/rf-app/src\i18n.rs:505:        set(Lang::En);
+crates/rf-app/src\i18n.rs:535:            set(Lang::Other(i));
+crates/rf-app/src\i18n.rs:557:            set(Lang::Other(i as u16));
+crates/rf-app/src\i18n.rs:568:        set(Lang::Tr);
+crates/rf-app/src\image_cache.rs:872:mod tests {
+crates/rf-app/src\icon_theme.rs:688:mod tests {
+crates/rf-app/src\open_rules_page.rs:295:mod tests {
+crates/rf-app/src\open_rules_page.rs:308:        crate::dock_page::while_turkish(|| {
+crates/rf-app/src\open_rules_page.rs:320:        crate::dock_page::while_turkish(|| {
+crates/rf-app/src\hyperdownload.rs:572:mod tests {
+crates/rf-app/src\installer.rs:468:mod tests {
+crates/rf-app/src\last_window.rs:52:mod tests {
+crates/rf-app/src\layouts.rs:168:mod tests {
+crates/rf-app/src\nav_touch.rs:92:mod tests {
+crates/rf-app/src\ops.rs:1401:mod tests {
+crates/rf-app/src\logfile.rs:85:mod tests {
+crates/rf-app/src\hd_history.rs:89:mod tests {
+crates/rf-app/src\liquid.rs:502:mod tests {
+crates/rf-app/src\keymap_editor.rs:204:mod tests {
+crates/rf-app/src\preview.rs:1235:mod tests {
+crates/rf-app/src\properties_view.rs:2284:mod tests {
+crates/rf-app/src\quicklook.rs:146:mod tests {
+crates/rf-app/src\glass_watch.rs:284:mod tests {
+crates/rf-app/src\organizer\auto.rs:315:mod tests {
+crates/rf-app/src\glass.rs:452:mod tests {
+crates/rf-app/src\program_launch.rs:77:mod tests {
+crates/rf-app/src\ferry.rs:1154:mod tests {
+crates/rf-app/src\dock_page.rs:688:        Control::Size(get, _) => label(get(s).percent_text(crate::i18n::is_tr())),
+crates/rf-app/src\dock_page.rs:699:pub(crate) fn while_turkish(body: impl Fn()) {
+crates/rf-app/src\dock_page.rs:717:mod tests {
+crates/rf-app/src\dock_page.rs:721:    use super::{Control, Entry, Needs, RowState, Section, apps_where_choices, city_line, entries, grouped, intro, magnify_choices, search_choices, while_turkish};
+crates/rf-app/src\dock_page.rs:920:        while_turkish(|| {
+crates/rf-app/src\dock_page.rs:949:        while_turkish(|| {
+crates/rf-app/src\dock_page.rs:960:        while_turkish(|| {
+crates/rf-app/src\organizer\mod.rs:665:mod tests;
+crates/rf-app/src\fluent_menu.rs:1323:mod tests {
+crates/rf-app/src\folder_view\sort_ext.rs:368:mod tests {
+crates/rf-app/src\quick_commands.rs:251:mod tests {
+crates/rf-app/src\folder_history.rs:184:mod tests {
+crates/rf-app/src\folder_view\prop_cols.rs:1072:mod tests {
+crates/rf-app/src\organizer\editor.rs:946:mod tests {
+crates/rf-app/src\folder_view\auto_cols.rs:232:mod tests {
+crates/rf-app/src\donate.rs:138:mod tests {
+crates/rf-app/src\fast_start.rs:86:mod tests {
+crates/rf-app/src\picker.rs:780:mod tests {
+crates/rf-app/src\recycle_text.rs:92:mod tests {
+crates/rf-app/src\downloads_view.rs:600:mod tests {
+crates/rf-app/src\desktop_page.rs:238:mod tests {
+crates/rf-app/src\desktop_page.rs:245:    use crate::dock_page::while_turkish;
+crates/rf-app/src\desktop_page.rs:408:        while_turkish(|| {
+crates/rf-app/src\desktop_page.rs:429:        while_turkish(|| {
+crates/rf-app/src\desktop_page.rs:440:        while_turkish(|| {
+crates/rf-app/src\desktop_page.rs:449:        while_turkish(|| {
+crates/rf-app/src\dock\actions.rs:130:mod tests {
+crates/rf-app/src\quick_search.rs:1402:mod tests {
+crates/rf-app/src\recycle_view.rs:694:mod tests {
+crates/rf-app/src\look\app.rs:224:mod tests {
+crates/rf-app/src\run_names.rs:86:mod tests {
+crates/rf-app/src\select_box.rs:453:mod tests {
+crates/rf-app/src\search_kinds.rs:61:mod tests {
+crates/rf-app/src\rtl.rs:178:mod tests {
+crates/rf-app/src\search_pipe.rs:337:mod tests {
+crates/rf-app/src\look\ipc.rs:152:mod tests {
+crates/rf-app/src\settings_rows.rs:143:mod tests {
+crates/rf-app/src\look\geometry.rs:66:mod tests {
+crates/rf-app/src\look\config.rs:151:mod tests {
+crates/rf-app/src\settings.rs:10:use crate::i18n::Lang;
+crates/rf-app/src\settings.rs:1095:            language: Lang::System,
+crates/rf-app/src\settings.rs:1838:mod tests {
+crates/rf-app/src\look\stream.rs:31:mod tests {
+crates/rf-app/src\settings_merge.rs:280:mod tests {
+crates/rf-app/src\look\system.rs:220:mod tests {
+crates/rf-app/src\look\viewer.rs:146:mod tests {
+crates/rf-app/src\look\lyrics.rs:57:mod tests {
+crates/rf-app/src\dock\icons.rs:213:mod tests {
+crates/rf-app/src\dock\control.rs:340:mod tests {
+crates/rf-app/src\dock\hover_preview.rs:692:mod tests {
+crates/rf-app/src\dock\feedback.rs:321:mod tests {
+crates/rf-app/src\dock\cc_model.rs:972:mod tests {
+crates/rf-app/src\dock\cal_view.rs:26:use rf_win::dock::calendar::{self, Date, Grid, Key, Lang};
+crates/rf-app/src\dock\cal_view.rs:58:    if crate::i18n::is_tr() { Lang::Tr } else { Lang::En }
+crates/rf-app/src\dock\cal_view.rs:470:mod tests {
+crates/rf-app/src\look\window.rs:710:mod tests {
+crates/rf-app/src\settings_view.rs:16:use crate::i18n::Lang;
+crates/rf-app/src\settings_view.rs:876:                std::iter::once((Lang::System, t!("Sistem ayarını kullan").to_string()))
+crates/rf-app/src\settings_view.rs:877:                    .chain(Lang::all().into_iter().map(|l| (l, l.native_name().to_string())))
+crates/rf-app/src\settings_view.rs:4055:        crate::dock_page::while_turkish(|| {
+crates/rf-app/src\settings_view.rs:4069:        crate::dock_page::while_turkish(|| {
+crates/rf-app/src\settings_view.rs:4115:        crate::dock_page::while_turkish(|| {
+crates/rf-app/src\settings_view.rs:4135:        crate::dock_page::while_turkish(|| {
+crates/rf-app/src\dock\host.rs:2123:mod tests {
+crates/rf-app/src\look\viewers\csv.rs:213:mod tests {
+crates/rf-app/src\dock\empty.rs:145:mod tests {
+crates/rf-app/src\dock\grow_host.rs:925:mod tests {
+crates/rf-app/src\look\viewers\archive.rs:387:mod tests {
+crates/rf-app/src\dock\backdrop.rs:294:mod tests {
+crates/rf-app/src\dock\grow_head.rs:146:mod tests {
+crates/rf-app/src\dock\notif_model.rs:162:mod tests {
+crates/rf-app/src\dock\eject_view.rs:325:mod tests {
+crates/rf-app/src\look\viewers\markdown.rs:67:mod tests {
+crates/rf-app/src\dock\middle.rs:1621:mod tests {
+crates/rf-app/src\look\viewers\zoom.rs:38:mod tests {
+crates/rf-app/src\dock\drop_hint.rs:41:mod tests {
+crates/rf-app/src\dock\app_menu.rs:855:mod tests {
+crates/rf-app/src\dock\look.rs:225:mod tests {
+crates/rf-app/src\dock\island_menu.rs:726:mod tests {
+crates/rf-app/src\look\viewers\font.rs:131:mod tests {
+crates/rf-app/src\look\viewers\text.rs:349:mod tests {
+crates/rf-app/src\look\viewers\hex.rs:155:mod tests {
+crates/rf-app/src\shell\trayhost.rs:231:mod tests {
+crates/rf-app/src\dock\weather_text.rs:37:mod tests {
+crates/rf-app/src\dock\icon_levels.rs:109:mod tests {
+crates/rf-app/src\look\viewers\rd_video.rs:124:mod tests {
+crates/rf-app/src\dock\left.rs:550:mod tests {
+crates/rf-app/src\look\viewers\email.rs:151:mod tests {
+crates/rf-app/src\shell\taskbar_hide.rs:229:mod tests {
+crates/rf-app/src\dock\weather_card.rs:50:mod tests {
+crates/rf-app/src\shell\cover.rs:670:mod tests {
+crates/rf-app/src\shell\probe.rs:56:mod tests {
+crates/rf-app/src\shell\exits.rs:117:mod tests {
+crates/rf-app/src\dock\jump_source.rs:156:mod tests {
+crates/rf-app/src\shell\live.rs:338:mod tests {
+crates/rf-app/src\shell_view.rs:201:mod tests {
+crates/rf-app/src\theme.rs:382:mod tests {
+crates/rf-app/src\shell\keylayer.rs:503:mod tests {
+crates/rf-app/src\tags.rs:143:mod tests {
+crates/rf-app/src\shellless.rs:88:mod tests {
+crates/rf-app/src\shell\desktop\actions.rs:334:mod tests {
+crates/rf-app/src\dock\tray_strip.rs:1139:mod tests {
+crates/rf-app/src\shell\switcher\view.rs:486:mod tests {
+crates/rf-app/src\transfer_view.rs:657:mod tests {
+crates/rf-app/src\shell\switcher\keys.rs:30:mod tests {
+crates/rf-app/src\shell\desktop\choices.rs:92:mod tests {
+crates/rf-app/src\sidebar_tree.rs:1218:mod tests {
+crates/rf-app/src\dock\tray_source.rs:323:mod tests {
+crates/rf-app/src\shell\mod.rs:88:mod tests {
+crates/rf-app/src\workspace.rs:6781:mod tests {
+crates/rf-app/src\snip\finish.rs:107:mod tests {
+crates/rf-app/src\shell\desktop\args.rs:81:mod tests {
+crates/rf-app/src\toolbar_layout.rs:198:mod tests {
+crates/rf-app/src\shell\desktop\label.rs:115:mod tests {
+crates/rf-app/src\status_center.rs:1764:mod tests {
+crates/rf-app/src\snip\mod.rs:494:mod tests {
+crates/rf-app/src\update_splash.rs:217:mod tests {
+crates/rf-app/src\shell\desktop\label_shadow.rs:98:mod tests {
+crates/rf-app/src\thumb_cache.rs:148:mod tests {
+crates/rf-app/src\dock\tray_feed.rs:664:mod tests {
+crates/rf-app/src\dock\tray_feed.rs:1317:mod tests").next().unwrap_or(src).lines().filter(|l| !l.trim_start().starts_with("//")).collect::<Vec<_>>().join("\n")
+crates/rf-app/src\shell\desktop\links.rs:35:mod tests {
+crates/rf-app/src\snip\notice.rs:216:mod tests {
+crates/rf-app/src\snip\notice.rs:230:        crate::dock_page::while_turkish(|| {
+crates/rf-app/src\snip\notice.rs:243:        crate::dock_page::while_turkish(|| {
+crates/rf-app/src\shell\desktop\geometry.rs:100:mod tests {
+crates/rf-app/src\themes.rs:193:mod tests {
+crates/rf-app/src\snip\plan.rs:248:mod tests {
+crates/rf-app/src\ui_stall.rs:49:mod tests {
+crates/rf-app/src\snip\toolbar.rs:111:mod tests {
+crates/rf-app/src\snip\toolbar.rs:120:        crate::dock_page::while_turkish(|| assert_eq!(modes().map(|(.., label)| label), ["Bölge", "Pencere", "Tam ekran"]));
+crates/rf-app/src\undo.rs:80:mod tests {
+crates/rf-app/src\dock\tone.rs:118:mod tests {
+crates/rf-app/src\dock\size_slider.rs:41:        .child(div().w(px(44.)).flex_shrink_0().text_right().text_sm().text_color(p.text_secondary).child(value.percent_text(crate::i18n::is_tr())))
+crates/rf-app/src\dock\size_slider.rs:150:mod tests {
+crates/rf-app/src\shell\desktop\menupoint.rs:46:mod tests {
+crates/rf-app/src\shell\desktop\drop.rs:172:mod tests {
+crates/rf-app/src\dock\parts_status.rs:244:mod tests {
+crates/rf-app/src\dock\search.rs:133:mod tests {
+crates/rf-app/src\dock\reorder.rs:438:mod tests {
+crates/rf-app/src\shell\desktop\menu_plan.rs:283:mod tests {
+crates/rf-app/src\dock\plan.rs:381:mod tests {
+crates/rf-app/src\dock\start_pane.rs:489:mod tests {
+crates/rf-app/src\dock\start_pane.rs:513:        crate::dock_page::while_turkish(|| {
+crates/rf-app/src\dock\right.rs:858:mod tests {
+crates/rf-app/src\dock\size_pref.rs:57:    pub fn percent_text(self, turkish: bool) -> String {
+crates/rf-app/src\dock\size_pref.rs:58:        live::percent_text(self.0, turkish)
+crates/rf-app/src\dock\size_pref.rs:108:mod tests {
+crates/rf-app/src\dock\size_pref.rs:182:    fn the_percent_text_follows_the_value_in_both_languages() {
+crates/rf-app/src\dock\size_pref.rs:184:        assert_eq!(v.percent_text(true), "%100");
+crates/rf-app/src\dock\size_pref.rs:185:        assert_eq!(v.percent_text(false), "100%");
+crates/rf-app/src\dock\size_pref.rs:186:        assert_eq!(DockSizePref::from_permille(1250).percent_text(true), "%125");
+crates/rf-app/src\shell\desktop\names.rs:28:mod tests {
+crates/rf-app/src\dock\thin.rs:544:mod tests {
+crates/rf-app/src\shell\desktop\rename_check.rs:88:mod tests {
+crates/rf-app/src\shell\desktop\open.rs:133:mod tests {
+crates/rf-app/src\dock\start_drag.rs:844:mod tests {
+crates/rf-app/src\shell\desktop\policy.rs:93:mod tests {
+crates/rf-app/src\dock\start_home.rs:515:mod tests {
+crates/rf-app/src\dock\parts.rs:255:mod tests {
+crates/rf-app/src\dock\parts.rs:257:    use crate::dock_page::while_turkish;
+crates/rf-app/src\dock\parts.rs:332:        while_turkish(|| assert!(held_off_line(&s).is_some()));
+crates/rf-app/src\dock\parts.rs:413:        while_turkish(|| {
+crates/rf-app/src\dock\parts.rs:446:        while_turkish(|| {
+crates/rf-app/src\dock\parts.rs:482:        while_turkish(|| {
+crates/rf-app/src\dock\parts.rs:494:        while_turkish(|| {
+crates/rf-app/src\dock\parts.rs:505:        while_turkish(|| {
+crates/rf-app/src\dock\parts.rs:528:        while_turkish(|| {
+crates/rf-app/src\dock\task_feed.rs:102:mod tests {
+crates/rf-app/src\dock\status_card.rs:132:mod tests {
+crates/rf-app/src\dock\status_card.rs:142:        crate::dock_page::while_turkish(|| {
+crates/rf-app/src\dock\sys_menu.rs:93:mod tests {
+crates/rf-app/src\dock\start.rs:2151:mod tests {
+crates/rf-app/src\shell\desktop\select.rs:262:mod tests {
+crates/rf-app/src\shell\desktop\shared.rs:70:mod tests {
+crates/rf-app/src\dock\panel_more.rs:247:mod tests {
+crates/rf-app/src\dock\own_pins.rs:201:mod tests {
+crates/rf-app/src\dock\start_button.rs:414:mod tests {
+crates/rf-app/src\shell\desktop\source.rs:305:mod tests {
+crates/rf-app/src\shell\desktop\size_keys.rs:43:mod tests {
+crates/rf-app/src\shell\desktop\tile.rs:107:mod tests {
+crates/rf-app/src\shell\desktop\wall.rs:56:mod tests {
+crates/rf-app/src\shell\desktop\typeahead.rs:58:mod tests {

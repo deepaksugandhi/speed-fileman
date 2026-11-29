@@ -1,0 +1,109 @@
+README.de.md:3:  <a href="README.zh-CN.md">简体中文</a> ·
+README.de.md:4:  <a href="README.zh-TW.md">繁體中文</a> ·
+README.de.md:5:  <a href="README.ja.md">日本語</a> ·
+README.de.md:7:  <a href="README.es.md">Español</a> ·
+README.de.md:8:  <a href="README.fr.md">Français</a> ·
+README.de.md:9:  <a href="README.pt-BR.md">Português (Brasil)</a> ·
+README.de.md:10:  <a href="README.ru.md">Русский</a> ·
+README.de.md:11:  <a href="README.tr.md">Türkçe</a>
+README.de.md:222:**Sprachen.** 49 davon, der Anzeigesprache des Systems folgend (oder wählen Sie eine unter Einstellungen › Allgemein). Die Oberfläche ist auf Türkisch und Englisch geschrieben; die anderen Sprachen begannen mit den Formulierungen der Files-Community und werden von dort maschinell übersetzt. Namen und Text in Rechts-nach-links-Schrift werden von rechts nach links gelesen (Dank an @ialhabbal); die Oberfläche selbst ist noch nicht gespiegelt. Korrekturen sind willkommen: Jede Sprache ist eine JSON-Datei in `crates/rf-app/locales/`.
+README.ja.md:3:  <a href="README.zh-CN.md">简体中文</a> ·
+README.ja.md:4:  <a href="README.zh-TW.md">繁體中文</a> ·
+README.ja.md:6:  <a href="README.de.md">Deutsch</a> ·
+README.ja.md:7:  <a href="README.es.md">Español</a> ·
+README.ja.md:8:  <a href="README.fr.md">Français</a> ·
+README.ja.md:9:  <a href="README.pt-BR.md">Português (Brasil)</a> ·
+README.ja.md:10:  <a href="README.ru.md">Русский</a> ·
+README.ja.md:11:  <a href="README.tr.md">Türkçe</a>
+README.ja.md:205:**言語。** 49 の言語があり、システムの表示言語に従います（または設定 › 全般で選択）。インターフェースは日本語と英語で書かれています。ほかの言語は Files コミュニティの表現から始まり、そこから機械翻訳されています。右から左に読む名前とテキストは右から左に表示されます（@ialhabbal のおかげ）。インターフェース自体はまだ左右反転していません。修正は歓迎します。各言語は `crates/rf-app/locales/` にある1つの JSON ファイルです。
+README.ru.md:3:  <a href="README.zh-CN.md">简体中文</a> ·
+README.ru.md:4:  <a href="README.zh-TW.md">繁體中文</a> ·
+README.ru.md:5:  <a href="README.ja.md">日本語</a> ·
+README.ru.md:6:  <a href="README.de.md">Deutsch</a> ·
+README.ru.md:7:  <a href="README.es.md">Español</a> ·
+README.ru.md:8:  <a href="README.fr.md">Français</a> ·
+README.ru.md:9:  <a href="README.pt-BR.md">Português (Brasil)</a> ·
+README.ru.md:11:  <a href="README.tr.md">Türkçe</a>
+README.ru.md:260:каждый язык — это один JSON-файл в `crates/rf-app/locales/`.
+scripts\i18n_todo.py:3:    python scripts/i18n_todo.py de-DE        # -> target/i18n/de-DE.todo.json
+scripts\i18n_todo.py:4:    python scripts/i18n_todo.py --all        # one line per locale: how many texts are missing
+scripts\i18n_todo.py:14:locale file by scripts/i18n_merge.py, which checks them.
+README.es.md:3:  <a href="README.zh-CN.md">简体中文</a> ·
+README.es.md:4:  <a href="README.zh-TW.md">繁體中文</a> ·
+README.es.md:5:  <a href="README.ja.md">日本語</a> ·
+README.es.md:6:  <a href="README.de.md">Deutsch</a> ·
+README.es.md:8:  <a href="README.fr.md">Français</a> ·
+README.es.md:9:  <a href="README.pt-BR.md">Português (Brasil)</a> ·
+README.es.md:10:  <a href="README.ru.md">Русский</a> ·
+README.es.md:11:  <a href="README.tr.md">Türkçe</a>
+README.es.md:262:`crates/rf-app/locales/`.
+README.pt-BR.md:3:  <a href="README.zh-CN.md">简体中文</a> ·
+README.pt-BR.md:4:  <a href="README.zh-TW.md">繁體中文</a> ·
+README.pt-BR.md:5:  <a href="README.ja.md">日本語</a> ·
+README.pt-BR.md:6:  <a href="README.de.md">Deutsch</a> ·
+README.pt-BR.md:7:  <a href="README.es.md">Español</a> ·
+README.pt-BR.md:8:  <a href="README.fr.md">Français</a> ·
+README.pt-BR.md:10:  <a href="README.ru.md">Русский</a> ·
+README.pt-BR.md:11:  <a href="README.tr.md">Türkçe</a>
+README.pt-BR.md:266:cada idioma é um arquivo JSON em `crates/rf-app/locales/`.
+README.md:3:  <a href="README.zh-CN.md">简体中文</a> ·
+README.md:4:  <a href="README.zh-TW.md">繁體中文</a> ·
+README.md:5:  <a href="README.ja.md">日本語</a> ·
+README.md:6:  <a href="README.de.md">Deutsch</a> ·
+README.md:7:  <a href="README.es.md">Español</a> ·
+README.md:8:  <a href="README.fr.md">Français</a> ·
+README.md:9:  <a href="README.pt-BR.md">Português (Brasil)</a> ·
+README.md:10:  <a href="README.ru.md">Русский</a> ·
+README.md:11:  <a href="README.tr.md">Türkçe</a>
+README.md:268:each language is one JSON file in `crates/rf-app/locales/`.
+scripts\i18n_source.py:1:"""Brings crates/rf-app/locales/_source.json up to date with the program's texts.
+scripts\i18n_source.py:3:    python scripts/i18n_source.py            # rewrites _source.json and says what changed
+scripts\i18n_source.py:4:    python scripts/i18n_source.py --check    # changes nothing; exit code 1 when _source.json is behind
+scripts\i18n_source.py:6:Run it after texts were added or changed and before the translators (scripts/i18n_todo.py reads _source.json: a text that is
+scripts\i18n_source.py:18:file by the next scripts/i18n_merge.py; --check and the run both tell how many locales still lack texts.
+README.fr.md:3:  <a href="README.zh-CN.md">简体中文</a> ·
+README.fr.md:4:  <a href="README.zh-TW.md">繁體中文</a> ·
+README.fr.md:5:  <a href="README.ja.md">日本語</a> ·
+README.fr.md:6:  <a href="README.de.md">Deutsch</a> ·
+README.fr.md:7:  <a href="README.es.md">Español</a> ·
+README.fr.md:9:  <a href="README.pt-BR.md">Português (Brasil)</a> ·
+README.fr.md:10:  <a href="README.ru.md">Русский</a> ·
+README.fr.md:11:  <a href="README.tr.md">Türkçe</a>
+README.fr.md:225:**Langues.** 49 langues, suivant la langue d'affichage du système (ou choisissez-en une dans Paramètres › Général). L'interface est écrite en turc et en anglais ; les autres langues sont parties des formulations de la communauté Files et sont ensuite traduites automatiquement. Les noms et textes en écriture de droite à gauche se lisent de droite à gauche (merci à @ialhabbal) ; l'interface elle-même n'est pas encore miroir. Les corrections sont les bienvenues : chaque langue est un fichier JSON dans `crates/rf-app/locales/`.
+scripts\i18n_merge.py:3:    python scripts/i18n_merge.py de-DE target/i18n/de-DE.part1.json
+scripts\i18n_merge.py:4:    python scripts/i18n_merge.py de-DE part.json --replace     # may also replace texts the locale already has
+scripts\i18n_merge.py:6:The file is {"<id>": "<translation>", ...} (ids from _source.json, see scripts/i18n_todo.py). A translation is REFUSED, and the
+scripts\i18n_check.py:1:"""Checks locale files against crates/rf-app/locales/_source.json.
+scripts\i18n_check.py:3:    python scripts/i18n_check.py            # every locale file
+scripts\i18n_check.py:4:    python scripts/i18n_check.py de-DE ja-JP
+scripts\i18n_check.py:6:A locale file is crates/rf-app/locales/<code>.json: {"<id>": "<translation>", ...} with one
+scripts\i18n_audit.py:2:doesn't. Usage: python scripts/i18n_audit.py crates/rf-app/locales"""
+README.zh-TW.md:3:  <a href="README.zh-CN.md">简体中文</a> ·
+README.zh-TW.md:5:  <a href="README.ja.md">日本語</a> ·
+README.zh-TW.md:6:  <a href="README.de.md">Deutsch</a> ·
+README.zh-TW.md:7:  <a href="README.es.md">Español</a> ·
+README.zh-TW.md:8:  <a href="README.fr.md">Français</a> ·
+README.zh-TW.md:9:  <a href="README.pt-BR.md">Português (Brasil)</a> ·
+README.zh-TW.md:10:  <a href="README.ru.md">Русский</a> ·
+README.zh-TW.md:11:  <a href="README.tr.md">Türkçe</a>
+README.zh-TW.md:217:**語言。** 共 49 種，跟隨系統的顯示語言（或在 設定 › 一般 中挑選）。介面以土耳其語與英文撰寫；其他語言以 Files 社群的用語為起點，之後以機器翻譯為主。從右至左的名稱與文字會由右至左顯示（感謝 @ialhabbal）；介面本身尚未鏡像。歡迎提供更正：每種語言都是 `crates/rf-app/locales/` 中的一個 JSON 檔案。
+README.zh-CN.md:4:  <a href="README.zh-TW.md">繁體中文</a> ·
+README.zh-CN.md:5:  <a href="README.ja.md">日本語</a> ·
+README.zh-CN.md:6:  <a href="README.de.md">Deutsch</a> ·
+README.zh-CN.md:7:  <a href="README.es.md">Español</a> ·
+README.zh-CN.md:8:  <a href="README.fr.md">Français</a> ·
+README.zh-CN.md:9:  <a href="README.pt-BR.md">Português (Brasil)</a> ·
+README.zh-CN.md:10:  <a href="README.ru.md">Русский</a> ·
+README.zh-CN.md:11:  <a href="README.tr.md">Türkçe</a>
+README.zh-CN.md:241:每种语言都是 `crates/rf-app/locales/` 中的一个 JSON 文件。
+crates\rf-app\build.rs:45:/// `locales/<code>.json` (UI translations, `{"<id>": "text"}`) embedded as
+README.tr.md:3:  <a href="README.zh-CN.md">简体中文</a> ·
+README.tr.md:4:  <a href="README.zh-TW.md">繁體中文</a> ·
+README.tr.md:5:  <a href="README.ja.md">日本語</a> ·
+README.tr.md:6:  <a href="README.de.md">Deutsch</a> ·
+README.tr.md:7:  <a href="README.es.md">Español</a> ·
+README.tr.md:8:  <a href="README.fr.md">Français</a> ·
+README.tr.md:9:  <a href="README.pt-BR.md">Português (Brasil)</a> ·
+README.tr.md:10:  <a href="README.ru.md">Русский</a> ·
+README.tr.md:260:Düzeltmeler memnuniyetle karşılanır: her dil `crates/rf-app/locales/` içinde tek bir JSON dosyasıdır.
+crates\rf-mac\src\organize.rs:33:        let pairs: Vec<Pair> = serde_json::from_str(include_str!("../../rf-app/locales/_source.json")).unwrap_or_default();

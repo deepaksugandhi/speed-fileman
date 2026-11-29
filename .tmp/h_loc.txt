@@ -1,0 +1,17 @@
+./actions.rs:74:        GoFavourites,
+./ctx_menu.rs:204:    /// The Favourites entry for `items`: they are added to the page, or taken off it when they are all there already.
+./favourites.rs:1://! Favourites: the links on the Favourites page (`Location::Favourites`), the files and folders the user stored for quick navigation.
+./favourites.rs:101:/// The Favourites page's cache of its items' presence: the last check's results by stored path, when it finished, and whether a check
+./favourites_view.rs:1://! The Favourites page (`Location::Favourites`): the links the user stored (see `favourites`), one row each. A click on a folder opens it in a
+./favourites_view.rs:36:        div().w_full().py_12().child(div().text_sm().text_color(p.text_secondary).child(t!("Right-click a file or folder, then choose Add to Favourites, or drop one here."))).into_any_element()
+./folder_view.rs:333:    /// Opens the folder in a tab beside this one, with the named item of it selected (the Favourites page's "Show in folder").
+./folder_view.rs:721:    /// The Favourites page's check of its items' files (read while drawn, refreshed off the UI thread).
+./folder_view.rs:1195:            Location::Favourites => L::Star,
+./folder_view.rs:7073:            Location::Favourites => crate::favourites_view::render(&p, &mut self.fav_presence, cx),
+./i18n_en.rs:17:    ("Right-click a file or folder, then choose Add to Favourites, or drop one here.", "Right-click a file or folder, then choose Add to Favourites, or drop one here."),
+./settings.rs:638:    /// The Favourites page's links (see `favourites`): files and folders stored for quick navigation, shared by all tabs and panes.
+./workspace.rs:499:        Location::Favourites => "rustyfiles:favourites".into(),
+./workspace.rs:5201:            Location::Favourites,
+./workspace.rs:5202:            cur == Location::Favourites,
+./workspace.rs:6835:            .on_action(cx.listener(|this, _: &GoFavourites, window, cx| this.navigate(Location::Favourites, window, cx)))
+./workspace.rs:7152:        for loc in [Location::Path(PathBuf::from(r"C:\Kullanıcılar\Özer")), Location::RecycleBin, Location::Downloads, Location::Favourites, phone] {

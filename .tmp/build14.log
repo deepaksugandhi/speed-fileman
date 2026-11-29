@@ -1,0 +1,17 @@
+warning: unused workspace dependency `natord`
+  --> Cargo.toml:42:1
+   |
+42 | natord = "1"
+   | ^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `natord`
+warning: workspace (manifest) generated 1 warning
+warning: linker stdout: symbols.o : warning LNK4104: export of symbol 'DllCanUnloadNow' should be PRIVATE␍
+         symbols.o : warning LNK4104: export of symbol 'DllGetClassObject' should be PRIVATE
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `rf-dialog` (lib) generated 1 warning
+   Compiling rf-app v1.0.4 (E:\Projects\fileman2-tabs\crates\rf-app)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 19.72s

@@ -1,0 +1,107 @@
+crates\rf-mac\src\organize.rs:33:        let pairs: Vec<Pair> = serde_json::from_str(include_str!("../../rf-app/locales/_source.json")).unwrap_or_default();
+crates\rf-app\build.rs:45:/// `locales/<code>.json` (UI translations, `{"<id>": "text"}`) embedded as
+crates\rf-app\build.rs:46:/// `LOCALES: &[(code, json)]`, sorted by code. Files starting with "_" are not locales.
+crates\rf-app\build.rs:47:fn locales() {
+crates\rf-app\build.rs:48:    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("locales");
+crates\rf-app\build.rs:64:    let mut out = String::from("pub static LOCALES: &[(&str, &str)] = &[\n");
+crates\rf-app\build.rs:69:    let dest = std::path::Path::new(&std::env::var("OUT_DIR").unwrap()).join("locales.rs");
+crates\rf-app\build.rs:70:    std::fs::write(dest, out).expect("write locales.rs");
+crates\rf-app\build.rs:75:    locales();
+crates\rf-app\src\bulk_rename.rs:469:                            Err(e) => (String::new(), Some(crate::i18n::td(&e.to_string())), false),
+crates\rf-app\src\bulk_rename.rs:562:                .children(self.errors.iter().take(6).map(|e| div().child(crate::i18n::td(e))))
+crates\rf-app\src\ctx_menu.rs:953:            Item::action(crate::i18n::td(&d.name), MenuIcon::Dot(color), act(me, move |_, _, cx| {
+crates\rf-app\src\donate.rs:84:    if crate::i18n::is_tr() { s.replace('.', ",") } else { s }
+crates\rf-app\src\donate.rs:89:    let sep = if crate::i18n::is_tr() { '.' } else { ',' };
+crates\rf-app\src\dock_page.rs:688:        Control::Size(get, _) => label(get(s).percent_text(crate::i18n::is_tr())),
+crates\rf-app\src\dock_page.rs:701:        if crate::i18n::is_tr() {
+crates\rf-app\src\dock_page.rs:703:            if crate::i18n::is_tr() {
+crates\rf-app\src\dock\cal_view.rs:58:    if crate::i18n::is_tr() { Lang::Tr } else { Lang::En }
+crates\rf-app\src\dock\size_slider.rs:41:        .child(div().w(px(44.)).flex_shrink_0().text_right().text_sm().text_color(p.text_secondary).child(value.percent_text(crate::i18n::is_tr())))
+crates\rf-app\src\i18n.rs:2://! languages from `locales/<code>.json` (embedded at build time, see build.rs).
+crates\rf-app\src\i18n.rs:10://! (`locales/_source.json` lists every key with its id; `scripts/i18n_check.py` checks files).
+crates\rf-app\src\i18n.rs:19:include!(concat!(env!("OUT_DIR"), "/locales.rs"));
+crates\rf-app\src\i18n.rs:21:/// The language setting. `Other(i)` is `LOCALES[i]`.
+crates\rf-app\src\i18n.rs:39:            Lang::Other(i) => LOCALES.get(i as usize).map_or("en", |l| l.0),
+crates\rf-app\src\i18n.rs:48:            c => LOCALES.iter().position(|l| l.0.eq_ignore_ascii_case(c)).map_or(Lang::System, |i| Lang::Other(i as u16)),
+crates\rf-app\src\i18n.rs:77:        let mut others: Vec<Lang> = (0..LOCALES.len() as u16).map(Lang::Other).filter(|l| !l.is_rtl()).collect();
+crates\rf-app\src\i18n.rs:168:    let pick = |code: &str| LOCALES.iter().position(|l| l.0.eq_ignore_ascii_case(code)).map(|i| Lang::Other(i as u16));
+crates\rf-app\src\i18n.rs:186:    LOCALES
+crates\rf-app\src\i18n.rs:203:// 0 = Tr, 1 = En, 2 + i = LOCALES[i] (resolved; never System).
+crates\rf-app\src\i18n.rs:254:    if is_tr() {
+crates\rf-app\src\i18n.rs:273:pub fn is_tr() -> bool {
+crates\rf-app\src\i18n.rs:281:static TABLES: LazyLock<Vec<OnceLock<HashMap<u32, &'static str>>>> = LazyLock::new(|| LOCALES.iter().map(|_| OnceLock::new()).collect());
+crates\rf-app\src\i18n.rs:286:        let raw: HashMap<String, String> = serde_json::from_str(LOCALES[i as usize].1).unwrap_or_else(|e| {
+crates\rf-app\src\i18n.rs:287:            log::warn!("i18n: {} unreadable: {e}", LOCALES[i as usize].0);
+crates\rf-app\src\i18n.rs:299:pub fn english_of(shown: &str) -> Option<&'static str> {
+crates\rf-app\src\i18n.rs:337:    if is_tr() {
+crates\rf-app\src\i18n.rs:353:    if is_tr() {
+crates\rf-app\src\i18n.rs:385:    if is_tr() {
+crates\rf-app\src\i18n.rs:485:        if let Some(i) = LOCALES.iter().position(|l| l.0 == "de-DE") {
+crates\rf-app\src\i18n.rs:488:        if let Some(i) = LOCALES.iter().position(|l| l.0 == "zh-Hant") {
+crates\rf-app\src\i18n.rs:491:        if let Some(i) = LOCALES.iter().position(|l| l.0 == "es-419") {
+crates\rf-app\src\i18n.rs:534:        for i in 0..LOCALES.len() as u16 {
+crates\rf-app\src\i18n.rs:536:            assert!(!table(i).unwrap().is_empty(), "{} is empty or unreadable", LOCALES[i as usize].0);
+crates\rf-app\src\i18n.rs:541:            assert!(shown == "New folder" || english_of(shown) == Some("New folder"), "{}: {shown}", LOCALES[i as usize].0);
+crates\rf-app\src\i18n.rs:552:                    LOCALES[i as usize].0
+crates\rf-app\src\i18n.rs:556:        if let Some(i) = LOCALES.iter().position(|l| l.0 == "zh-Hans") {
+crates\rf-app\src\i18n.rs:570:        assert_eq!(english_of("Yeni klasör"), Some("New folder"));
+crates\rf-app\src\i18n.rs:571:        assert_eq!(english_of("bambaşka bir metin"), None);
+crates\rf-app\src\dock\weather_text.rs:13:        Condition::Clear => crate::i18n::tx("Açık", "Clear"),
+crates\rf-app\src\git_ui.rs:346:    prompt::show(title.to_string(), Some(crate::i18n::td(&message)), None, vec![Button::new(t!("Tamam"), Kind::Primary, |_, _, _| Ok(()))], window, cx);
+crates\rf-app\src\ops.rs:1311:                ExtraItem { id: MENU_TAG_BASE + d.id, label: format!("{}  {}", if all { "●" } else { "○" }, crate::i18n::td(&d.name)), enabled: true }
+crates\rf-app\src\folder_view.rs:1147:                return format!("{} {}", crate::t!("Etiket:"), crate::i18n::td(&d.name));
+crates\rf-app\src\folder_view.rs:1167:        crate::i18n::td(&self.location().title())
+crates\rf-app\src\folder_view.rs:2039:                            .filter(|d| rf_core::entry::fold_case(&d.name) == name || rf_core::entry::fold_case(&crate::i18n::td(&d.name)) == name)
+crates\rf-app\src\folder_view.rs:3448:                            .child(crate::i18n::td(&label))
+crates\rf-app\src\folder_view.rs:5327:                                .child(crate::i18n::td(&label))
+crates\rf-app\src\folder_view.rs:5443:                            cell = cell.child(Self::held_text(crate::i18n::td(&d.name), cx));
+crates\rf-app\src\folder_view.rs:5738:            empty_state(p, L::TriangleAlert, crate::i18n::td(err), t!("Klasör açılamadı")).into_any_element()
+crates\rf-app\src\folder_view.rs:6119:                    .child(div().text_sm().child(crate::i18n::td(&f.title)))
+crates\rf-app\src\folder_view.rs:6221:                            .child(div().flex_1().min_w_0().text_sm().overflow_hidden().text_ellipsis().whitespace_nowrap().child(crate::i18n::td(&name))),
+crates\rf-app\src\preview.rs:1222:    let sep = if crate::i18n::is_tr() { '.' } else { ',' };
+crates\rf-app\src\program_launch.rs:8:use crate::i18n::tx;
+crates\rf-app\src\hash_panel.rs:291:                .child(div().flex_1().min_w_0().child(crate::i18n::td(m)))
+crates\rf-app\src\organizer\editor.rs:161:    let base = crate::i18n::td(p.text());
+crates\rf-app\src\organizer\editor.rs:289:        let folder = self.folder.clone().ok_or_else(|| crate::i18n::td(RuleProblem::FolderNotAbsolute.text()))?;
+crates\rf-app\src\organizer\editor.rs:314:            return Err(crate::i18n::td(why.text()));
+crates\rf-app\src\organizer\editor.rs:321:            return Err(crate::i18n::td(rf_core::organize::SkipReason::ProtectedDest.text()));
+crates\rf-app\src\organizer\editor.rs:419:                Err(why) => format!("{}: {}", sample.name, crate::i18n::td(why.text())),
+crates\rf-app\src\organizer\editor.rs:817:                .children(refusal.map(|r| div().text_xs().text_color(p.danger).child(crate::i18n::td(r.text()))))
+crates\rf-app\src\organizer\auto.rs:244:                rf_core::organize::Unusable::Problem(p) => crate::i18n::td(p.text()),
+crates\rf-app\src\organizer\auto.rs:245:                rf_core::organize::Unusable::Refused(r) => crate::i18n::td(r.text()),
+crates\rf-app\src\organizer\mod.rs:532:        let list: Vec<String> = rep.failed.iter().take(12).map(|f| format!("{}: {}", f.path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(), crate::i18n::td(&f.message))).collect();
+crates\rf-app\src\organizer\mod.rs:570:            format!("{}: {shown}", crate::i18n::td(why.text()))
+crates\rf-app\src\organizer\preview.rs:172:            rf_core::organize::Unusable::Problem(p) => crate::i18n::td(p.text()),
+crates\rf-app\src\organizer\preview.rs:173:            rf_core::organize::Unusable::Refused(r) => crate::i18n::td(r.text()),
+crates\rf-app\src\organizer\preview.rs:190:        v.push(format!("{} ({}): {shown}", super::plural(names.len(), t!("1 dosya atlandı"), t!("{n} dosya atlandı")), crate::i18n::td(reason.text())));
+crates\rf-app\src\quick_commands.rs:11:use crate::i18n::tx;
+crates\rf-app\src\organizer\page.rs:90:                        .children(refusal.map(|why| div().text_xs().text_color(p.danger).child(crate::i18n::td(why)))),
+crates\rf-app\src\properties_view.rs:771:                self.error = Some(crate::i18n::td(&e.to_string()).into());
+crates\rf-app\src\folder_view\auto_cols.rs:203:                let name = t.tags.first().and_then(|id| store.def(*id)).map(|d| width(&crate::i18n::td(&d.name), sm)).unwrap_or(0.);
+crates\rf-app\src\settings.rs:10:use crate::i18n::Lang;
+crates\rf-app\src\settings.rs:1645:        crate::i18n::set(self.language);
+crates\rf-app\src\look\viewers\document.rs:31:            Some(Err(e)) => div().size_full().p_4().text_color(p.danger).child(crate::i18n::td(e)).into_any_element(),
+crates\rf-app\src\settings_view.rs:16:use crate::i18n::Lang;
+crates\rf-app\src\settings_view.rs:192:            let english = [crate::i18n::english_of(&f.title), crate::i18n::english_of(desc)];
+crates\rf-app\src\settings_view.rs:1661:                vec![(ThemePref::System, t!("Sistem ayarını kullan").into()), (ThemePref::Light, crate::i18n::tx("Açık", "Light").into()), (ThemePref::Dark, t!("Koyu").into()), (ThemePref::Black, t!("Siyah (OLED)").into())],
+crates\rf-app\src\settings_view.rs:2212:            let add = crate::i18n::tx("Komut ekle", "Add command");
+crates\rf-app\src\settings_view.rs:2215:                crate::i18n::tx("Özel komutlar", "Custom commands"),
+crates\rf-app\src\settings_view.rs:2853:                .child(div().flex_1().text_sm().child(crate::i18n::td(&name)))
+crates\rf-app\src\settings_view.rs:2857:                    tag_name_dialog(Some((id, crate::i18n::td(&rename_name))), window, cx)
+crates\rf-app\src\sidebar_tree.rs:244:        Err(e) => Err(ListFailure::Other(crate::i18n::td(&e.to_string()))),
+crates\rf-app\src\workspace.rs:315:    let pins: Vec<(String, PathBuf)> = places.pinned.iter().map(|p| (crate::i18n::td(&p.title), p.path.clone())).collect();
+crates\rf-app\src\workspace.rs:3556:                    other => crate::i18n::td(&other.title()),
+crates\rf-app\src\workspace.rs:3817:        let sort_label = (windows_theme && self.viewport_w >= 1200.).then(|| crate::i18n::tx("Sırala", "Sort"));
+crates\rf-app\src\workspace.rs:3818:        let view_label = (windows_theme && self.viewport_w >= 1200.).then(|| crate::i18n::tx("Görünüm", "View"));
+crates\rf-app\src\workspace.rs:3845:            let word = look.word_shown(false).then(|| crate::i18n::t_tip(tip).split("  ").next().unwrap_or_default().to_string());
+crates\rf-app\src\workspace.rs:3856:                .tooltip(move |w, cx| gpui_kit::component::tooltip::Tooltip::new(crate::i18n::t_tip(tip)).build(w, cx))
+crates\rf-app\src\workspace.rs:3938:                    let label = if windows_theme { crate::i18n::tx("Yeni", "New") } else { crate::i18n::t("Yeni") };
+crates\rf-app\src\workspace.rs:4044:        let menu_name = crate::i18n::tx("Özel komutlar", "Custom commands");
+crates\rf-app\src\workspace.rs:4223:            other => vec![(crate::i18n::td(&other.title()), other.clone())],
+crates\rf-app\src\workspace.rs:4787:            let title = crate::i18n::td(&f.title);
+crates\rf-app\src\workspace.rs:4931:                col = col.child(self.sidebar_item(("sb-cloud", i).into(), c.icon, p.accent, crate::i18n::td(&c.title), loc, active, false, None, p, cx, names));
+crates\rf-app\src\workspace.rs:4967:                crate::i18n::td(&d.name),
+crates\rf-app\src\transfer_view.rs:308:        OpPhase::Failed(e) => format!("{} {}", t!("Hata:"), crate::i18n::td(e)),
+crates\rf-app\src\shell\desktop\menus.rs:211:                    BgCmd::View => Item::sub(crate::i18n::tx("Görünüm", "View"), icon(L::LayoutGrid), view_items.clone()),
+crates\rf-app\src\tags.rs:64:            Item::action(crate::i18n::td(&d.name), MenuIcon::Dot(color(d.color)), move |_, cx| {
+crates\rf-app\src\status_center.rs:1613:        OpPhase::Failed(e) => (format!("{} {}", t!("Hata:"), crate::i18n::td(e)), p.danger, L::CircleAlert),

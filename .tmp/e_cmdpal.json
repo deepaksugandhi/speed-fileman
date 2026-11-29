@@ -1,0 +1,1 @@
+[["        cmd!(\"Geri\", \"Alt+←\", L::ArrowLeft, GoBack),\n","        cmd!(\"Geri\", \"Alt+←\", L::ArrowLeft, GoBack),\n        cmd!(\"Listede geri\", \"Backspace\", L::ArrowLeft, BackspaceBack),\n"]]

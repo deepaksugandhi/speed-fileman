@@ -1,0 +1,21 @@
+warning: unused workspace dependency `natord`
+  --> Cargo.toml:42:1
+   |
+42 | natord = "1"
+   | ^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `natord`
+warning: workspace (manifest) generated 1 warning
+   Compiling rf-dialog v1.0.4 (E:\Projects\fileman2-tabs\crates\rf-dialog)
+   Compiling rf-app v1.0.4 (E:\Projects\fileman2-tabs\crates\rf-app)
+warning: unused variable: `dir`
+   --> crates\rf-app\src\image_cache.rs:933:13
+    |
+933 |         let dir = Path::new(r"C:\");
+    |             ^^^ help: if this is intentional, prefix it with an underscore: `_dir`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rf-app` (lib test) generated 1 warning (run `cargo fix --lib -p rf-app --tests` to apply 1 suggestion)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.09s

@@ -1,0 +1,25 @@
+workspace.rs:1677:    fn close_tab(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
+workspace.rs:1699:        let tab = self.cur_mut().tabs.remove(ix);
+workspace.rs:1736:                let tab = self.cur_mut().tabs.remove(i);
+workspace.rs:1766:            let tab = self.cur_mut().tabs.remove(i);
+workspace.rs:1775:    fn close_tabs_to_side(&mut self, ix: usize, right: bool, window: &mut Window, cx: &mut Context<Self>) {
+workspace.rs:1782:            let tab = self.cur_mut().tabs.remove(i);
+workspace.rs:1795:        let t = self.cur_mut().tabs.remove(from);
+workspace.rs:1804:    fn move_tab_across(&mut self, from: Side, from_ix: usize, to: Side, to_at: Option<usize>, window: &mut Window, cx: &mut Context<Self>) {
+workspace.rs:1813:        let moved = src.tabs.remove(from_ix);
+workspace.rs:1933:            Item::action(t!("Yeni pencereye taşı"), MenuIcon::Lucide(L::AppWindow), act(|ws, ix, w, cx| ws.detach_tab(ix, w, cx))).enabled(n > 1),
+workspace.rs:1950:            Item::action(t!("Soldaki sekmeleri kapat"), MenuIcon::None, act(|ws, ix, w, cx| ws.close_tabs_to_side(ix, false, w, cx))).enabled(ix > 0),
+workspace.rs:1951:            Item::action(t!("Sağdaki sekmeleri kapat"), MenuIcon::None, act(|ws, ix, w, cx| ws.close_tabs_to_side(ix, true, w, cx))).enabled(ix + 1 < n),
+workspace.rs:1953:            Item::action(t!("Sekmeyi kapat"), MenuIcon::Lucide(L::X), act(|ws, ix, w, cx| ws.close_tab(ix, w, cx))).hint("Ctrl+W"),
+workspace.rs:3006:                                this.close_tab(i, window, cx);
+workspace.rs:3019:                        cx.listener(move |this, _: &MouseDownEvent, window, cx| { this.focus_side(side); this.close_tab(i, window, cx) }),
+workspace.rs:3041:                                this.move_tab_across(d.side, d.ix, side, Some(i), window, cx);
+workspace.rs:3151:                this.move_tab_across(d.side, d.ix, side, None, window, cx);
+workspace.rs:3258:                            this.close_tab(i, window, cx);
+workspace.rs:3272:                    cx.listener(move |this, _: &MouseDownEvent, window, cx| { this.focus_side(side); this.close_tab(i, window, cx) }),
+workspace.rs:3293:                    this.move_tab_across(d.side, d.ix, side, Some(i), window, cx);
+workspace.rs:3363:                this.move_tab_across(d.side, d.ix, side, None, window, cx);
+workspace.rs:3735:    fn detach_tab(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
+workspace.rs:3740:        self.close_tab(ix, window, cx);
+workspace.rs:6686:                this.detach_tab(d.ix, window, cx)
+workspace.rs:6740:                this.close_tab(i, window, cx)

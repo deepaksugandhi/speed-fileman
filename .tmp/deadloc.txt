@@ -1,0 +1,11 @@
+warning: function `rule` is never used
+   --> crates\rf-app\src\open_rules_page.rs:301:8
+--
+warning: function `outcome` is never used
+   --> crates\rf-app\src\snip\notice.rs:224:8
+--
+warning: function `noted_on_the_dock_page` is never used
+    --> crates\rf-app\src\settings_view.rs:4028:8
+--
+warning: function `noted_on_the_desktop_page` is never used
+    --> crates\rf-app\src\settings_view.rs:4043:8

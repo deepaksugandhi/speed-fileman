@@ -1,0 +1,21 @@
+crates/rf-mac\src\organize.rs:33:        let pairs: Vec<Pair> = serde_json::from_str(include_str!("../../rf-app/locales/_source.json")).unwrap_or_default();
+macos\tools\l10n_merge.py:2:"""Takes translations into macos/Localization/<lang>.json after checking each, as the Windows
+macos\tools\l10n_merge.py:3:app's scripts/i18n_merge.py does:
+macos\tools\l10n_merge.py:51:    path = os.path.join(MAC, 'Localization', lang + '.json')
+macos\tools\l10n_import.py:2:"""Fills macos/Localization/<lang>.json from the Windows app's translations.
+macos\tools\l10n_import.py:4:The Windows app (crates/rf-app/locales) keeps 47 languages by text id, with the English text
+macos\tools\l10n_import.py:21:WIN = os.path.join(ROOT, 'crates', 'rf-app', 'locales')
+macos\tools\l10n_import.py:80:        path = os.path.join(MAC, 'Localization', mac + '.json')
+macos\tools\l10n.py:2:"""Builds the app's .lproj string tables from macos/Localization/<lang>.json.
+macos\tools\l10n.py:9:usage: l10n.py <swift sources dir> <localization dir> <Resources dir>
+macos\Info.plist:60:	<key>CFBundleLocalizations</key>
+macos\build.sh:67:# The interface in other languages (macos/Localization/<lang>.json)
+macos\build.sh:68:python3 macos/tools/l10n.py macos/Sources/RustyFiles macos/Localization "$APP/Contents/Resources"
+macos\Sources\RustyFiles\Settings.swift:91:    static var speaksTurkish: Bool { Bundle.main.preferredLocalizations.first == "tr" }
+crates/rf-mac\src\organize.rs:1
+macos\tools\l10n_merge.py:3
+macos\tools\l10n_import.py:4
+macos\tools\l10n.py:2
+macos\build.sh:2
+macos\Info.plist:1
+macos\Sources\RustyFiles\Settings.swift:1

@@ -1,0 +1,583 @@
+crates\rustdecoder\tests\playback_av.rs:706:    let clip = two_languages("mkv", &["-c:a", "pcm_s16le"]);
+crates\rustdecoder\tests\audio_tracks.rs:1://! Several audio tracks: listing with language / name / default, the default choice, and mono PCM
+crates\rustdecoder\tests\audio_tracks.rs:34:    assert_eq!(list.len(), 2, "two separate tracks (different languages, not a group)");
+crates\rustdecoder\tests\audio_tracks.rs:35:    assert_eq!(list[0].language, "tur");
+crates\rustdecoder\tests\audio_tracks.rs:36:    assert_eq!(list[1].language, "eng");
+crates\rustdecoder\tests\audio_tracks.rs:56:fn mkv_two_languages() {
+crates\rustdecoder\tests\audio_tracks.rs:60:    lang_clip_checks(&two_languages("mkv", &["-c:a", "pcm_s16le"]), true);
+crates\rustdecoder\tests\audio_tracks.rs:64:fn mp4_two_languages() {
+crates\rustdecoder\tests\audio_tracks.rs:68:    let clip = two_languages("mp4", &["-c:a", "aac", "-b:a", "96k"]);
+crates\rustdecoder\tests\audio_tracks.rs:73:    assert_eq!((list[0].language.as_str(), list[1].language.as_str()), ("tur", "eng"));
+crates\rustdecoder\tests\audio_tracks.rs:80:fn mov_pcm_two_languages_not_grouped() {
+crates\rustdecoder\tests\audio_tracks.rs:84:    let clip = two_languages("mov", &["-c:a", "pcm_s16le"]);
+crates\rustdecoder\tests\audio_tracks.rs:86:    assert_eq!(list.len(), 2, "mono PCM tracks of different languages stay apart");
+crates\rustdecoder\tests\avi.rs:166:    // flags, priority+language, initialFrames, scale, rate, start, length, buffer, quality, sampleSize
+crates\rustdecoder\src\mp4.rs:74:                language: t.meta.language.clone(),
+crates\rustdecoder\src\mp4.rs:90:    /// (within a millisecond), and no two different languages.
+crates\rustdecoder\src\mp4.rs:102:            && same_lang(&x.meta.language, &y.meta.language)
+crates\rustdecoder\src\mp4.rs:124:    pub language: String,
+crates\rustdecoder\src\mp4.rs:134:    pub language: String,
+crates\rustdecoder\src\mp4.rs:673:/// QuickTime language codes 0..=85 as ISO 639-2 (empty where the code has no plain equivalent).
+crates\rustdecoder\src\mp4.rs:715:    // duration, then the language as three letters of 5 bits each (letter - 0x60)
+crates\rustdecoder\src\mp4.rs:716:    let language = (|| -> Result<String> {
+crates\rustdecoder\src\mp4.rs:769:    t.meta.language = if language == "und" { String::new() } else { language };
+crates\rf-app\build.rs:46:/// `LOCALES: &[(code, json)]`, sorted by code. Files starting with "_" are not locales.
+crates\rf-app\build.rs:64:    let mut out = String::from("pub static LOCALES: &[(&str, &str)] = &[\n");
+crates\rf-mac\src\organize.rs:16:/// The organizer's words in English (on) or Turkish (off), with the app's language.
+crates\rf-mac\src\organize.rs:17:pub fn set_english(on: bool) {
+crates\rf-mac\src\organize.rs:239:        set_english(true);
+crates\rf-mac\src\namequery.rs:9:/// The words for "kind" (as Windows' search spells it in a few languages).
+crates\rf-app\src\addons_page.rs:61:/// What the add-on is for, in the user's language (the list's own words are English).
+crates\rf-mac\src\lib.rs:233:pub fn set_english(on: bool) {
+crates\rf-mac\src\lib.rs:234:    rf_core::format::set_english(on);
+crates\rf-mac\src\lib.rs:235:    organize::set_english(on);
+crates\rf-app\src\command_palette.rs:25:        Cmd { label: crate::i18n::t($label), keys: $keys, icon: $icon, action: || Box::new($act) }
+crates\rf-app\src\bulk_rename.rs:353:                    .child(div().text_xs().text_color(p.text_secondary).child(crate::i18n::items(self.names.len()))),
+crates\rf-app\src\bulk_rename.rs:469:                            Err(e) => (String::new(), Some(crate::i18n::td(&e.to_string())), false),
+crates\rf-app\src\bulk_rename.rs:523:            format!("{} {}", crate::i18n::items(self.errors.len()), t!("yeniden adlandırılamadı"))
+crates\rf-app\src\bulk_rename.rs:529:            format!("{} {}", crate::i18n::items(changed), t!("değişecek"))
+crates\rf-app\src\bulk_rename.rs:562:                .children(self.errors.iter().take(6).map(|e| div().child(crate::i18n::td(e))))
+crates\rf-app\src\bench_view.rs:95:    let sep = if crate::i18n::t("1.000 dosya").starts_with("1.000") { '.' } else { ',' };
+crates\rf-archive\src\names.rs:14:/// not `GetOEMCP()`: with "Use Unicode UTF-8 for worldwide language support" enabled that is
+crates\rf-archive\src\names.rs:39:/// user's language (LC_ALL / LC_CTYPE / LANG, then the macOS preferred languages), since the
+crates\rf-archive\src\names.rs:40:/// archives in question were made on Windows PCs of that language.
+crates\rf-archive\src\names.rs:49:            .or_else(apple_language)
+crates\rf-archive\src\names.rs:52:        oem_codepage_for_language(lang.get(..2).unwrap_or(""))
+crates\rf-archive\src\names.rs:57:fn apple_language() -> Option<String> {
+crates\rf-archive\src\names.rs:64:/// Windows' default OEM code page per language (LOCALE_IDEFAULTCODEPAGE).
+crates\rf-archive\src\names.rs:66:fn oem_codepage_for_language(lang: &str) -> u32 {
+crates\rf-app\src\archive_view.rs:115:    let title = format!("{} {} → {}", t!("Arşive ekleniyor:"), crate::i18n::items(sources.len()), rf_core::history::display_name(&archive));
+crates\rf-app\src\archive_view.rs:174:    let title = format!("{} {} ← {}", t!("Arşivden siliniyor:"), crate::i18n::items(inners.len()), rf_core::history::display_name(&archive));
+crates\rf-app\src\archive_view.rs:522:        _ => crate::i18n::items(paths.len()),
+crates\rf-app\src\git_ui.rs:27:        let mut it = Item::action(label.to_string(), MenuIcon::Lucide(icon), move |_, cx| run_op(cx, format!("{}: {}", crate::i18n::t(title), repo_name(&root)), root.clone(), op, view.clone()));
+crates\rf-app\src\git_ui.rs:346:    prompt::show(title.to_string(), Some(crate::i18n::td(&message)), None, vec![Button::new(t!("Tamam"), Kind::Primary, |_, _, _| Ok(()))], window, cx);
+crates\rf-core\src\format.rs:71:/// UI language switch for the few words in number formats: English uses "bytes" and a decimal
+crates\rf-core\src\format.rs:73:pub fn set_english(on: bool) {
+crates\rf-core\src\format.rs:77:/// A language's own names for sizes, where they are not the Latin "KB", "MB" (Windows writes "1,5 МБ" in Russian): the word for
+crates\rf-core\src\format.rs:89:/// The language's own size names, or `None` for the usual ones. Set by the app with the language.
+crates\rf-core\src\format.rs:96:/// The size names of a language by its code ("ru-RU"), where it has its own (the Cyrillic ones). Pure.
+crates\rf-core\src\format.rs:97:pub fn units_for(code: &str) -> Option<Units> {
+crates\rf-core\src\format.rs:114:/// The words of the relative times ("5 minutes ago"), in the UI language.
+crates\rf-core\src\format.rs:117:/// flag: `set_english` alone made every language but Turkish say "3 h ago". The function is asked for a template ("{n} min ago",
+crates\rf-core\src\format.rs:141:/// The words for a language nothing was handed over for: English, or Turkish when `set_english` was not called.
+crates\rf-core\src\format.rs:162:/// Turkish by `en` (the flag `set_english` sets).
+crates\rf-core\src\format.rs:223:    use super::{size_in, units_for};
+crates\rf-core\src\format.rs:226:    fn a_cyrillic_language_has_its_own_size_names_and_comma() {
+crates\rf-core\src\format.rs:227:        let ru = units_for("ru-RU").unwrap();
+crates\rf-core\src\format.rs:231:        assert!(units_for("de-DE").is_none(), "the others keep KB, MB");
+crates\rf-core\src\format.rs:311:        // and once the UI language hands its words over, they are the ones every relative time says, whatever `en` holds.
+crates\rf-app\src\folder_view.rs:194:        GroupBy::Month => ((10_000 - y) * 12 + (12 - m), format!("{} {y}", crate::i18n::t(MONTHS[(m as usize - 1).min(11)]))),
+crates\rf-app\src\folder_view.rs:730:    grid_units_for: (usize, usize, usize, usize),
+crates\rf-app\src\folder_view.rs:1005:            grid_units_for: (0, 0, 0, 0),
+crates\rf-app\src\folder_view.rs:1147:                return format!("{} {}", crate::t!("Etiket:"), crate::i18n::td(&d.name));
+crates\rf-app\src\folder_view.rs:1167:        crate::i18n::td(&self.location().title())
+crates\rf-app\src\folder_view.rs:2039:                            .filter(|d| rf_core::entry::fold_case(&d.name) == name || rf_core::entry::fold_case(&crate::i18n::td(&d.name)) == name)
+crates\rf-app\src\folder_view.rs:2952:        if key != self.grid_units_for || self.grid_units.0.is_empty() {
+crates\rf-app\src\folder_view.rs:2954:            self.grid_units_for = key;
+crates\rf-app\src\folder_view.rs:3448:                            .child(crate::i18n::td(&label))
+crates\rf-app\src\folder_view.rs:5327:                                .child(crate::i18n::td(&label))
+crates\rf-app\src\folder_view.rs:5443:                            cell = cell.child(Self::held_text(crate::i18n::td(&d.name), cx));
+crates\rf-app\src\folder_view.rs:5738:            empty_state(p, L::TriangleAlert, crate::i18n::td(err), t!("Klasör açılamadı")).into_any_element()
+crates\rf-app\src\folder_view.rs:6119:                    .child(div().text_sm().child(crate::i18n::td(&f.title)))
+crates\rf-app\src\folder_view.rs:6221:                            .child(div().flex_1().min_w_0().text_sm().overflow_hidden().text_ellipsis().whitespace_nowrap().child(crate::i18n::td(&name))),
+crates\rf-app\src\folder_view.rs:6223:                    .child(div().text_xs().text_color(p.text_secondary).child(crate::i18n::items(count)))
+crates\rf-app\src\folder_view\prop_cols.rs:1031:                let month = |m: u32| crate::i18n::t(MONTHS[(m as usize).saturating_sub(1).min(11)]).to_string();
+crates\rf-app\src\folder_view\auto_cols.rs:19://! WHAT IT COSTS: nothing per frame beyond comparing a key. The widths are measured again when the listing, the language, the date
+crates\rf-app\src\folder_view\auto_cols.rs:126:    /// A date and a size as they are written now: they change with the language and with the two style settings.
+crates\rf-app\src\folder_view\auto_cols.rs:128:    /// The interface language (a translated text's address: another language is another table).
+crates\rf-app\src\folder_view\auto_cols.rs:129:    language: usize,
+crates\rf-app\src\folder_view\auto_cols.rs:162:            language: t!("Boyut").as_ptr() as usize,
+crates\rf-app\src\folder_view\auto_cols.rs:203:                let name = t.tags.first().and_then(|id| store.def(*id)).map(|d| width(&crate::i18n::td(&d.name), sm)).unwrap_or(0.);
+crates\rf-app\src\ferry.rs:469:                0 => crate::i18n::items(o.file_count as usize),
+crates\rf-app\src\ferry.rs:471:                n => format!("{} {} {}", o.names[0], t!("ve"), crate::i18n::items(n - 1)),
+crates\rf-app\src\ferry.rs:548:        0 => crate::i18n::items(offer.file_count as usize),
+crates\rf-app\src\ferry.rs:550:        n => format!("{} {} {}", offer.names[0], t!("ve"), crate::i18n::items(n - 1)),
+crates\rf-app\src\ferry.rs:584:    let what = if paths.len() == 1 { name } else { format!("{name} {} {}", t!("ve"), crate::i18n::items(paths.len() - 1)) };
+crates\rf-app\src\donate.rs:84:    if crate::i18n::is_tr() { s.replace('.', ",") } else { s }
+crates\rf-app\src\donate.rs:89:    let sep = if crate::i18n::is_tr() { '.' } else { ',' };
+crates\rf-shellguard\src\messages.rs:2://! so it carries its own Turkish / English pair instead of the app's `t!` keys; the language is
+crates\rf-shellguard\src\messages.rs:3://! the Windows display language.
+crates\rf-shellguard\src\messages.rs:11:pub enum Lang {
+crates\rf-shellguard\src\messages.rs:18:pub fn body(m: Message, lang: Lang) -> String {
+crates\rf-shellguard\src\messages.rs:20:        Lang::En => format!(
+crates\rf-shellguard\src\messages.rs:23:        Lang::Tr => format!(
+crates\rf-shellguard\src\messages.rs:28:        Lang::En => "Explorer did not start. Press Ctrl+Shift+Esc, choose Run new task and run explorer.exe.",
+crates\rf-shellguard\src\messages.rs:29:        Lang::Tr => "Gezgin (Explorer) başlamadı. Ctrl+Shift+Esc tuşlarına basın, Yeni görev çalıştır'ı seçin ve explorer.exe çalıştırın.",
+crates\rf-shellguard\src\messages.rs:45:        for lang in [Lang::Tr, Lang::En] {
+crates\rf-shellguard\src\messages.rs:56:    fn the_two_languages_differ_and_nothing_is_empty_when_a_box_is_shown() {
+crates\rf-shellguard\src\messages.rs:58:        assert_ne!(body(m, Lang::Tr), body(m, Lang::En));
+crates\rf-shellguard\src\messages.rs:59:        assert!(body(Message { value_left: false, explorer_down: false }, Lang::En).is_empty());
+crates\rf-app\src\dock_page.rs:688:        Control::Size(get, _) => label(get(s).percent_text(crate::i18n::is_tr())),
+crates\rf-app\src\dock_page.rs:696:/// For tests that compare texts: the interface language is one process-wide value and one test of `i18n` switches it for a few
+crates\rf-app\src\dock_page.rs:697:/// milliseconds, so a test that reads the Turkish keys runs its body again when the language was not Turkish all the way through.
+crates\rf-app\src\dock_page.rs:701:        if crate::i18n::is_tr() {
+crates\rf-app\src\dock_page.rs:703:            if crate::i18n::is_tr() {
+crates\rf-app\src\dock_page.rs:712:    panic!("the interface language did not settle on Turkish");
+crates\rf-app\src\workspace.rs:308:/// pins or the language change; test runs (several instances) leave the user's list alone.
+crates\rf-app\src\workspace.rs:314:    // in the UI language, as the sidebar shows them (a default pin's title is its Turkish name)
+crates\rf-app\src\workspace.rs:315:    let pins: Vec<(String, PathBuf)> = places.pinned.iter().map(|p| (crate::i18n::td(&p.title), p.path.clone())).collect();
+crates\rf-app\src\workspace.rs:939:            // the language may have changed: the jump list follows
+crates\rf-app\src\workspace.rs:3556:                    other => crate::i18n::td(&other.title()),
+crates\rf-app\src\workspace.rs:3687:                .when(!popups_open, |d| d.tooltip(move |w, cx| gpui_kit::component::tooltip::Tooltip::new(crate::i18n::t(tip)).build(w, cx)))
+crates\rf-app\src\workspace.rs:3817:        let sort_label = (windows_theme && self.viewport_w >= 1200.).then(|| crate::i18n::tx("Sırala", "Sort"));
+crates\rf-app\src\workspace.rs:3818:        let view_label = (windows_theme && self.viewport_w >= 1200.).then(|| crate::i18n::tx("Görünüm", "View"));
+crates\rf-app\src\workspace.rs:3845:            let word = look.word_shown(false).then(|| crate::i18n::t_tip(tip).split("  ").next().unwrap_or_default().to_string());
+crates\rf-app\src\workspace.rs:3856:                .tooltip(move |w, cx| gpui_kit::component::tooltip::Tooltip::new(crate::i18n::t_tip(tip)).build(w, cx))
+crates\rf-app\src\workspace.rs:3874:            let label: Option<SharedString> = look.word_shown(label.is_some()).then(|| label.map(SharedString::from).unwrap_or_else(|| crate::i18n::t(tip).into()));
+crates\rf-app\src\workspace.rs:3885:                .when(!popups_open, |d| d.tooltip(move |w, cx| gpui_kit::component::tooltip::Tooltip::new(crate::i18n::t(tip)).build(w, cx)))
+crates\rf-app\src\workspace.rs:3938:                    let label = if windows_theme { crate::i18n::tx("Yeni", "New") } else { crate::i18n::t("Yeni") };
+crates\rf-app\src\workspace.rs:4044:        let menu_name = crate::i18n::tx("Özel komutlar", "Custom commands");
+crates\rf-app\src\workspace.rs:4223:            other => vec![(crate::i18n::td(&other.title()), other.clone())],
+crates\rf-app\src\workspace.rs:4360:                    crate::prompt::notice(crate::i18n::t("Güvenle çıkar"), crate::i18n::t("Kullanımda: açık dosyaları kapatıp yeniden deneyin").to_string(), window, cx);
+crates\rf-app\src\workspace.rs:4590:                        .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new(crate::i18n::t("Güvenle çıkar")).build(w, cx))
+crates\rf-app\src\workspace.rs:4787:            let title = crate::i18n::td(&f.title);
+crates\rf-app\src\workspace.rs:4931:                col = col.child(self.sidebar_item(("sb-cloud", i).into(), c.icon, p.accent, crate::i18n::td(&c.title), loc, active, false, None, p, cx, names));
+crates\rf-app\src\workspace.rs:4967:                crate::i18n::td(&d.name),
+crates\rf-app\src\workspace.rs:5150:            left = left.child(crate::i18n::items(count));
+crates\rf-app\src\workspace.rs:5153:                    crate::i18n::items_selected(sel)
+crates\rf-app\src\workspace.rs:5155:                    format!("{} · {}", crate::i18n::items_selected(sel), format::size(sel_size))
+crates\rf-app\src\undo.rs:149:            crate::status_center::start(cx, format!("{} {}", t!("Geri dönüşüm kutusundan geri yükleniyor:"), crate::i18n::items(n)), move |_| {
+crates\rf-shellguard\src\win\ui.rs:1://! The guard's only UI: one message box, in the Windows display language (Turkish or English).
+crates\rf-shellguard\src\win\ui.rs:10:use crate::messages::{self, Lang};
+crates\rf-shellguard\src\win\ui.rs:15:fn lang() -> Lang {
+crates\rf-shellguard\src\win\ui.rs:16:    // SAFETY: a plain query. The primary language is the low 10 bits; Turkish is 0x1f.
+crates\rf-shellguard\src\win\ui.rs:18:    if id & 0x3ff == 0x1f { Lang::Tr } else { Lang::En }
+crates\rf-app\src\transfer_view.rs:308:        OpPhase::Failed(e) => format!("{} {}", t!("Hata:"), crate::i18n::td(e)),
+crates\rf-app\src\transfer_view.rs:403:    let pct = v.frac.map(|f| crate::i18n::pct(f * 100.0)).unwrap_or_default();
+crates\rf-app\src\transfer_view.rs:604:    let pct = v.frac.map(|f| crate::i18n::pct(f * 100.0)).unwrap_or_default();
+crates\rf-app\src\transfer_view.rs:710:        // (the word for "a second" is not looked at: another test walks through every interface language at the same time,
+crates\rf-app\src\transfer_view.rs:711:        // and the ending is that language's: "/sn", "/s", "/วินาที")
+crates\rf-win\src\encoding.rs:3://! `GetACP()`, which is 65001 when "Use Unicode UTF-8 for worldwide language support" is on).
+crates\rf-app\src\tags.rs:64:            Item::action(crate::i18n::td(&d.name), MenuIcon::Dot(color(d.color)), move |_, cx| {
+crates\rf-app\src\status_center.rs:1320:    let Some(first) = paths.first() else { return crate::i18n::items(0) };
+crates\rf-app\src\status_center.rs:1600:                let mut text = crate::i18n::pct(frac * 100.0);
+crates\rf-app\src\status_center.rs:1613:        OpPhase::Failed(e) => (format!("{} {}", t!("Hata:"), crate::i18n::td(e)), p.danger, L::CircleAlert),
+crates\rf-app\src\status_center.rs:1741:/// "~3 dk kaldı": the time a job still needs. One text with the time inside it, so each language puts its word where it belongs
+crates\rf-app\src\status_center.rs:1743:/// ("3 min Gauche"), in some thirty languages.
+crates\rf-app\src\status_center.rs:1748:/// Unit labels are parameters so the formatting is testable without the global language.
+crates\rf-win\src\apppkg.rs:343:            i.name = arsc_values(arsc, id).into_iter().filter_map(|v| Some((v.language, v.string?))).min_by_key(|(lang, _)| *lang != [0, 0]).map(|(_, s)| s);
+crates\rf-win\src\apppkg.rs:421:    language: [u8; 2],
+crates\rf-win\src\apppkg.rs:464:                        let language = [*b.get(config + 8)?, *b.get(config + 9)?];
+crates\rf-win\src\apppkg.rs:489:                            out.push(ResValue { density, language, string, dtype, data });
+crates\rf-win\src\docs\mod.rs:35:/// Gives a label of a summary in the user's language (the labels are our Turkish texts).
+crates\rf-win\src\localized.rs:130:/// "@%SystemRoot%\system32\shell32.dll,-21813" → the string in the user's UI language; a
+crates\rf-app\src\sidebar_tree.rs:244:        Err(e) => Err(ListFailure::Other(crate::i18n::td(&e.to_string()))),
+crates\rf-app\src\sidebar_tree.rs:896:                        .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new(crate::i18n::t("Güvenle çıkar")).build(w, cx))
+crates\rf-win\src\weather.rs:141:    format!("{GEOCODING}?name={}&count=1&language=en&format=json", percent_encode(city.trim()))
+crates\rf-win\src\weather.rs:470:        assert_eq!(geocode_url("  Şanlıurfa "), "https://geocoding-api.open-meteo.com/v1/search?name=%C5%9Eanl%C4%B1urfa&count=1&language=en&format=json");
+crates\rf-app\src\dock\weather_text.rs:13:        Condition::Clear => crate::i18n::tx("Açık", "Clear"),
+crates\rf-app\src\dock\tray_strip.rs:710:/// The empty panel's text, in the user's language, already broken into lines that fit the panel (see `ts::ovf_empty`): the title and the
+crates\rf-app\src\dock\tray_overflow.rs:220:            // the bottom, in either language.
+crates\rf-win\src\inputlang.rs:1://! The input language (keyboard layout): which ones the user has, which one the window in front is typing in, and a request to switch.
+crates\rf-win\src\inputlang.rs:3://! WHY (issue 21, a user of the dock: "also i don't see language switcher icon"). Windows' taskbar shows the input language beside the
+crates\rf-win\src\inputlang.rs:8://! Win+Space) changes it for the window in front. So "the current language" is the layout of the foreground window's thread. Nothing
+crates\rf-win\src\inputlang.rs:13://! language bar does): the window's own thread makes the change. A window of a program that runs as administrator does not take a
+crates\rf-win\src\inputlang.rs:21:/// The language part of a layout handle (its low word).
+crates\rf-win\src\inputlang.rs:43:/// WHY THE KEYBOARD'S WINDOW (issue 138: the indicator showed another language than Windows' own, and "sometimes when you click the
+crates\rf-win\src\inputlang.rs:44:/// language button, it switches language but does not update the name"). The window in front is not always the one that types: a
+crates\rf-win\src\inputlang.rs:46:/// thread. Its layout was read, and the request was posted, to the frame's thread, which neither showed nor took the real language.
+crates\rf-win\src\inputlang.rs:70:/// The short name Windows' own indicator writes for a layout's language: the three letters of ISO 639-2 in capitals ("ENG", "TUR",
+crates\rf-win\src\inputlang.rs:71:/// "DEU"). When Windows has no such name for the language, the first letters of its locale name ("EN"); never empty for a layout
+crates\rf-win\src\inputlang.rs:72:/// that names a language.
+crates\rf-win\src\inputlang.rs:89:/// [`code`] from what Windows said (pure): the ISO name when there is one, else the language part of the locale name.
+crates\rf-win\src\inputlang.rs:140:    fn the_language_is_the_low_word_of_the_layout() {
+crates\rf-win\src\inputlang.rs:186:    /// The keyboard's window in the window in front and its language, as the dock reads them (nothing is switched).
+crates\rf-win\src\inputlang.rs:189:    fn manual_read_the_language_of_the_window_in_front() {
+crates\rf-app\src\dock\sys_menu.rs:99:        // (the labels are looked up in the display language of the moment: compare what does not depend on it)
+crates\rf-app\src\dock\status_card.rs:46:/// What the card says under its title. (The sentence about the input language is a text of its own: it came later, and the first
+crates\rf-app\src\dock\start_home.rs:532:    fn the_second_line_of_a_recommended_entry_is_said_in_both_languages() {
+crates\rf-win\src\datefmt.rs:2://! (Settings > Time & language > Language & region > Regional format). Explorer's columns use the same two (issue 59: "date format
+crates\rf-app\src\dock\start.rs:12://!   user's language with letter headers, in the app's virtual list: only the rows in view are built and only they ask for an icon.
+crates\rf-app\src\dock\size_slider.rs:41:        .child(div().w(px(44.)).flex_shrink_0().text_right().text_sm().text_color(p.text_secondary).child(value.percent_text(crate::i18n::is_tr())))
+crates\rf-app\src\dock\size_pref.rs:182:    fn the_percent_text_follows_the_value_in_both_languages() {
+crates\rf-app\src\dock\right.rs:58:    /// The input language of the window in front and how many keyboard layouts the user has (`rf_win::inputlang`; the primary
+crates\rf-app\src\dock\right.rs:82:/// How often the input language of the window in front is looked at while the user has more than one keyboard layout (off the UI
+crates\rf-app\src\dock\right.rs:119:            // The input language of the window in front (issue 21: "i don't see language switcher icon"). Read on a worker, which
+crates\rf-app\src\dock\right.rs:130:                                let now = read_language();
+crates\rf-app\src\dock\right.rs:131:                                // (no window in front for a moment is not a change of language)
+crates\rf-app\src\dock\right.rs:140:                    let Ok(kept) = this.update(cx, |me, cx| me.set_language(now, cx)) else { break };
+crates\rf-app\src\dock\right.rs:149:    /// The input language was read: the button follows it. A reading without a window in front keeps the name that was shown.
+crates\rf-app\src\dock\right.rs:151:    fn set_language(&mut self, mut now: rf_win::inputlang::Current, cx: &mut Context<Self>) -> rf_win::inputlang::Current {
+crates\rf-app\src\dock\right.rs:163:    /// A click on the input language: asks the window in front for the next keyboard layout, and the button shows it at once (the
+crates\rf-app\src\dock\right.rs:166:    /// WHY HERE, ON THE ISLAND ITSELF (issue 173: "After clicking on the language bar icon, the docks just disappeared"): the click is
+crates\rf-app\src\dock\right.rs:169:    fn switch_language(&mut self, cx: &mut Context<Self>) {
+crates\rf-app\src\dock\right.rs:174:                self.set_language(now, cx);
+crates\rf-app\src\dock\right.rs:176:            None => log::info!("dock: the input language was not switched (no window in front, or one layout)"),
+crates\rf-app\src\dock\right.rs:187:        let (removable, languages) = (!super::eject_view::drives(cx).is_empty(), self.lang.layouts >= 2);
+crates\rf-app\src\dock\right.rs:189:            Some(s) => status_order::shown(&s.dock_status_order, &s.dock_status_hidden, removable, languages, super::sysstate::has_battery(cx)),
+crates\rf-app\src\dock\right.rs:190:            None => status_order::shown(&[], &[], removable, languages, super::sysstate::has_battery(cx)),
+crates\rf-app\src\dock\right.rs:279:                        self.switch_language(cx);
+crates\rf-app\src\dock\right.rs:488:/// that app, the network and the volume symbol open the control centre. (The input language is the island's own:
+crates\rf-app\src\dock\right.rs:489:/// `RightIsland::switch_language`; the island does not take the focus, so the window the user types in is still in front.)
+crates\rf-app\src\dock\right.rs:517:/// The input language as the island reads it. `RUSTYFILES_DOCK_LANG=ENG` stands in for a second keyboard layout on a PC that has one,
+crates\rf-app\src\dock\right.rs:520:fn read_language() -> rf_win::inputlang::Current {
+crates\rf-app\src\dock\right.rs:527:/// The input-language button: the language's short name ("TUR", "ENG") in a button of the others' size, as Windows' taskbar writes it.
+crates\rf-app\src\dock\right.rs:531:        return icon_button("dock-language", L::Languages, pal, k).into_any_element();
+crates\rf-app\src\dock\right.rs:535:        .id("dock-language")
+crates\rf-app\src\shell\desktop\view.rs:1052:        bar.child(div().flex_1()).child(div().flex_shrink_0().child(if n > 0 { crate::i18n::items_selected(n) } else { crate::i18n::items(self.placed.len()) }))
+crates\rf-app\src\shell\desktop\operations.rs:129:                let what = format!("{} {}", crate::i18n::items(ids.len()), t!("aynı anda açılacak."));
+crates\rf-app\src\shell\desktop\operations.rs:302:        let what = if paths.len() == 1 { format!("\"{}\"", rf_core::history::display_name(&paths[0])) } else { crate::i18n::items(paths.len()) };
+crates\rf-app\src\shell\desktop\operations.rs:331:        // (named in the interface language, as in a folder window)
+crates\rf-win\src\trayhost\own_icons.rs:12://! WHAT IS LEFT OUT, AND HOW IT IS TOLD. By the owner AND the icon's identity, never by its text (the tip changes with the language and
+crates\rf-app\src\dock\notif_model.rs:5://! The words are passed a translator (`Words`), as in `cc_model.rs`, so a test can ask for both languages; every Turkish text used
+crates\rf-app\src\dock\notif_model.rs:208:    fn the_age_is_said_in_both_languages() {
+crates\rf-app\src\dock\notif_model.rs:223:    fn the_missing_access_is_one_line_in_both_languages() {
+crates\rf-win\src\dock\calendar.rs:14://! NAMES. The month and day names are this module's own tables, Turkish and English, picked by the app's language, not by the
+crates\rf-win\src\dock\calendar.rs:15://! Windows region: the rest of the panel's words come from the app's language setting, and a mix of the two would read badly. Any
+crates\rf-win\src\dock\calendar.rs:16://! other language of the app gets the English table. (Windows' locale API could give the names of any locale, at the price of the
+crates\rf-win\src\dock\calendar.rs:17://! panel speaking Windows' language where the app speaks another.)
+crates\rf-win\src\dock\calendar.rs:23:/// The language of the names. Anything but Turkish is English.
+crates\rf-win\src\dock\calendar.rs:25:pub enum Lang {
+crates\rf-win\src\dock\calendar.rs:178:pub fn month_name(month: u8, lang: Lang) -> &'static str {
+crates\rf-win\src\dock\calendar.rs:179:    let table = if lang == Lang::Tr { &MONTHS_TR } else { &MONTHS_EN };
+crates\rf-win\src\dock\calendar.rs:184:pub fn day_name(weekday: u8, lang: Lang) -> &'static str {
+crates\rf-win\src\dock\calendar.rs:185:    let table = if lang == Lang::Tr { &DAYS_TR } else { &DAYS_EN };
+crates\rf-win\src\dock\calendar.rs:190:pub fn day_short(weekday: u8, lang: Lang) -> &'static str {
+crates\rf-win\src\dock\calendar.rs:191:    let table = if lang == Lang::Tr { &DAYS_SHORT_TR } else { &DAYS_SHORT_EN };
+crates\rf-win\src\dock\calendar.rs:196:pub fn month_title(year: i32, month: u8, lang: Lang) -> String {
+crates\rf-win\src\dock\calendar.rs:201:pub fn long_date(d: Date, lang: Lang) -> String {
+crates\rf-win\src\dock\calendar.rs:203:        Lang::Tr => format!("{} {} {} {}", d.day, month_name(d.month, lang), d.year, day_name(d.weekday(), lang)),
+crates\rf-win\src\dock\calendar.rs:204:        Lang::En => format!("{}, {} {}, {}", day_name(d.weekday(), lang), month_name(d.month, lang), d.day, d.year),
+crates\rf-win\src\dock\calendar.rs:466:        assert_eq!(month_name(11, Lang::Tr), "Kasım");
+crates\rf-win\src\dock\calendar.rs:467:        assert_eq!(month_name(11, Lang::En), "November");
+crates\rf-win\src\dock\calendar.rs:468:        assert_eq!(month_name(1, Lang::Tr), "Ocak");
+crates\rf-win\src\dock\calendar.rs:469:        assert_eq!(month_name(8, Lang::Tr), "Ağustos");
+crates\rf-win\src\dock\calendar.rs:470:        assert_eq!(month_name(0, Lang::En), "");
+crates\rf-win\src\dock\calendar.rs:471:        assert_eq!(month_name(13, Lang::Tr), "");
+crates\rf-win\src\dock\calendar.rs:472:        assert_eq!(day_name(0, Lang::Tr), "Pazartesi");
+crates\rf-win\src\dock\calendar.rs:473:        assert_eq!(day_name(6, Lang::Tr), "Pazar");
+crates\rf-win\src\dock\calendar.rs:474:        assert_eq!(day_name(3, Lang::En), "Thursday");
+crates\rf-win\src\dock\calendar.rs:475:        assert_eq!(day_name(7, Lang::En), "");
+crates\rf-win\src\dock\calendar.rs:476:        assert_eq!(day_short(0, Lang::Tr), "Pt");
+crates\rf-win\src\dock\calendar.rs:477:        assert_eq!(day_short(2, Lang::Tr), "Ça");
+crates\rf-win\src\dock\calendar.rs:478:        assert_eq!(day_short(6, Lang::En), "Su");
+crates\rf-win\src\dock\calendar.rs:480:        for lang in [Lang::Tr, Lang::En] {
+crates\rf-win\src\dock\calendar.rs:488:        assert_eq!(month_title(2026, 11, Lang::Tr), "Kasım 2026");
+crates\rf-win\src\dock\calendar.rs:489:        assert_eq!(month_title(2026, 11, Lang::En), "November 2026");
+crates\rf-win\src\dock\calendar.rs:490:        assert_eq!(long_date(d(2026, 11, 12), Lang::Tr), "12 Kasım 2026 Perşembe");
+crates\rf-win\src\dock\calendar.rs:491:        assert_eq!(long_date(d(2026, 11, 12), Lang::En), "Thursday, November 12, 2026");
+crates\rf-win\src\dock\calendar.rs:492:        assert_eq!(long_date(d(2024, 2, 29), Lang::En), "Thursday, February 29, 2024");
+crates\rf-app\src\shell\desktop\menus.rs:211:                    BgCmd::View => Item::sub(crate::i18n::tx("Görünüm", "View"), icon(L::LayoutGrid), view_items.clone()),
+crates\rf-app\src\shell\desktop\links.rs:10:    /// "Create shortcut" on an item: the name, then " - " and the word for shortcut in the interface language.
+crates\rf-app\src\dock\island_menu.rs:3://! auto-hide, fixing the icon position)"): what a right click on it offers (a Discord request, 2026-11-28: the input language "TUR" should be
+crates\rf-app\src\dock\island_menu.rs:75:            Page::Language => "ms-settings:regionlanguage",
+crates\rf-app\src\dock\island_menu.rs:136:/// The symbols this PC can show, in the usual order: the input language only with two keyboard layouts or more, the battery only
+crates\rf-app\src\dock\island_menu.rs:138:pub fn offered(languages: bool, battery: bool) -> Vec<Status> {
+crates\rf-app\src\dock\island_menu.rs:140:        Status::Language => languages,
+crates\rf-app\src\dock\island_menu.rs:751:        assert!(!super::offered(false, true).contains(&Status::Language), "one keyboard layout: no language symbol to offer");
+crates\rf-win\src\tray.rs:38:/// Menu labels (the app's language).
+crates\rustdecoder\tests\common\tracks.rs:44:pub fn two_languages(ext: &str, acodec: &[&str]) -> PathBuf {
+crates\rustdecoder\tests\common\tracks.rs:50:            "-metadata:s:a:0", "language=tur", "-metadata:s:a:1", "language=eng", "-metadata:s:a:0", "title=Turkce", "-metadata:s:a:1", "title=English",
+crates\rf-win\src\dock\size_live.rs:514:    fn the_percent_text_is_the_value_in_whole_percent_in_each_language() {
+crates\rf-win\src\dock\status_order.rs:1://! The right island's own status buttons (safe removal, Windows Security, the input language, network, volume): their order and
+crates\rf-win\src\dock\status_order.rs:7://! below. (The input language joined them with issue 21: `rf_win::inputlang`.)
+crates\rf-win\src\dock\status_order.rs:23:    /// The input language of the window in front: there only while the user has more than one keyboard layout.
+crates\rf-win\src\dock\status_order.rs:32:    /// The usual order (what the island had while the order was fixed; the input language stands where Windows' own taskbar has it,
+crates\rf-win\src\dock\status_order.rs:41:            Status::Language => "language",
+crates\rf-win\src\dock\status_order.rs:70:/// (`removable`: a removable drive holds a volume), less the input language while there is nothing to switch to (`languages`: the
+crates\rf-win\src\dock\status_order.rs:72:pub fn shown(saved: &[String], hidden: &[String], removable: bool, languages: bool, battery: bool) -> Vec<Status> {
+crates\rf-win\src\dock\status_order.rs:75:        .filter(|s| !is_hidden(hidden, *s) && (*s != Status::Eject || removable) && (*s != Status::Language || languages) && (*s != Status::Battery || battery))
+crates\rf-win\src\dock\status_order.rs:161:        // safe removal is there only while there is something to remove, the language only with more than one layout
+crates\rf-win\src\dock\status_order.rs:169:        assert_eq!(order(&keys(&["volume", "network", "language", "security", "eject"])), [V, N, L, S, E, B]);
+crates\rf-win\src\dock\status_order.rs:170:        // a list from before the language button names four: the language follows them
+crates\rf-win\src\dock\status_order.rs:180:        let order_ = keys(&["volume", "security", "network", "eject", "language"]);
+crates\rf-win\src\dock\status_order.rs:183:        assert_eq!(shown(&order_, &keys(&["language"]), true, true, false), [V, S, N, E], "a hidden language button stays hidden with two layouts");
+crates\rf-win\src\dock\status_order.rs:185:        assert!(shown(&order_, &keys(&["eject", "security", "network", "volume", "language"]), true, true, false).is_empty());
+crates\rf-win\src\dock\status_order.rs:186:        assert_eq!(shown(&order_, &keys(&["eject", "security", "network", "volume", "language"]), true, true, true), [B], "a battery shows unless hidden");
+crates\rf-win\src\dock\status_order.rs:192:        assert_eq!(moved(&[], V, -1), keys(&["eject", "security", "language", "volume", "network", "battery"]));
+crates\rf-win\src\dock\status_order.rs:193:        assert_eq!(moved(&[], E, 1), keys(&["security", "eject", "language", "network", "volume", "battery"]));
+crates\rf-win\src\dock\status_order.rs:194:        assert_eq!(moved(&[], E, -1), keys(&["eject", "security", "language", "network", "volume", "battery"]), "the first stays first");
+crates\rf-win\src\dock\status_order.rs:195:        assert_eq!(moved(&[], B, 1), keys(&["eject", "security", "language", "network", "volume", "battery"]), "the last stays last");
+crates\rf-win\src\dock\status_order.rs:198:        assert_eq!(moved(&once, V, -1), keys(&["eject", "security", "volume", "language", "network", "battery"]));
+crates\rf-win\src\dock\status_order.rs:200:        assert_eq!(moved(&keys(&["x", "volume"]), S, 1), keys(&["volume", "eject", "language", "security", "network", "battery"]));
+crates\rf-win\src\dock\status_order.rs:208:        assert_eq!(with_hidden(&keys(&["volume"]), L, false), keys(&["language", "volume"]), "in the usual order");
+crates\rf-win\src\dock\status_order.rs:215:        // eject, security, language, network, volume
+crates\rf-win\src\dock\status_order.rs:216:        assert_eq!(placed(&[], V, 0), keys(&["volume", "eject", "security", "language", "network", "battery"]));
+crates\rf-win\src\dock\status_order.rs:217:        assert_eq!(placed(&[], E, 4), keys(&["security", "language", "network", "volume", "eject", "battery"]));
+crates\rf-win\src\dock\status_order.rs:218:        assert_eq!(placed(&[], E, 2), keys(&["security", "language", "eject", "network", "volume", "battery"]), "down: it stands where the row it was dropped on stood");
+crates\rf-win\src\dock\status_order.rs:219:        assert_eq!(placed(&[], V, 1), keys(&["eject", "volume", "security", "language", "network", "battery"]), "up: the same");
+crates\rf-win\src\dock\status_order.rs:220:        assert_eq!(placed(&[], N, 3), keys(&["eject", "security", "language", "network", "volume", "battery"]), "onto its own row: as it was");
+crates\rf-win\src\dock\status_order.rs:221:        assert_eq!(placed(&[], N, 99), keys(&["eject", "security", "language", "volume", "battery", "network"]), "past the end is the end");
+crates\rf-win\src\dock\status_order.rs:222:        assert_eq!(placed(&keys(&["x", "volume"]), E, 0), keys(&["eject", "volume", "security", "language", "network", "battery"]), "written back whole and clean");
+crates\rf-win\src\dock\status_order.rs:242:        let all = Status::ALL.to_vec(); // eject, security, language, network, volume
+crates\rf-win\src\dock\status_order.rs:244:        assert_eq!(dropped(&[], &all, V, 0), Some(keys(&["volume", "eject", "security", "language", "network", "battery"])));
+crates\rf-win\src\dock\status_order.rs:245:        assert_eq!(dropped(&[], &all, E, 5), Some(keys(&["security", "language", "network", "volume", "eject", "battery"])));
+crates\rf-win\src\dock\status_order.rs:246:        assert_eq!(dropped(&[], &all, S, 3), Some(keys(&["eject", "language", "security", "network", "volume", "battery"])));
+crates\rf-win\src\dock\status_order.rs:253:        let saved = keys(&["volume", "network", "security", "eject", "language"]);
+crates\rf-win\src\dock\status_order.rs:254:        assert_eq!(dropped(&saved, &[V, N, S, E, L], E, 1), Some(keys(&["volume", "eject", "network", "security", "language", "battery"])));
+crates\rf-win\src\dock\status_order.rs:261:        assert_eq!(dropped(&[], &shown_, V, 0), Some(keys(&["eject", "volume", "security", "language", "network", "battery"])));
+crates\rf-win\src\dock\status_order.rs:262:        assert_eq!(dropped(&[], &shown_, S, 3), Some(keys(&["eject", "language", "network", "volume", "security", "battery"])));
+crates\rf-win\src\dock\status_order.rs:265:        let saved = keys(&["network", "security", "volume", "eject", "language"]);
+crates\rf-win\src\dock\status_order.rs:266:        assert_eq!(dropped(&saved, &shown_, N, 2), Some(keys(&["security", "volume", "network", "eject", "language", "battery"])));
+crates\rf-win\src\dock\status_order.rs:267:        assert_eq!(dropped(&saved, &shown_, V, 0), Some(keys(&["volume", "network", "security", "eject", "language", "battery"])));
+crates\rf-app\src\disk_usage.rs:400:                            .child(div().w(px(34.)).text_xs().text_right().text_color(p.text_tertiary).child(crate::i18n::pct(frac * 100.))),
+crates\rf-win\src\fileops.rs:194:/// `name`, `name (2)`, … (the caller passes the name in the UI language) — returns the created path.
+crates\rf-app\src\dock\cal_view.rs:26:use rf_win::dock::calendar::{self, Date, Grid, Key, Lang};
+crates\rf-app\src\dock\cal_view.rs:56:/// The language of the names.
+crates\rf-app\src\dock\cal_view.rs:57:pub fn lang() -> Lang {
+crates\rf-app\src\dock\cal_view.rs:58:    if crate::i18n::is_tr() { Lang::Tr } else { Lang::En }
+crates\rf-app\src\dock\cal_view.rs:258:    fn render_nav(&self, look: &Look, lang: Lang, cx: &mut Context<Self>) -> AnyElement {
+crates\rf-app\src\dock\cal_view.rs:307:    fn render_grid(&self, look: &Look, lang: Lang, cx: &mut Context<Self>) -> AnyElement {
+crates\rf-app\src\preview.rs:934:        rows.push((crate::i18n::t(label), value.clone()));
+crates\rf-app\src\preview.rs:1012:                .child(div().text_xs().text_color(p.text_secondary).child(format!("{} — {}", t!("Arşiv içeriği"), crate::i18n::items(*total))))
+crates\rf-app\src\preview.rs:1222:    let sep = if crate::i18n::is_tr() { '.' } else { ',' };
+crates\rf-app\src\dock\cc_model.rs:5://! The words are passed a translator (`Words`) instead of reading the app's language, so a test can ask for both languages in the
+crates\rf-app\src\dock\cc_model.rs:598:        // (the two that are names, the same in every language)
+crates\rf-app\src\dock\cc_model.rs:641:/// The translator and the percent format of the language in use.
+crates\rf-app\src\dock\cc_model.rs:649:    /// The app's language.
+crates\rf-app\src\dock\cc_model.rs:651:        Words { tr: crate::i18n::t, pct: |p| crate::i18n::pct(f32::from(p)) }
+crates\rf-app\src\dock\cc_model.rs:1382:        // every button has a name in both languages, a key of its own, and either switches something itself or opens a page
+crates\rf-app\src\dock\cc_model.rs:1391:        // the parts that can be hidden have names in both languages too
+crates\rf-app\src\dock\cc_model.rs:1474:    fn the_network_tile_says_what_the_machine_is_connected_through_in_both_languages() {
+crates\rf-app\src\dock\cc_model.rs:1519:    fn the_battery_tile_says_the_percent_and_what_it_is_doing_in_the_languages_own_order() {
+crates\rf-win\src\dock\startlist.rs:1://! The Start panel's "Tüm uygulamalar" list: the order of the names (the current language's alphabet, Turkish letters included), the
+crates\rf-win\src\dock\startlist.rs:35:/// Lower case by the language's rules: in Turkish `I` is the dotless `ı` and `İ` is the dotted `i`.
+crates\rf-win\src\dock\startlist.rs:44:/// A letter without its mark, for languages without that letter in their alphabet.
+crates\rf-win\src\dock\startlist.rs:76:/// Sorts the apps by name in the language's order.
+crates\rf-win\src\dock\startlist.rs:262:        // ... while in a language without the dotless letter I is just i
+crates\rf-win\src\dock\startlist.rs:296:        // in a language without them they fold into the base letter
+crates\rf-win\src\dock\tray_strip.rs:580:/// The empty panel for a title and a hint (any language): the width is [`OVF_EMPTY_W`] less the padding at both sides, each text is
+crates\rf-win\src\dock\tray_strip.rs:1212:        // the smallest and the largest sensible widths, for both languages)
+crates\rf-app\src\i18n.rs:1://! UI language. The Turkish source string is the key; English comes from `i18n_en::EN`, the other
+crates\rf-app\src\i18n.rs:2://! languages from `locales/<code>.json` (embedded at build time, see build.rs).
+crates\rf-app\src\i18n.rs:4://! `t!("Yeni klasör")` returns the string for the active language. Everything is looked up at
+crates\rf-app\src\i18n.rs:5://! render time (nothing is cached at startup), so switching the language only needs a window
+crates\rf-app\src\i18n.rs:21:/// The language setting. `Other(i)` is `LOCALES[i]`.
+crates\rf-app\src\i18n.rs:23:pub enum Lang {
+crates\rf-app\src\i18n.rs:24:    /// Follow the Windows UI language.
+crates\rf-app\src\i18n.rs:32:impl Lang {
+crates\rf-app\src\i18n.rs:36:            Lang::System => "system",
+crates\rf-app\src\i18n.rs:37:            Lang::Tr => "tr",
+crates\rf-app\src\i18n.rs:38:            Lang::En => "en",
+crates\rf-app\src\i18n.rs:39:            Lang::Other(i) => LOCALES.get(i as usize).map_or("en", |l| l.0),
+crates\rf-app\src\i18n.rs:43:    pub fn from_code(code: &str) -> Lang {
+crates\rf-app\src\i18n.rs:45:            "system" => Lang::System,
+crates\rf-app\src\i18n.rs:46:            "tr" | "tr-TR" => Lang::Tr,
+crates\rf-app\src\i18n.rs:47:            "en" | "en-US" => Lang::En,
+crates\rf-app\src\i18n.rs:48:            c => LOCALES.iter().position(|l| l.0.eq_ignore_ascii_case(c)).map_or(Lang::System, |i| Lang::Other(i as u16)),
+crates\rf-app\src\i18n.rs:52:    /// `System` resolved to a concrete language.
+crates\rf-app\src\i18n.rs:53:    pub fn resolve(self) -> Lang {
+crates\rf-app\src\i18n.rs:55:            Lang::System => system_lang(),
+crates\rf-app\src\i18n.rs:60:    /// The language's own name for itself ("Deutsch", "日本語").
+crates\rf-app\src\i18n.rs:61:    pub fn native_name(self) -> &'static str {
+crates\rf-app\src\i18n.rs:63:            Lang::System => "",
+crates\rf-app\src\i18n.rs:64:            Lang::Tr => "Türkçe",
+crates\rf-app\src\i18n.rs:65:            Lang::En => "English",
+crates\rf-app\src\i18n.rs:66:            Lang::Other(_) => {
+crates\rf-app\src\i18n.rs:73:    /// Every language offered: Turkish, English, then the locale files, by name. Right-to-left
+crates\rf-app\src\i18n.rs:74:    /// languages are left out until GPUI lays text out right to left (they draw reversed now).
+crates\rf-app\src\i18n.rs:75:    pub fn all() -> Vec<Lang> {
+crates\rf-app\src\i18n.rs:76:        let mut v = vec![Lang::Tr, Lang::En];
+crates\rf-app\src\i18n.rs:77:        let mut others: Vec<Lang> = (0..LOCALES.len() as u16).map(Lang::Other).filter(|l| !l.is_rtl()).collect();
+crates\rf-app\src\i18n.rs:78:        others.sort_by_key(|l| l.native_name().to_lowercase());
+crates\rf-app\src\i18n.rs:84:impl Lang {
+crates\rf-app\src\i18n.rs:85:    fn is_rtl(self) -> bool {
+crates\rf-app\src\i18n.rs:90:/// Written right to left; translated, but not offered yet (see [`Lang::all`]).
+crates\rf-app\src\i18n.rs:93:impl Serialize for Lang {
+crates\rf-app\src\i18n.rs:99:impl<'de> Deserialize<'de> for Lang {
+crates\rf-app\src\i18n.rs:101:        Ok(Lang::from_code(&String::deserialize(d)?))
+crates\rf-app\src\i18n.rs:105:/// Names in their own language, for every locale Files ships (shown when a file exists).
+crates\rf-app\src\i18n.rs:156:/// Picks the translation for a Windows language tag ("de-AT", "zh-TW", "sr-Cyrl-RS").
+crates\rf-app\src\i18n.rs:157:fn match_tag(tag: &str) -> Lang {
+crates\rf-app\src\i18n.rs:162:        "tr" => return Lang::Tr,
+crates\rf-app\src\i18n.rs:163:        "en" if lower != "en-gb" => return Lang::En,
+crates\rf-app\src\i18n.rs:165:        "ar" | "he" | "iw" | "fa" => return Lang::En,
+crates\rf-app\src\i18n.rs:168:    let pick = |code: &str| LOCALES.iter().position(|l| l.0.eq_ignore_ascii_case(code)).map(|i| Lang::Other(i as u16));
+crates\rf-app\src\i18n.rs:185:    // same language, any region ("de-AT" → "de-DE")
+crates\rf-app\src\i18n.rs:186:    LOCALES
+crates\rf-app\src\i18n.rs:189:        .map_or(Lang::En, |i| Lang::Other(i as u16))
+crates\rf-app\src\i18n.rs:192:/// The Windows UI language's best translation (English when there is none).
+crates\rf-app\src\i18n.rs:193:fn system_lang() -> Lang {
+crates\rf-app\src\i18n.rs:198:        return Lang::En;
+crates\rf-app\src\i18n.rs:203:// 0 = Tr, 1 = En, 2 + i = LOCALES[i] (resolved; never System).
+crates\rf-app\src\i18n.rs:206:// IN A TEST BUILD the language a test sets is its own thread's (every test runs on a thread of its own): one test goes through all
+crates\rf-app\src\i18n.rs:207:// the languages and loads every locale file, which takes long enough that tests comparing Turkish texts on other threads failed
+crates\rf-app\src\i18n.rs:216:/// Sets the UI language (resolving `System`) and the number-format words in rf-core.
+crates\rf-app\src\i18n.rs:217:pub fn set(lang: Lang) {
+crates\rf-app\src\i18n.rs:220:        Lang::Tr | Lang::System => 0,
+crates\rf-app\src\i18n.rs:221:        Lang::En => 1,
+crates\rf-app\src\i18n.rs:222:        Lang::Other(i) => 2 + i,
+crates\rf-app\src\i18n.rs:228:    rf_core::format::set_english(l != Lang::Tr);
+crates\rf-app\src\i18n.rs:230:    // (the size names of the language, where it has its own: issue 283, "МБ instead of MB" in Russian)
+crates\rf-app\src\i18n.rs:232:        Lang::Other(_) => rf_core::format::units_for(l.code()),
+crates\rf-app\src\i18n.rs:237:/// The words of the relative times ("5 minutes ago") in the active language, for `rf-core` (which has no table of its own).
+crates\rf-app\src\i18n.rs:240:/// because the place of the number differs: Turkish puts it first ("5 dakika önce"), German and Chinese do not. A language
+crates\rf-app\src\i18n.rs:252:/// A relative time's template: the language's own ("@ago_minute"), else Turkish or English.
+crates\rf-app\src\i18n.rs:260:/// The active (resolved) language.
+crates\rf-app\src\i18n.rs:261:pub fn active() -> Lang {
+crates\rf-app\src\i18n.rs:267:        0 => Lang::Tr,
+crates\rf-app\src\i18n.rs:268:        1 => Lang::En,
+crates\rf-app\src\i18n.rs:269:        n => Lang::Other(n - 2),
+crates\rf-app\src\i18n.rs:274:    active() == Lang::Tr
+crates\rf-app\src\i18n.rs:280:/// Parsed locale files, each on first use. Texts are leaked once (a few hundred per language).
+crates\rf-app\src\i18n.rs:281:static TABLES: LazyLock<Vec<OnceLock<HashMap<u32, &'static str>>>> = LazyLock::new(|| LOCALES.iter().map(|_| OnceLock::new()).collect());
+crates\rf-app\src\i18n.rs:286:        let raw: HashMap<String, String> = serde_json::from_str(LOCALES[i as usize].1).unwrap_or_else(|e| {
+crates\rf-app\src\i18n.rs:287:            log::warn!("i18n: {} unreadable: {e}", LOCALES[i as usize].0);
+crates\rf-app\src\i18n.rs:296:/// The English words of a text shown in the active language (a setting's name in Spanish: its English name), for a search that
+crates\rf-app\src\i18n.rs:298:/// text no table has. A table per language from shown text to English, made once.
+crates\rf-app\src\i18n.rs:303:        Lang::En => return None,
+crates\rf-app\src\i18n.rs:304:        Lang::Tr | Lang::System => (u16::MAX, None),
+crates\rf-app\src\i18n.rs:305:        Lang::Other(i) => (i, Some(i)),
+crates\rf-app\src\i18n.rs:326:/// Looks `key` up in the active non-Turkish language (None when missing).
+crates\rf-app\src\i18n.rs:329:        Lang::Tr | Lang::System => None,
+crates\rf-app\src\i18n.rs:330:        Lang::En => EN.get(key).copied(),
+crates\rf-app\src\i18n.rs:331:        Lang::Other(i) => table(i).and_then(|t| t.get(&key_id(key)).copied()).or_else(|| EN.get(key).copied()),
+crates\rf-app\src\i18n.rs:349:/// [`t`] for a tooltip with its key at the end ("Geri al  (Ctrl+Z)"): a language that has no entry for the whole text gets the
+crates\rf-app\src\i18n.rs:366:/// (e.g. "Açık" = "Light" theme vs "On" toggle). Other languages key it by the English text.
+crates\rf-app\src\i18n.rs:369:        Lang::Tr | Lang::System => tr,
+crates\rf-app\src\i18n.rs:370:        Lang::En => en,
+crates\rf-app\src\i18n.rs:371:        Lang::Other(i) => table(i).and_then(|t| t.get(&key_id(&format!("en:{en}"))).copied()).unwrap_or(en),
+crates\rf-app\src\i18n.rs:392:    // Turkish in every language (issue 23, a user of the English interface, with a picture: "Listeleme hatası (kod 87)").
+crates\rf-app\src\i18n.rs:407:/// A counted / templated text of a non-Turkish, non-English language ("@items_one"...).
+crates\rf-app\src\i18n.rs:410:        Lang::Other(i) => table(i).and_then(|t| t.get(&key_id(key)).copied()),
+crates\rf-app\src\i18n.rs:415:/// Percentage in the UI language's order: Turkish "%53", English "53%", French "53 %".
+crates\rf-app\src\i18n.rs:419:        Lang::Tr | Lang::System => format!("%{v}"),
+crates\rf-app\src\i18n.rs:426:        Lang::Tr | Lang::System => tr.replace("{n}", &n.to_string()),
+crates\rf-app\src\i18n.rs:447:        $crate::i18n::t($s)
+crates\rf-app\src\i18n.rs:473:        assert_eq!(Lang::from_code("tr"), Lang::Tr);
+crates\rf-app\src\i18n.rs:474:        assert_eq!(Lang::from_code("en"), Lang::En);
+crates\rf-app\src\i18n.rs:475:        assert_eq!(Lang::from_code("system"), Lang::System);
+crates\rf-app\src\i18n.rs:476:        assert_eq!(Lang::from_code("xx-YY"), Lang::System);
+crates\rf-app\src\i18n.rs:477:        assert_eq!(match_tag("tr-TR"), Lang::Tr);
+crates\rf-app\src\i18n.rs:478:        assert_eq!(match_tag("en-US"), Lang::En);
+crates\rf-app\src\i18n.rs:479:        for l in Lang::all() {
+crates\rf-app\src\i18n.rs:480:            assert_eq!(Lang::from_code(l.code()), l);
+crates\rf-app\src\i18n.rs:481:            assert!(!l.native_name().is_empty());
+crates\rf-app\src\i18n.rs:482:            assert!(!l.is_rtl());
+crates\rf-app\src\i18n.rs:484:        assert_eq!(match_tag("ar-SA"), Lang::En);
+crates\rf-app\src\i18n.rs:485:        if let Some(i) = LOCALES.iter().position(|l| l.0 == "de-DE") {
+crates\rf-app\src\i18n.rs:486:            assert_eq!(match_tag("de-AT"), Lang::Other(i as u16));
+crates\rf-app\src\i18n.rs:488:        if let Some(i) = LOCALES.iter().position(|l| l.0 == "zh-Hant") {
+crates\rf-app\src\i18n.rs:489:            assert_eq!(match_tag("zh-TW"), Lang::Other(i as u16));
+crates\rf-app\src\i18n.rs:491:        if let Some(i) = LOCALES.iter().position(|l| l.0 == "es-419") {
+crates\rf-app\src\i18n.rs:492:            assert_eq!(match_tag("es-MX"), Lang::Other(i as u16));
+crates\rf-app\src\i18n.rs:498:        // One test mutates the global language; keep everything in it.
+crates\rf-app\src\i18n.rs:499:        set(Lang::Tr);
+crates\rf-app\src\i18n.rs:505:        set(Lang::En);
+crates\rf-app\src\i18n.rs:526:        // the relative times of the file list follow the UI language, not just "Turkish or not"
+crates\rf-app\src\i18n.rs:534:        for i in 0..LOCALES.len() as u16 {
+crates\rf-app\src\i18n.rs:535:            set(Lang::Other(i));
+crates\rf-app\src\i18n.rs:536:            assert!(!table(i).unwrap().is_empty(), "{} is empty or unreadable", LOCALES[i as usize].0);
+crates\rf-app\src\i18n.rs:541:            assert!(shown == "New folder" || english_of(shown) == Some("New folder"), "{}: {shown}", LOCALES[i as usize].0);
+crates\rf-app\src\i18n.rs:552:                    LOCALES[i as usize].0
+crates\rf-app\src\i18n.rs:556:        if let Some(i) = LOCALES.iter().position(|l| l.0 == "zh-Hans") {
+crates\rf-app\src\i18n.rs:557:            set(Lang::Other(i as u16));
+crates\rf-app\src\i18n.rs:568:        set(Lang::Tr);
+crates\rf-win\src\dock\startdrag.rs:380:/// A folder name not taken by any pin: "Klasör" ("Folder"), then "Klasör 2", "Klasör 3" ... (`base` is the word in the user's language).
+crates\rf-win\src\dock\startdrag.rs:549:/// its shortcuts other names, in the user's language: the file `Notepad.lnk` is shown as "Not Defteri").
+crates\rf-win\src\propcols.rs:2://! display names in the UI language), and a reader that fetches the values of chosen properties for
+crates\rf-win\src\propcols.rs:86:    /// The name in the UI language ("Uzunluk", "Çekim tarihi").
+crates\rf-app\src\ctx_menu.rs:425:                let title = format!("{} {}", t!("Yazı tipi yükleniyor:"), crate::i18n::items(fonts.len()));
+crates\rf-app\src\ctx_menu.rs:953:            Item::action(crate::i18n::td(&d.name), MenuIcon::Dot(color), act(me, move |_, _, cx| {
+crates\rf-app\src\ctx_menu.rs:1103:        Some(format!("{} — {}", crate::i18n::items(count),t!("uzantı biçime göre eklenir"))),
+crates\rf-app\src\ctx_menu.rs:1414:/// them already; issue 273: it was there twice). Told by the entries, as the submenu has no verb and its name is Windows' language.
+crates\rf-app\src\ctx_menu.rs:1434:    fn the_shells_send_to_is_told_by_its_entries_whatever_its_language() {
+crates\rf-app\src\hash_panel.rs:252:                        .child(div().w(px(36.)).text_xs().text_color(p.text_secondary).child(crate::i18n::pct(frac * 100.)))
+crates\rf-app\src\hash_panel.rs:291:                .child(div().flex_1().min_w_0().child(crate::i18n::td(m)))
+crates\rf-app\src\organizer\tests.rs:120:    // (the folder names are in whatever language another test has switched to; what matters is
+crates\rf-app\src\organizer\tests.rs:145:    // (the words depend on the language other tests switch; the counts do not)
+crates\rf-app\src\settings_view.rs:16:use crate::i18n::Lang;
+crates\rf-app\src\settings_view.rs:190:            // (the English name too, in any other language: issue 381, a setting known from an English issue or changelog)
+crates\rf-app\src\settings_view.rs:192:            let english = [crate::i18n::english_of(&f.title), crate::i18n::english_of(desc)];
+crates\rf-app\src\settings_view.rs:632:                    let tip: SharedString = crate::i18n::t(label).into();
+crates\rf-app\src\settings_view.rs:654:                            .child(div().min_w_0().overflow_hidden().whitespace_nowrap().text_ellipsis().child(crate::i18n::t(label)))
+crates\rf-app\src\settings_view.rs:674:        (PAGES.iter().find(|x| x.0 == page).map(|x| page_title(x.0, crate::i18n::t(x.2))).unwrap_or_default(), build_page(page, p, &s, cx))
+crates\rf-app\src\settings_view.rs:683:            let page_label = PAGES.iter().find(|x| x.0 == pg).map(|x| crate::i18n::t(x.2)).unwrap_or_default();
+crates\rf-app\src\settings_view.rs:875:                s.language,
+crates\rf-app\src\settings_view.rs:876:                std::iter::once((Lang::System, t!("Sistem ayarını kullan").to_string()))
+crates\rf-app\src\settings_view.rs:877:                    .chain(Lang::all().into_iter().map(|l| (l, l.native_name().to_string())))
+crates\rf-app\src\settings_view.rs:879:                |s, v| s.language = v,
+crates\rf-app\src\settings_view.rs:1661:                vec![(ThemePref::System, t!("Sistem ayarını kullan").into()), (ThemePref::Light, crate::i18n::tx("Açık", "Light").into()), (ThemePref::Dark, t!("Koyu").into()), (ThemePref::Black, t!("Siyah (OLED)").into())],
+crates\rf-app\src\settings_view.rs:1842:                grid = grid.child(tile(i + 1, crate::i18n::t(name).to_string(), Some(*c), tint == Some(*c)));
+crates\rf-app\src\settings_view.rs:2164:                rows.push(sub(&pp, crate::i18n::t(label), None, controls.into_any_element()));
+crates\rf-app\src\settings_view.rs:2177:                rows.push(sub(&pp, crate::i18n::t(label), None, controls.into_any_element()));
+crates\rf-app\src\settings_view.rs:2212:            let add = crate::i18n::tx("Komut ekle", "Add command");
+crates\rf-app\src\settings_view.rs:2215:                crate::i18n::tx("Özel komutlar", "Custom commands"),
+crates\rf-app\src\settings_view.rs:2277:                    sub(&pp, crate::i18n::t(label), None, switch(id, &pp, on, move |_, cx| settings::update(cx, |s| show_home_section(s, key, !on))))
+crates\rf-app\src\settings_view.rs:2654:                    // (wrapped: a longer language ran out of the box, issue 283)
+crates\rf-app\src\settings_view.rs:2722:        let clash = conflicts.get(&action).map(|other| format!("{} {}", t!("Aynı kısayol:"), crate::i18n::t(other)));
+crates\rf-app\src\settings_view.rs:2752:                .child(crate::i18n::t(label))
+crates\rf-app\src\settings_view.rs:2846:                                    Item::action(crate::i18n::t(n), MenuIcon::Dot(rgb(c).into()), move |_, cx| crate::tags::update(cx, |t| t.recolor(id, c)))
+crates\rf-app\src\settings_view.rs:2853:                .child(div().flex_1().text_sm().child(crate::i18n::td(&name)))
+crates\rf-app\src\settings_view.rs:2856:                    // in the interface's language, and the box began with the Turkish one (issue 320)
+crates\rf-app\src\settings_view.rs:2857:                    tag_name_dialog(Some((id, crate::i18n::td(&rename_name))), window, cx)
+crates\rf-app\src\settings_view.rs:2917:                    // (left as it was: the tag keeps the name it has, which every language shows in its own word)
+crates\rf-app\src\settings_view.rs:3325:    let pct = |v: Option<f32>| v.map(crate::i18n::pct).unwrap_or_else(|| "—".into());
+crates\rf-app\src\icon_theme.rs:648:    // not with a hard-coded language list.
+crates\rf-win\src\pe.rs:24:    /// The version resource's language, spelled out by Windows ("English (United States)").
+crates\rf-win\src\pe.rs:25:    pub language: Option<String>,
+crates\rf-win\src\pe.rs:92:        // strings: the first language/code page the file lists, else US English Unicode
+crates\rf-win\src\pe.rs:98:        // the language id spelled out by Windows, e.g. "English (United States)"
+crates\rf-win\src\pe.rs:103:                out.language = Some(String::from_utf16_lossy(&name[..n.min(name.len())]).trim_end_matches('\0').to_string()).filter(|s| !s.is_empty());
+crates\rf-win\src\pe.rs:145:        assert!(i.language.is_some(), "{i:?}");
+crates\rf-app\src\organizer\preview.rs:172:            rf_core::organize::Unusable::Problem(p) => crate::i18n::td(p.text()),
+crates\rf-app\src\organizer\preview.rs:173:            rf_core::organize::Unusable::Refused(r) => crate::i18n::td(r.text()),
+crates\rf-app\src\organizer\preview.rs:190:        v.push(format!("{} ({}): {shown}", super::plural(names.len(), t!("1 dosya atlandı"), t!("{n} dosya atlandı")), crate::i18n::td(reason.text())));
+crates\rf-app\src\organizer\preview.rs:207:            State::Ready { .. } => crate::i18n::items(total),
+crates\rf-win\src\settingscat.rs:2://! tasks and tools, with their names and search words in the user's display language.
+crates\rf-win\src\settingscat.rs:7://! source: the names come from those files, resolved by the system itself, so they are right for the build and the language.
+crates\rf-win\src\settingscat.rs:26://! language differ.
+crates\rf-win\src\settingscat.rs:78:    /// Its name in the display language ("Yüklü uygulamalar", "Aygıt Yöneticisi").
+crates\rf-win\src\settingscat.rs:82:    /// Search words in the display language, separated by `;` (as the system gives them).
+crates\rf-win\src\settingscat.rs:271:/// What the small file is valid for: the catalogue files' names, sizes and dates, and the display language.
+crates\rf-win\src\settingscat.rs:539:        assert_eq!(from_text("lang1033|a.xml:1:2", &text), None, "another language");
+crates\rf-app\src\organizer\page.rs:90:                        .children(refusal.map(|why| div().text_xs().text_color(p.danger).child(crate::i18n::td(why)))),
+crates\rf-app\src\ops.rs:323:        let what = if paths.len() == 1 { format!("\"{}\"", rf_core::history::display_name(&paths[0])) } else { crate::i18n::items(paths.len()) };
+crates\rf-app\src\ops.rs:332:                    let title = format!("{} {}", t!("Kalıcı olarak siliniyor:"), crate::i18n::items(items.len()));
+crates\rf-app\src\ops.rs:387:        let what = if items.len() == 1 { format!("\"{}\"", items[0].name) } else { crate::i18n::items(items.len()) };
+crates\rf-app\src\ops.rs:632:            let what = if inners.len() == 1 { format!("\"{}\"", inners[0].rsplit('/').next().unwrap_or_default()) } else { crate::i18n::items(inners.len()) };
+crates\rf-app\src\ops.rs:678:            crate::i18n::items(paths.len())
+crates\rf-app\src\ops.rs:1311:                ExtraItem { id: MENU_TAG_BASE + d.id, label: format!("{}  {}", if all { "●" } else { "○" }, crate::i18n::td(&d.name)), enabled: true }
+crates\rf-app\src\settings_rows.rs:4://! language) is Windows' own and is read by `rf_win::settingscat`, once, in the background; until it has been read a search simply
+crates\rf-app\src\settings_rows.rs:166:    /// The rows' names and how each is opened (the text under a name is in the display language of the moment, which other tests
+crates\rf-app\src\organizer\auto.rs:244:                rf_core::organize::Unusable::Problem(p) => crate::i18n::td(p.text()),
+crates\rf-app\src\organizer\auto.rs:245:                rf_core::organize::Unusable::Refused(r) => crate::i18n::td(r.text()),
+crates\rf-win\examples\tray_late_probe.rs:12://!     panel in both languages broken into lines.
+crates\rf-app\src\organizer\mod.rs:230:/// A Turkish text of the engine, in the UI language.
+crates\rf-app\src\organizer\mod.rs:232:    crate::i18n::t(s).to_string()
+crates\rf-app\src\organizer\mod.rs:532:        let list: Vec<String> = rep.failed.iter().take(12).map(|f| format!("{}: {}", f.path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(), crate::i18n::td(&f.message))).collect();
+crates\rf-app\src\organizer\mod.rs:570:            format!("{}: {shown}", crate::i18n::td(why.text()))
+crates\rf-app\src\organizer\editor.rs:161:    let base = crate::i18n::td(p.text());
+crates\rf-app\src\organizer\editor.rs:289:        let folder = self.folder.clone().ok_or_else(|| crate::i18n::td(RuleProblem::FolderNotAbsolute.text()))?;
+crates\rf-app\src\organizer\editor.rs:314:            return Err(crate::i18n::td(why.text()));
+crates\rf-app\src\organizer\editor.rs:321:            return Err(crate::i18n::td(rf_core::organize::SkipReason::ProtectedDest.text()));
+crates\rf-app\src\organizer\editor.rs:419:                Err(why) => format!("{}: {}", sample.name, crate::i18n::td(why.text())),
+crates\rf-app\src\organizer\editor.rs:817:                .children(refusal.map(|r| div().text_xs().text_color(p.danger).child(crate::i18n::td(r.text()))))
+crates\rf-app\src\settings.rs:10:use crate::i18n::Lang;
+crates\rf-app\src\settings.rs:522:    /// UI language (`system` follows the Windows UI language).
+crates\rf-app\src\settings.rs:523:    pub language: Lang,
+crates\rf-app\src\settings.rs:1095:            language: Lang::System,
+crates\rf-app\src\settings.rs:1645:        crate::i18n::set(self.language);
+crates\rf-win\src\dock\iconpick.rs:75:/// `stem.targetsize-48_altform-unplated.png`. A file made for another purpose (high contrast, a theme, a language, the light taskbar's
+crates\rf-win\src\dock\iconpick.rs:287:        assert_eq!(p("Square44x44Logo.scale-200_language-en-us.png"), None);
+crates\rf-app\src\rtl.rs:11:    if first_strong_is_rtl(text) {
+crates\rf-app\src\rtl.rs:57:fn first_strong_is_rtl(text: &str) -> bool {
+crates\rf-app\src\rtl.rs:73:    let base_level = if first_strong_is_rtl(text) {
+crates\rf-app\src\rtl.rs:93:        let pair = if level.is_rtl() {
+crates\rf-app\src\program_launch.rs:8:use crate::i18n::tx;
+crates\rf-app\src\recycle_view.rs:488:                        format!("{} / {} · {}", self.order.len(), crate::i18n::items(self.items.len()), format::size(total))
+crates\rf-app\src\recycle_view.rs:490:                        format!("{} · {}", crate::i18n::items(self.items.len()), format::size(total))
+crates\rf-app\src\search_kinds.rs:3://! Windows' own search understands it only inside folders its index covers, and only with the keywords of the system's language.
+crates\rf-app\src\search_kinds.rs:6://! kind are known in English and in a handful of other languages (Windows' own localized keywords among them: German `art:`,
+crates\rf-app\src\search_kinds.rs:11:/// "kind" in the languages we know it in (lower case, as `fold` leaves them).
+crates\rf-app\src\properties_view.rs:771:                self.error = Some(crate::i18n::td(&e.to_string()).into());
+crates\rf-app\src\properties_view.rs:1335:        let run_box = select_box("lnk-run", p, crate::i18n::t(current), move |_| {
+crates\rf-app\src\properties_view.rs:1339:                    Choice::new(crate::i18n::t(label), value == show || (value == 1 && !matches!(show, 3 | 7)), move |_, cx| {
+crates\rf-app\src\properties_view.rs:1663:            add(t!("Dil"), &pe.language);
+crates\rf-app\src\properties_view.rs:1671:            rows.extend(self.media.iter().map(|(k, v)| row(p, crate::i18n::t(k), v.clone())));
+crates\rf-app\src\properties_view.rs:1877:/// WinVerifyTrust's reason (English, from rf_win::signature) in the UI language.
+crates\rf-app\src\properties_view.rs:2126:            (None, None) => format!("{} — {}", crate::i18n::items(self.paths.len()), t!("Özellikler")),
+crates\rf-app\src\properties_view.rs:2148:            (None, None) => div().flex_1().min_w_0().text_base().font_weight(FontWeight::SEMIBOLD).child(crate::i18n::items(self.paths.len())).into_any_element(),
+crates\rf-app\src\recycle_text.rs:19:        _ => crate::i18n::items(facts.count),
+crates\rf-app\src\recycle_text.rs:24:        detail.push(crate::i18n::items(facts.count));
+crates\rf-app\src\recycle_text.rs:52:        parts.push(format!("{} {}", crate::i18n::items(r.deleted), t!("kalıcı olarak silindi")));
+crates\rf-app\src\recycle_text.rs:55:        parts.push(format!("{} {}", crate::i18n::items(r.left), t!("silinemedi")));
+crates\rf-app\src\recycle_text.rs:58:        parts.push(format!("{} {}", crate::i18n::items(r.collateral), t!("istenmediği halde kutudan kalktı")));
+crates\rf-app\src\recycle_text.rs:114:    // (the numbers are looked for without the word that follows them: another test walks through every interface language at the
+crates\rf-app\src\prop_chooser.rs:3://! other property the system knows, by its name in the UI language. A click on a row adds or removes
+crates\rf-app\src\look\app.rs:111:            // rustyfiles' settings too: language, theme, and whether it has a tray icon
+crates\rf-app\src\look\viewers\document.rs:31:            Some(Err(e)) => div().size_full().p_4().text_color(p.danger).child(crate::i18n::td(e)).into_any_element(),
+crates\rf-app\src\look\viewers\document.rs:60:                let task = cx.background_spawn(async move { rf_win::docs::read(&path, kind, &|s| crate::i18n::t(s).to_string()).map_err(|e| format!("{e:#}")) });
+crates\rf-app\src\look\viewers\font.rs:35:                    if n.language_id == 0x0409 {
+crates\rf-win\examples\dockmenu_probe.rs:109:    // the input language (read only)
+crates\rf-app\src\quick_commands.rs:11:use crate::i18n::tx;

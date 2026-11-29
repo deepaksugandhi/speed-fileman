@@ -1,0 +1,16 @@
+5://! media in the same folder"). A packaged app started through `ShellExecuteEx` gets the one file. Explorer tells it the rest through
+6://! WinRT's launcher: `LauncherOptions.NeighboringFilesQuery`, a query over the file's folder. Files does the same. A desktop program
+13:use windows::System::{Launcher, LauncherOptions};
+27:pub fn opens_in_packaged_app(path: &Path) -> bool {
+36:        && crate::bench::reg_string(windows::Win32::System::Registry::HKEY_CLASSES_ROOT, &format!("{progid}\\Application"), "AppUserModelID")
+41:/// by the family of their AppUserModelID. Pure.
+42:pub fn walks_its_neighbours(aumid: &str) -> bool {
+48:pub fn is_packaged_progid(progid: &str) -> bool {
+54:pub fn sort_property(key: rf_core::sort::SortKey) -> &'static str {
+77:pub fn launch(path: &Path, property: &str, ascending: bool) -> anyhow::Result<()> {
+109:pub fn helper_main() -> i32 {
+120:pub fn launch_in_this_process(path: &Path, property: &str, ascending: bool) -> anyhow::Result<()> {
+132:fn launch_here(path: &Path, property: &str, ascending: bool) -> anyhow::Result<(LauncherOptions, windows::Storage::Search::StorageFileQueryResult)> {
+143:    let launch = LauncherOptions::new()?;
+145:    if Launcher::LaunchFileWithOptionsAsync(&file, &launch)?.join()? {
+190 neighbours.rs

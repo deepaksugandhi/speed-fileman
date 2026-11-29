@@ -1,0 +1,27 @@
+warning: unused workspace dependency `natord`
+warning: workspace (manifest) generated 1 warning
+warning: linker stdout: symbols.o : warning LNK4104: export of symbol 'DllCanUnloadNow' should be PRIVATE␍
+warning: `rf-dialog` (lib) generated 1 warning
+warning: unused imports: `Fixed` and `fixed_label`
+warning: unused import: `gpui_kit::assets::IconName as L`
+warning: unused import: `rf_win::dock::status_order::Status`
+warning: unused imports: `icon` and `name`
+warning: unused imports: `face` and `pane`
+warning: unused imports: `choice_labels`, `intro`, `kept_line`, `layout_line`, and `whose_line`
+warning: unused imports: `city_line` and `intro`
+warning: unused import: `self`
+warning: unused imports: `exts_answer` and `rule_line`
+warning: unused imports: `Headline`, `headline_text`, and `subtitle`
+warning: unused imports: `Mode` and `modes`
+warning: unused import: `PAGES`
+warning: unused imports: `PAGES`, `experimental`, `matching`, and `page_title`
+warning: unused variable: `dir`
+warning: function `rule` is never used
+warning: function `outcome` is never used
+warning: function `noted_on_the_dock_page` is never used
+warning: function `noted_on_the_desktop_page` is never used
+warning: `rf-app` (lib test) generated 18 warnings (run `cargo fix --lib -p rf-app --tests` to apply 14 suggestions)
+test result: ok. 1142 passed; 0 failed; 11 ignored; 0 measured; 0 filtered out; finished in 5.20s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -1,0 +1,15 @@
+./crates/rf-app/src/favourites_view.rs
+./crates/rf-app/src/folder_view.rs
+./crates/rf-app/src/lib.rs
+./crates/rf-app/src/ops.rs
+./crates/rf-app/src/shell/desktop/input.rs
+./crates/rf-app/src/workspace.rs
+./crates/rf-win/src/vfiles.rs
+./crates/rf-app/src/dock/start_drag.rs:39:const COPY_FOLDER: &str = "rustyfiles-start-drag";
+./crates/rf-win/examples/tray_spy.rs:273:    let cds = lp.0 as *const COPYDATASTRUCT;
+./crates/rf-win/src/diskusage.rs:28:const NONE: u32 = u32::MAX;
+./crates/rf-win/src/fastcopy.rs:476:unsafe extern "system" fn on_chunk(msg: *const COPYFILE2_MESSAGE, ctx: *const core::ffi::c_void) -> COPYFILE2_MESSAGE_ACTION {
+./crates/rf-win/src/nameindex.rs:40:const NONE: u32 = u32::MAX;
+./crates/rf-win/src/portable.rs:27:const COPY_AT_MOST: u64 = 20 << 20;
+./crates/rf-win/src/trayhost/win.rs:532:            let cds = lp.0 as *const COPYDATASTRUCT;
+./crates/rf-win/src/tray_wire/notify.rs:100:    pub const NONE: u32 = 0;

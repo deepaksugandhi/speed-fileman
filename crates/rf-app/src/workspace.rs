@@ -223,6 +223,8 @@ pub struct Workspace {
     /// workspace is known at a glance (a Reddit suggestion, 2026-11-18). Shown only while a session of that name is saved.
     session_name: Option<String>,
     palette: Option<Entity<crate::command_palette::CommandPalette>>,
+    /// Settings float over the window as a modal (a wide fixed panel: a split pane is too narrow for them) instead of taking a tab.
+    settings_modal: Option<Entity<FolderView>>,
     bulk: Option<Entity<crate::bulk_rename::BulkRename>>,
     /// Last window title / session snapshot we pushed (avoid redundant work every frame).
     last_title: String,
@@ -1097,6 +1099,7 @@ impl Workspace {
             _width_save: None,
             session_name: None,
             palette: None,
+            settings_modal: None,
             bulk: None,
             last_title: String::new(),
             tab_scroll: [ScrollHandle::new(), ScrollHandle::new()],
@@ -1405,6 +1408,66 @@ impl Workspace {
         }
     }
 
+    fn open_settings_modal(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.settings_modal.is_none() {
+            let v = self.new_view(Location::Settings, window, cx);
+            self.settings_modal = Some(v);
+        }
+        if let Some(v) = &self.settings_modal {
+            let fh = v.read(cx).focus.clone();
+            window.focus(&fh, cx);
+        }
+        cx.notify();
+    }
+
+    fn close_settings_modal(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.settings_modal.take().is_some() {
+            self.focus_active(window, cx);
+            cx.notify();
+        }
+    }
+
+    fn settings_modal_layer(&self, window: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let v = self.settings_modal.clone()?;
+        let p = Palette::for_window(window);
+        let close = cx.listener(|this, _: &MouseDownEvent, window, cx| this.close_settings_modal(window, cx));
+        Some(
+            div()
+                .id("settings-modal")
+                .absolute()
+                .top_0()
+                .left_0()
+                .size_full()
+                .flex()
+                .items_center()
+                .justify_center()
+                .bg(gpui::hsla(0., 0., 0., 0.45))
+                .occlude()
+                .on_mouse_down(MouseButton::Left, close)
+                .capture_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
+                    if ev.keystroke.key == "escape" {
+                        this.close_settings_modal(window, cx);
+                        cx.stop_propagation();
+                    }
+                }))
+                .child(
+                    div()
+                        .id("settings-modal-panel")
+                        .w(px(1040.))
+                        .max_w(relative(0.94))
+                        .h(relative(0.9))
+                        .rounded(theme::RADIUS_SM)
+                        .border_1()
+                        .border_color(p.border)
+                        .bg(p.card_bg)
+                        .overflow_hidden()
+                        .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                        .child(v),
+                )
+                .into_any_element(),
+        )
+    }
+
     fn focus_active(&self, window: &mut Window, cx: &mut Context<Self>) {
         let fh = self.active_tab().read(cx).focus.clone();
         window.focus(&fh, cx);
@@ -1539,6 +1602,10 @@ impl Workspace {
     }
 
     pub fn open_tab(&mut self, loc: Location, window: &mut Window, cx: &mut Context<Self>) {
+        if matches!(loc, Location::Settings) {
+            self.open_settings_modal(window, cx);
+            return;
+        }
         // Settings and the Recycle Bin are one tab per window: a second request goes to the tab that is there (issues 281, 300).
         // Home is not in this rule: a new tab IS a Home tab.
         if matches!(loc, Location::Settings | Location::RecycleBin)
@@ -2263,6 +2330,10 @@ impl Workspace {
     }
 
     fn navigate(&mut self, loc: Location, window: &mut Window, cx: &mut Context<Self>) {
+        if matches!(loc, Location::Settings) {
+            self.open_settings_modal(window, cx);
+            return;
+        }
         if matches!(loc, Location::Settings) && let Some(ix) = self.settings_tab_elsewhere(cx) {
             self.activate(ix, window, cx);
             return;
@@ -7083,6 +7154,7 @@ impl Render for Workspace {
             ))
             .children(crate::status_center::update_toast(&p, self.picker.is_some()))
             .children(quick_look_layer)
+            .children(self.settings_modal_layer(window, cx))
             .children(self.palette.clone())
             .children(crate::fluent_menu::current(window, cx))
             .children(crate::prompt::current(window, cx))

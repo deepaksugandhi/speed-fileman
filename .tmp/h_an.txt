@@ -1,0 +1,29 @@
+241:    tab_anim: Option<(Entity<FolderView>, u64)>,
+242:    tab_anim_serial: u64,
+244:    drag_hover_tab: Option<(usize, u64)>,
+1105:            tab_anim: None,
+1106:            tab_anim_serial: 0,
+1107:            drag_hover_tab: None,
+1148:        this.tab_anim = None;
+1549:        let animate = crate::settings::animations();
+1552:            self.tab_anim_serial += 1;
+1553:            let serial = self.tab_anim_serial;
+1554:            self.tab_anim = Some((view, serial));
+1556:                cx.background_executor().timer(std::time::Duration::from_millis(TAB_ANIM_MS + PLUS_ANIM_MS + 100)).await;
+1558:                    if ws.tab_anim.as_ref().is_some_and(|(_, s)| *s == serial) {
+1559:                        ws.tab_anim = None;
+1579:        let current = self.drag_hover_tab.map(|(t, _)| t);
+1582:                self.drag_hover_tab = None;
+1589:        self.tab_anim_serial += 1;
+1590:        let serial = self.tab_anim_serial;
+1591:        self.drag_hover_tab = Some((i, serial));
+1596:                if ws.drag_hover_tab == Some((i, serial)) && cx.has_active_drag() && i < ws.cur().tabs.len() {
+1597:                    ws.drag_hover_tab = None;
+1818:        self.drag_hover_tab = None;
+2889:            let anim = self.tab_anim.as_ref().filter(|(v, _)| *v == *tab).map(|(_, s)| *s);
+3052:                    Animation::new(std::time::Duration::from_millis(TAB_ANIM_MS)).with_easing(ease_out_quint()),
+3123:        let new_tab: AnyElement = match self.tab_anim.as_ref().map(|(_, s)| *s) {
+3125:                let total = (TAB_ANIM_MS + PLUS_ANIM_MS) as f32;
+3126:                let start = TAB_ANIM_MS as f32 / total;
+3131:                        Animation::new(std::time::Duration::from_millis(TAB_ANIM_MS + PLUS_ANIM_MS)),
+5486:const TAB_ANIM_MS: u64 = 200;

@@ -1,0 +1,247 @@
+crates/rf-app/src/ctx_menu.rs:11:use rf_core::{Location, SortDir, SortKey};
+crates/rf-app/src/ctx_menu.rs:707:fn sort_items(me: &Me, sort: rf_core::SortSpec, offers: crate::folder_view::sort_ext::SortOffers) -> Vec<Item> {
+crates/rf-app/src/ctx_menu.rs:708:    let by = |label: &str, k: SortKey| {
+crates/rf-app/src/ctx_menu.rs:725:        by(t!("Ad"), SortKey::Name),
+crates/rf-app/src/ctx_menu.rs:726:        by(t!("Değiştirme tarihi"), SortKey::Modified),
+crates/rf-app/src/ctx_menu.rs:727:        by(t!("Oluşturma tarihi"), SortKey::Created),
+crates/rf-app/src/ctx_menu.rs:728:        by(t!("Tür"), SortKey::Type),
+crates/rf-app/src/ctx_menu.rs:729:        by(t!("Boyut"), SortKey::Size),
+crates/rf-app/src/ctx_menu.rs:733:        v.push(by(t!("Etiket"), SortKey::Tag));
+crates/rf-app/src/ctx_menu.rs:736:        v.push(by(t!("Konum"), SortKey::Path));
+crates/rf-app/src/ctx_menu.rs:739:        v.push(by(t!("Eşitleme durumu"), SortKey::Sync));
+crates/rf-app/src/folder_view/prop_cols.rs:208:    pub(super) fn sort_active(&self) -> bool {
+crates/rf-app/src/folder_view/prop_cols.rs:815:    pub(super) fn props_fixed_sort(&self, key: SortKey) -> SortSpec {
+crates/rf-app/src/folder_view/prop_cols.rs:817:            SortKey::Modified | SortKey::Created | SortKey::Size => SortDir::Desc,
+crates/rf-app/src/folder_view/prop_cols.rs:1080:    use rf_core::{Entry, EntryKind, SortDir, SortKey, SortSpec};
+crates/rf-app/src/folder_view/prop_cols.rs:1225:        let fixed = SortSpec { key: SortKey::Name, dir: SortDir::Asc, ..SortSpec::default() };
+crates/rf-app/src/folder_view/prop_cols.rs:1228:        assert_eq!(in_force.key, SortKey::Name);
+crates/rf-app/src/folder_view/prop_cols.rs:1234:        assert!(!follows_property_sort(SortSpec { key: SortKey::Size, ..in_force }, in_force));
+crates/rf-app/src/folder_view/sort_ext.rs:2://! inside the folder view. The comparisons and the ranks are `rf_core::sortkeys`; the layout file's
+crates/rf-app/src/folder_view/sort_ext.rs:20:use rf_core::sortkeys::{self, NO_RANK};
+crates/rf-app/src/folder_view/sort_ext.rs:26:    key: SortKey,
+crates/rf-app/src/folder_view/sort_ext.rs:33:    key: SortKey,
+crates/rf-app/src/folder_view/sort_ext.rs:83:        .map(|(k, v)| (k.clone(), sortkeys::tag_rank(&v.tags, &|t| order.get(&t).copied())))
+crates/rf-app/src/folder_view/sort_ext.rs:104:        .map(|(k, v)| (k.clone(), sortkeys::tag_rank(&v.tags, &|t| order.get(&t).copied())))
+crates/rf-app/src/folder_view/sort_ext.rs:112:pub(super) fn ranks_order_the_list(key: SortKey, property_sort_active: bool) -> bool {
+crates/rf-app/src/folder_view/sort_ext.rs:118:pub(super) fn key_after_reset(key: SortKey, results_from_many_folders: bool) -> SortKey {
+crates/rf-app/src/folder_view/sort_ext.rs:119:    if key == SortKey::Path && !results_from_many_folders { SortKey::Name } else { key }
+crates/rf-app/src/folder_view/sort_ext.rs:124:pub(super) fn offers_for(key: SortKey, is_search: bool, has_path: bool, sync_possible: bool) -> SortOffers {
+crates/rf-app/src/folder_view/sort_ext.rs:127:        tag: key == SortKey::Tag || is_search || has_path,
+crates/rf-app/src/folder_view/sort_ext.rs:129:        path: key == SortKey::Path || is_search,
+crates/rf-app/src/folder_view/sort_ext.rs:130:        sync: key == SortKey::Sync || sync_possible,
+crates/rf-app/src/folder_view/sort_ext.rs:136:pub(super) fn make_ranks(key: SortKey, entries: &[Entry], folders: &Folders, tags: &HashMap<String, u32>) -> Vec<u
+crates/rf-app/src/folder_view/sort_ext.rs:138:        SortKey::Tag => {
+crates/rf-app/src/folder_view/sort_ext.rs:153:        SortKey::Path => match folders {
+crates/rf-app/src/folder_view/sort_ext.rs:157:                let mut ranks = sortkeys::rank_paths(text.iter().map(|c| &**c));
+crates/rf-app/src/folder_view/sort_ext.rs:169:    pub(super) fn sortx_ranks(&self) -> Option<Arc<Vec<u32>>> {
+crates/rf-app/src/folder_view/sort_ext.rs:184:    pub(super) fn sortx_must_wait(&self) -> bool {
+crates/rf-app/src/folder_view/sort_ext.rs:189:    fn sortx_wants(&self) -> bool {
+crates/rf-app/src/folder_view/sort_ext.rs:195:    pub(super) fn sortx_fresh_ranks(&self) -> Option<Arc<Vec<u32>>> {
+crates/rf-app/src/folder_view/sort_ext.rs:206:    pub(super) fn sortx_ensure(&mut self, cx: &mut Context<Self>) {
+crates/rf-app/src/folder_view/sort_ext.rs:237:            (_, k) if k != SortKey::Tag => HashMap::new(),
+crates/rf-app/src/folder_view/sort_ext.rs:263:    fn sortx_done(&mut self, epoch: u64, key: SortKey, entries_gen: u64, spec: SortSpec, ranks: Vec<u32>, order: V
+crates/rf-app/src/folder_view/sort_ext.rs:289:    pub(super) fn sortx_before_swap(&mut self) {
+crates/rf-app/src/folder_view/sort_ext.rs:301:    pub(super) fn sortx_tags_changed(&mut self, cx: &mut Context<Self>) {
+crates/rf-app/src/folder_view/sort_ext.rs:302:        if self.sort.key != SortKey::Tag {
+crates/rf-app/src/folder_view/sort_ext.rs:312:    pub(super) fn sortx_reset(&mut self) {
+crates/rf-app/src/folder_view/sort_ext.rs:320:        const PINNED: u32 = sortkeys::ATTR_PINNED;
+crates/rf-app/src/folder_view/sort_ext.rs:336:    pub(crate) fn sort_offers(&self, cx: &App) -> SortOffers {
+crates/rf-app/src/folder_view/sort_ext.rs:339:        let sync_possible = key != SortKey::Sync && self.sync_column_possible(cx);
+crates/rf-app/src/folder_view/sort_ext.rs:344:    pub(super) fn sortx_header(&self, id: &'static str, label: &'static str, width: f32, key: SortKey, p: &Palette
+crates/rf-app/src/folder_view/sort_ext.rs:372:    use rf_core::sortkeys::NO_RANK;
+crates/rf-app/src/folder_view/sort_ext.rs:374:    use rf_core::{Entry, EntryKind, SortKey, SortSpec};
+crates/rf-app/src/folder_view/sort_ext.rs:411:        assert!(ranks_order_the_list(SortKey::Tag, false));
+crates/rf-app/src/folder_view/sort_ext.rs:412:        assert!(ranks_order_the_list(SortKey::Path, false));
+crates/rf-app/src/folder_view/sort_ext.rs:413:        assert!(!ranks_order_the_list(SortKey::Tag, true));
+crates/rf-app/src/folder_view/sort_ext.rs:414:        assert!(!ranks_order_the_list(SortKey::Path, true));
+crates/rf-app/src/folder_view/sort_ext.rs:416:        for k in [SortKey::Name, SortKey::Modified, SortKey::Created, SortKey::Size, SortKey::Type, SortKey::Sync]
+crates/rf-app/src/folder_view/sort_ext.rs:423:        assert_eq!(key_after_reset(SortKey::Path, false), SortKey::Name);
+crates/rf-app/src/folder_view/sort_ext.rs:424:        assert_eq!(key_after_reset(SortKey::Path, true), SortKey::Path);
+crates/rf-app/src/folder_view/sort_ext.rs:425:        for k in [SortKey::Name, SortKey::Modified, SortKey::Created, SortKey::Size, SortKey::Type, SortKey::Tag, 
+crates/rf-app/src/folder_view/sort_ext.rs:434:        assert_eq!(offers_for(SortKey::Name, false, true, false), SortOffers { tag: true, path: false, sync: false
+crates/rf-app/src/folder_view/sort_ext.rs:436:        assert_eq!(offers_for(SortKey::Name, false, true, true), SortOffers { tag: true, path: false, sync: true }
+crates/rf-app/src/folder_view/sort_ext.rs:438:        assert_eq!(offers_for(SortKey::Name, true, false, false), SortOffers { tag: true, path: true, sync: false 
+crates/rf-app/src/folder_view/sort_ext.rs:440:        assert_eq!(offers_for(SortKey::Name, false, false, false), SortOffers { tag: false, path: false, sync: fal
+crates/rf-app/src/folder_view/sort_ext.rs:442:        assert!(offers_for(SortKey::Path, false, true, false).path);
+crates/rf-app/src/folder_view/sort_ext.rs:443:        assert!(offers_for(SortKey::Sync, false, false, false).sync);
+crates/rf-app/src/folder_view/sort_ext.rs:444:        assert!(offers_for(SortKey::Tag, false, false, false).tag);
+crates/rf-app/src/folder_view/sort_ext.rs:479:        let r = make_ranks(SortKey::Tag, &es, &Folders::Same(PathBuf::from(r"C:\Docs")), &t);
+crates/rf-app/src/folder_view/sort_ext.rs:483:        assert_eq!(make_ranks(SortKey::Tag, &es, &each, &t), vec![1, NO_RANK, 0, NO_RANK]);
+crates/rf-app/src/folder_view/sort_ext.rs:489:        let r = make_ranks(SortKey::Tag, &es, &Folders::Same(PathBuf::from(r"C:\x")), &HashMap::new());
+crates/rf-app/src/folder_view/sort_ext.rs:497:        assert_eq!(make_ranks(SortKey::Path, &es, &each, &HashMap::new()), vec![1, 0, 1]);
+crates/rf-app/src/folder_view/sort_ext.rs:499:        assert_eq!(make_ranks(SortKey::Path, &es, &Folders::Same(PathBuf::from(r"C:\q")), &HashMap::new()), vec![0
+crates/rf-app/src/folder_view/sort_ext.rs:517:        let ranks = make_ranks(SortKey::Tag, &es, &Folders::Same(PathBuf::from(r"C:\Big")), &table);
+crates/rf-app/src/folder_view/sort_ext.rs:527:        let ranks = make_ranks(SortKey::Tag, &es, &Folders::Same(PathBuf::from(r"C:\Docs")), &t);
+crates/rf-app/src/folder_view/sort_ext.rs:529:        SortSpec { key: SortKey::Tag, ..SortSpec::default() }.sort_indices_ranked(&es, &ranks, &mut idx);
+crates/rf-app/src/folder_view.rs:21:use rf_core::{Entry, History, Location, SortDir, SortKey, SortSpec, format};
+crates/rf-app/src/folder_view.rs:534:    let sort = if sort.key.needs_ranks() && ranks.is_none() { SortSpec { key: SortKey::Name, ..sort } } else { sort };
+crates/rf-app/src/folder_view.rs:1043:                dirs_first: prefs.folders_first,
+crates/rf-app/src/folder_view.rs:1044:                files_first: !prefs.folders_first && prefs.files_first,
+crates/rf-app/src/folder_view.rs:2488:                    rf_core::sortkeys::patch_ranked(&self.sort, &fresh, kept, s, &remap, r, |e| {
+crates/rf-app/src/folder_view.rs:2489:                        gone_ranks.get(fold(&e.name).as_ref()).copied().unwrap_or(rf_core::sortkeys::NO_RANK)
+crates/rf-app/src/folder_view.rs:2754:            s.folders_first = l.dirs_first;
+crates/rf-app/src/folder_view.rs:2844:                        sort: if grid { s.default_sort } else { rf_core::SortKey::Modified },
+crates/rf-app/src/folder_view.rs:2846:                        dirs_first: s.folders_first,
+crates/rf-app/src/folder_view.rs:2847:                        files_first: !s.folders_first && s.files_first,
+crates/rf-app/src/folder_view.rs:2864:                    dirs_first: s.folders_first,
+crates/rf-app/src/folder_view.rs:2865:                    files_first: !s.folders_first && s.files_first,
+crates/rf-app/src/folder_view.rs:3055:    pub fn set_sort(&mut self, key: SortKey, cx: &mut Context<Self>) {
+crates/rf-app/src/folder_view.rs:4405:        if self.apply_dir_sizes(on_disk) && self.sort.key == SortKey::Size {
+crates/rf-app/src/folder_view.rs:4432:        if self.sort.key != SortKey::Size || !cx.global::<crate::settings::Settings>().calculate_folder_sizes {
+crates/rf-app/src/folder_view.rs:5096:        let col = |id: &'static str, label: &'static str, key: SortKey, w: Option<Pixels>, right: bool, cx: &mut Context<S
+crates/rf-app/src/folder_view.rs:5148:                col("h-name", t!("Ad"), SortKey::Name, self.name_fixed(cx).map(px), false, cx)
+crates/rf-app/src/folder_view.rs:5160:                    cells.push((ColKey::Tags, self.sortx_header("h-tags", t!("Dosya etiketi"), w[4], SortKey::Tag, p, cx).
+crates/rf-app/src/folder_view.rs:5166:                    cells.push((ColKey::Sync, self.sortx_header("h-sync", t!("Eşitleme durumu"), w[6], SortKey::Sync, p, 
+crates/rf-app/src/folder_view.rs:5174:                    cells.push((ColKey::Modified, col("h-mod", t!("Değiştirme tarihi"), SortKey::Modified, Some(px(w[0])
+crates/rf-app/src/folder_view.rs:5177:                    cells.push((ColKey::Created, col("h-created", t!("Oluşturma tarihi"), SortKey::Created, Some(px(w[1])
+crates/rf-app/src/folder_view.rs:5181:                    let c = col("h-type", if search { t!("Konum") } else { t!("Tür") }, if search { SortKey::Path } else 
+crates/rf-app/src/folder_view.rs:5186:                    cells.push((ColKey::Size, col("h-size", t!("Boyut"), SortKey::Size, Some(px(w[3])), right, cx).relativ
+crates/rf-app/src/folder_view.rs:6601:        use rf_core::{Entry, EntryKind, entry::Filter, sort::{SortKey, SortSpec}};
+crates/rf-app/src/folder_view.rs:6608:        for key in [SortKey::Name, SortKey::Size, SortKey::Modified] {
+crates/rf-app/src/folder_view.rs:7006:    open_in_background_sorted(path, SortKey::Name, true, cx)
+crates/rf-app/src/folder_view.rs:7010:pub(crate) fn open_in_background_sorted(path: PathBuf, key: SortKey, ascending: bool, cx: &mut App) {
+crates/rf-app/src/layouts.rs:20:    pub sort: rf_core::SortKey,
+crates/rf-app/src/layouts.rs:38:    sort: rf_core::SortKey,
+crates/rf-app/src/layouts.rs:73:            sort: rf_core::SortKey::from_stored(f.sort, f.sort_x.as_deref()),
+crates/rf-app/src/layouts.rs:171:    use rf_core::SortKey;
+crates/rf-app/src/layouts.rs:177:    fn layout(sort: SortKey) -> FolderLayout {
+crates/rf-app/src/layouts.rs:211:        assert_eq!(map["c:\\a"].sort, SortKey::Size);
+crates/rf-app/src/layouts.rs:214:        assert_eq!(map["c:\\b"].sort, SortKey::Type);
+crates/rf-app/src/layouts.rs:219:        for k in [SortKey::Tag, SortKey::Path, SortKey::Sync, SortKey::Modified] {
+crates/rf-app/src/layouts.rs:229:        map.insert("c:\\t".to_string(), layout(SortKey::Tag));
+crates/rf-app/src/layouts.rs:230:        map.insert("c:\\s".to_string(), layout(SortKey::Size));
+crates/rf-app/src/layouts.rs:239:        assert!(!serde_json::to_string(&layout(SortKey::Size)).unwrap().contains("sort_x"));
+crates/rf-app/src/layouts.rs:246:        assert_eq!(l.sort, SortKey::Modified);
+crates/rf-app/src/look/viewers/archive.rs:416:    fn folders_first_then_names() {
+crates/rf-app/src/recycle_view.rs:161:    fn sort_by(&mut self, col: Col, cx: &mut Context<Self>) {
+crates/rf-app/src/recycle_view.rs:446:        let (sort_col, sort_desc) = self.sort;
+crates/rf-app/src/recycle_view.rs:456:                .when(sort_col == col, |d| d.child(Icon::new(if sort_desc { L::ChevronDown } else { L::ChevronUp }).size(p
+crates/rf-app/src/settings.rs:766:    pub default_sort: rf_core::SortKey,
+crates/rf-app/src/settings.rs:769:    pub folders_first: bool,
+crates/rf-app/src/settings.rs:770:    /// Files before folders (ignored while `folders_first` is on).
+crates/rf-app/src/settings.rs:1214:            default_sort: rf_core::SortKey::Name,
+crates/rf-app/src/settings.rs:1217:            folders_first: true,
+crates/rf-app/src/settings_view.rs:2300:    use rf_core::SortKey;
+crates/rf-app/src/settings_view.rs:2338:                    (SortKey::Name, t!("Ad").into()),
+crates/rf-app/src/settings_view.rs:2339:                    (SortKey::Modified, t!("Değiştirme tarihi").into()),
+crates/rf-app/src/settings_view.rs:2340:                    (SortKey::Created, t!("Oluşturma tarihi").into()),
+crates/rf-app/src/settings_view.rs:2341:                    (SortKey::Type, t!("Tür").into()),
+crates/rf-app/src/settings_view.rs:2342:                    (SortKey::Size, t!("Boyut").into()),
+crates/rf-app/src/settings_view.rs:2348:        card(p, L::FolderUp, t!("Önce klasörler"), None, sw("dirs-first", p, s.folders_first, |s, v| s.folders_first =
+crates/rf-app/src/shell/desktop/menus.rs:291:fn sort_label(k: SortName) -> &'static str {
+crates/rf-app/src/shell/desktop/menu_plan.rs:272:pub fn sort_hint(current: SortName, descending: bool, row: SortName) -> Option<&'static str> {
+crates/rf-app/src/shell/desktop/menu_plan.rs:278:pub fn sort_choice(current: SortName, descending: bool, chosen: SortName) -> (SortName, bool) {
+crates/rf-app/src/shell/desktop/menu_plan.rs:617:    fn the_chosen_sort_key_shows_which_way_the_order_runs_and_no_other_row_shows_anything() {
+crates/rf-app/src/shell/desktop/operations.rs:577:    pub(super) fn sort_by(&mut self, key: SortName, descending: bool, cx: &mut Context<Self>) {
+crates/rf-app/src/shell/desktop/view.rs:508:        let (sort_key, sort_dir) = {
+crates/rf-app/src/shell/desktop/view.rs:512:        sort_items(&mut items, sort_key, sort_dir);
+crates/rf-core/examples/sortkeys_probe.rs:5://!   cargo run --offline --release -p rf-core --example sortkeys_probe
+crates/rf-core/examples/sortkeys_probe.rs:9:use rf_core::sortkeys::{self, NO_RANK};
+crates/rf-core/examples/sortkeys_probe.rs:11:use rf_core::{Entry, EntryKind, SortDir, SortKey, SortSpec, attrs};
+crates/rf-core/examples/sortkeys_probe.rs:19:                0 => sortkeys::ATTR_PINNED,
+crates/rf-core/examples/sortkeys_probe.rs:43:        SortSpec { key: SortKey::Size, ..SortSpec::default() }.sort_indices(&entries, &mut idx);
+crates/rf-core/examples/sortkeys_probe.rs:47:        SortSpec { key: SortKey::Sync, ..SortSpec::default() }.sort_indices(&entries, &mut idx);
+crates/rf-core/examples/sortkeys_probe.rs:51:        ranks = sortkeys::rank_paths(folders.iter().map(String::as_str));
+crates/rf-core/examples/sortkeys_probe.rs:55:        SortSpec { key: SortKey::Path, ..SortSpec::default() }.sort_indices_ranked(&entries, &ranks, &mut idx);
+crates/rf-core/examples/sortkeys_probe.rs:59:        SortSpec { key: SortKey::Tag, dir: SortDir::Desc, ..SortSpec::default() }.sort_indices_ranked(&entries, &ta
+crates/rf-core/src/desktop/items.rs:18:use crate::sort::{SortDir, SortKey, SortSpec, natural_cmp};
+crates/rf-core/src/desktop/items.rs:361:pub fn sort_items(items: &mut [DesktopItem], key: SortKey, dir: SortDir) {
+crates/rf-core/src/desktop/items.rs:573:    fn sort_commands() {
+crates/rf-core/src/desktop/items.rs:585:        assert_eq!(order(SortKey::Name, SortDir::Asc), ["This PC", "Recycle Bin", "Zdir", "a.png", "a.txt", "b.txt", "c.
+crates/rf-core/src/desktop/items.rs:586:        assert_eq!(order(SortKey::Name, SortDir::Desc), ["This PC", "Recycle Bin", "Zdir", "c.txt", "b.txt", "a.txt", "a
+crates/rf-core/src/desktop/items.rs:587:        assert_eq!(order(SortKey::Size, SortDir::Asc)[2..], ["Zdir", "c.txt", "a.txt", "b.txt", "a.png"].map(String::fro
+crates/rf-core/src/desktop/items.rs:588:        assert_eq!(order(SortKey::Modified, SortDir::Desc)[2..], ["Zdir", "b.txt", "a.txt", "c.txt", "a.png"].map(String
+crates/rf-core/src/desktop/items.rs:589:        assert_eq!(order(SortKey::Type, SortDir::Asc)[2..], ["Zdir", "a.png", "a.txt", "b.txt", "c.txt"].map(String::fro
+crates/rf-core/src/desktop/store.rs:28:use crate::sort::{SortDir, SortKey};
+crates/rf-core/src/desktop/store.rs:88:    pub fn key(self) -> SortKey {
+crates/rf-core/src/desktop/store.rs:90:            SortName::Name => SortKey::Name,
+crates/rf-core/src/desktop/store.rs:91:            SortName::Size => SortKey::Size,
+crates/rf-core/src/desktop/store.rs:92:            SortName::Type => SortKey::Type,
+crates/rf-core/src/desktop/store.rs:93:            SortName::Modified => SortKey::Modified,
+crates/rf-core/src/desktop/store.rs:495:        assert_eq!(s.sort.key.key(), SortKey::Size);
+crates/rf-core/src/lib.rs:18:pub mod sortkeys;
+crates/rf-core/src/lib.rs:26:pub use sort::{SortDir, SortKey, SortSpec};
+crates/rf-core/src/navtree.rs:392:    fn sort_children(&mut self, id: NodeId) {
+crates/rf-core/src/propcols.rs:264:pub fn sort_order(entries: &[Entry], values: &[PropValue], spec: &SortSpec) -> Vec<u32> {
+crates/rf-core/src/propcols.rs:665:    fn a_sort_keeps_folders_first_puts_empty_last_and_breaks_ties_by_name() {
+crates/rf-core/src/sort.rs:9:pub enum SortKey {
+crates/rf-core/src/sort.rs:17:    /// see `sortkeys`. Stored apart from the five above in the layout file.
+crates/rf-core/src/sort.rs:43:    pub key: SortKey,
+crates/rf-core/src/sort.rs:52:        Self { key: SortKey::Name, dir: SortDir::Asc, dirs_first: true, files_first: false }
+crates/rf-core/src/sort.rs:59:    pub fn toggled(self, key: SortKey) -> Self {
+crates/rf-core/src/sort.rs:64:                SortKey::Modified | SortKey::Created | SortKey::Size => SortDir::Desc,
+crates/rf-core/src/sort.rs:96:            SortKey::Name | SortKey::Tag | SortKey::Path => Ordering::Equal,
+crates/rf-core/src/sort.rs:97:            SortKey::Modified => a.modified_ms.cmp(&b.modified_ms),
+crates/rf-core/src/sort.rs:98:            SortKey::Created => a.created_ms.cmp(&b.created_ms),
+crates/rf-core/src/sort.rs:99:            SortKey::Size => a.size.cmp(&b.size),
+crates/rf-core/src/sort.rs:100:            SortKey::Type => a.ext.cmp(&b.ext),
+crates/rf-core/src/sort.rs:101:            SortKey::Sync => crate::sortkeys::sync_rank(a).cmp(&crate::sortkeys::sync_rank(b)),
+crates/rf-core/src/sort.rs:107:    /// entry: `ra`, `rb`). A tag sort keeps the entries without a tag ([`crate::sortkeys::NO_RANK`])
+crates/rf-core/src/sort.rs:113:        if self.key == SortKey::Path {
+crates/rf-core/src/sort.rs:126:        if self.key == SortKey::Tag {
+crates/rf-core/src/sort.rs:127:            use crate::sortkeys::NO_RANK;
+crates/rf-core/src/sort.rs:138:    pub fn sort_indices(&self, entries: &[Entry], idx: &mut [u32]) {
+crates/rf-core/src/sort.rs:144:    pub fn sort_indices_ranked(&self, entries: &[Entry], ranks: &[u32], idx: &mut [u32]) {
+crates/rf-core/src/sort.rs:148:        let rank = |i: u32| ranks.get(i as usize).copied().unwrap_or(crate::sortkeys::NO_RANK);
+crates/rf-core/src/sort.rs:411:        let s = SortSpec::default().toggled(SortKey::Size);
+crates/rf-core/src/sort.rs:415:        let s = s.toggled(SortKey::Size);
+crates/rf-core/src/sortkeys.rs:12://! The per-folder layout file keeps the key in two places ([`SortKey::stored`]) so that a build
+crates/rf-core/src/sortkeys.rs:19:use crate::sort::{SortKey, natural_cmp};
+crates/rf-core/src/sortkeys.rs:141:impl SortKey {
+crates/rf-core/src/sortkeys.rs:145:        matches!(self, SortKey::Tag | SortKey::Path | SortKey::Sync)
+crates/rf-core/src/sortkeys.rs:150:        matches!(self, SortKey::Tag | SortKey::Path)
+crates/rf-core/src/sortkeys.rs:156:    pub fn stored(self) -> (SortKey, Option<&'static str>) {
+crates/rf-core/src/sortkeys.rs:158:            SortKey::Tag => (SortKey::Name, Some("tag")),
+crates/rf-core/src/sortkeys.rs:159:            SortKey::Path => (SortKey::Name, Some("path")),
+crates/rf-core/src/sortkeys.rs:160:            SortKey::Sync => (SortKey::Name, Some("sync")),
+crates/rf-core/src/sortkeys.rs:167:    pub fn from_stored(base: SortKey, extra: Option<&str>) -> SortKey {
+crates/rf-core/src/sortkeys.rs:169:            Some("tag") => SortKey::Tag,
+crates/rf-core/src/sortkeys.rs:170:            Some("path") => SortKey::Path,
+crates/rf-core/src/sortkeys.rs:171:            Some("sync") => SortKey::Sync,
+crates/rf-core/src/sortkeys.rs:198:        SortSpec { key: SortKey::Sync, ..SortSpec::default() }.sort_indices(&es, &mut idx);
+crates/rf-core/src/sortkeys.rs:201:        SortSpec { key: SortKey::Sync, dir: SortDir::Desc, ..SortSpec::default() }.sort_indices(&es, &mut idx);
+crates/rf-core/src/sortkeys.rs:234:        let asc = SortSpec { key: SortKey::Tag, ..SortSpec::default() };
+crates/rf-core/src/sortkeys.rs:252:        SortSpec { key: SortKey::Tag, ..SortSpec::default() }.sort_indices_ranked(&es, &[0], &mut idx);
+crates/rf-core/src/sortkeys.rs:283:        let spec = SortSpec { key: SortKey::Path, ..SortSpec::default() };
+crates/rf-core/src/sortkeys.rs:301:        SortSpec { key: SortKey::Path, ..SortSpec::default() }.sort_indices_ranked(&es, &ranks, &mut idx);
+crates/rf-core/src/sortkeys.rs:307:    fn a_sort_by_path_keeps_each_folders_hits_together_with_folders_first_only_inside_a_folder() {
+crates/rf-core/src/sortkeys.rs:314:        let spec = SortSpec { key: SortKey::Path, ..SortSpec::default() };
+crates/rf-core/src/sortkeys.rs:337:        let spec = SortSpec { key: SortKey::Tag, ..SortSpec::default() };
+crates/rf-core/src/sortkeys.rs:350:        for k in [SortKey::Tag, SortKey::Path, SortKey::Sync] {
+crates/rf-core/src/sortkeys.rs:352:            assert_eq!(base, SortKey::Name, "an older build must be able to read {k:?}");
+crates/rf-core/src/sortkeys.rs:353:            assert_eq!(SortKey::from_stored(base, extra), k);
+crates/rf-core/src/sortkeys.rs:356:        for k in [SortKey::Name, SortKey::Modified, SortKey::Created, SortKey::Size, SortKey::Type] {
+crates/rf-core/src/sortkeys.rs:358:            assert_eq!(SortKey::from_stored(k, None), k);
+crates/rf-core/src/sortkeys.rs:362:        assert_eq!(SortKey::from_stored(SortKey::Size, Some("owner")), SortKey::Size);
+crates/rf-core/src/sortkeys.rs:363:        assert!(SortKey::Tag.needs_ranks() && SortKey::Path.needs_ranks());
+crates/rf-core/src/sortkeys.rs:364:        assert!(!SortKey::Sync.needs_ranks() && !SortKey::Name.needs_ranks());
+crates/rf-mac/src/archive.rs:105:    pub fn folder(&self, inner: String, column: SortColumn, ascending: bool, folders_first: bool, show_hidden: bool) -> Option<
+crates/rf-mac/src/archive.rs:110:        folder.arrange(column, ascending, folders_first, show_hidden, String::new());
+crates/rf-mac/src/diskusage.rs:168:fn sort(n: &mut Node) {
+crates/rf-mac/src/lib.rs:15:use rf_core::sort::{SortDir, SortKey, SortSpec};
+crates/rf-mac/src/lib.rs:65:impl From<SortColumn> for SortKey {
+crates/rf-mac/src/lib.rs:68:            SortColumn::Name => SortKey::Name,
+crates/rf-mac/src/lib.rs:69:            SortColumn::Modified => SortKey::Modified,
+crates/rf-mac/src/lib.rs:70:            SortColumn::Created => SortKey::Created,
+crates/rf-mac/src/lib.rs:71:            SortColumn::Size => SortKey::Size,
+crates/rf-mac/src/lib.rs:72:            SortColumn::Kind => SortKey::Type,
+crates/rf-mac/src/lib.rs:133:        path: String, column: SortColumn, ascending: bool, folders_first: bool, show_hidden: bool,
+crates/rf-mac/src/lib.rs:138:        folder.arrange(column, ascending, folders_first, show_hidden, String::new());
+crates/rf-mac/src/lib.rs:146:        label: String, paths: Vec<String>, column: SortColumn, ascending: bool, folders_first: bool, show_hidden: bool,
+crates/rf-mac/src/lib.rs:159:        folder.arrange(column, ascending, folders_first, show_hidden, String::new());
+crates/rf-mac/src/lib.rs:207:    pub fn arrange(&self, column: SortColumn, ascending: bool, folders_first: bool, show_hidden: bool, filter: String) {
+crates/rf-mac/src/lib.rs:211:            dirs_first: folders_first,
+crates/rf-win/examples/desktop_probe.rs:23:use rf_core::{SortDir, SortKey};
+crates/rf-win/examples/desktop_probe.rs:166:    sort_items(&mut items, SortKey::Name, SortDir::Asc);
+crates/rf-win/src/diskusage.rs:311:    pub fn sorted_children(&self, i: u32, m: Metric) -> Vec<u32> {
+crates/rf-win/src/dock/startlist.rs:77:pub fn sort_apps(apps: &mut [App], turkish: bool) {
+crates/rf-win/src/dock/startlist.rs:243:    fn sorted_names(names: &[&str], turkish: bool) -> Vec<String> {
+crates/rf-win/src/neighbours.rs:54:pub fn sort_property(key: rf_core::sort::SortKey) -> &'static str {
+crates/rf-win/src/neighbours.rs:55:    use rf_core::sort::SortKey;
+crates/rf-win/src/neighbours.rs:57:        SortKey::Modified => "System.DateModified",
+crates/rf-win/src/neighbours.rs:58:        SortKey::Created => "System.DateCreated",
+crates/rf-win/src/neighbours.rs:59:        SortKey::Size => "System.Size",
+crates/rf-win/src/neighbours.rs:60:        SortKey::Type => "System.ItemTypeText",
+crates/rf-win/src/neighbours.rs:179:        println!("{:?}", launch_in_this_process(p, sort_property(rf_core::sort::SortKey::Name), true));
+crates/rf-win/src/openrules.rs:54:    open_in_order(path, rf_core::sort::SortKey::Name, true)
+crates/rf-win/src/openrules.rs:59:pub fn open_in_order(path: &Path, key: rf_core::sort::SortKey, ascending: bool) -> anyhow::Result<Opened> {

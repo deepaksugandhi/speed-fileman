@@ -1,0 +1,25 @@
+test update_splash::tests::animation_decodes ... ok
+test status_center::tests::an_item_a_running_copy_makes_is_still_arriving_and_older_ones_are_not ... ok
+test program_launch::tests::batch_shortcut_receives_a_file_path_with_spaces_and_ampersand ... ok
+test dock::size_pref::tests::a_number_loads_as_a_number_and_is_saved_as_one ... ok
+
+test result: ok. 1142 passed; 0 failed; 11 ignored; 0 measured; 0 filtered out; finished in 5.20s
+
+     Running unittests src\bin\directlook.rs (target\debug\build\rf-app/f42bf56e71bf59cd\out\directlook-f42bf56e71bf59cd.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\main.rs (target\debug\build\rf-app/60739705f5c8db27\out\rustyfiles-60739705f5c8db27.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests rf_app
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

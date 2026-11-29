@@ -1,0 +1,1 @@
+[["    pub folders_first: bool,\n","    pub folders_first: bool,\n    /// Folders always first, each A to Z, whatever the sort (see `rf_core::SortSpec::folders_by_name`).\n    pub folders_first_by_name: bool,\n"],["            folders_first: true,\n","            folders_first: true,\n            folders_first_by_name: true,\n"]]

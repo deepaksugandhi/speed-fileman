@@ -1,0 +1,151 @@
+21:/// The language setting. `Other(i)` is `LOCALES[i]`.
+22:#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+23:pub enum Lang {
+25:    #[default]
+32:impl Lang {
+34:    pub fn code(self) -> &'static str {
+36:            Lang::System => "system",
+37:            Lang::Tr => "tr",
+38:            Lang::En => "en",
+39:            Lang::Other(i) => LOCALES.get(i as usize).map_or("en", |l| l.0),
+43:    pub fn from_code(code: &str) -> Lang {
+45:            "system" => Lang::System,
+46:            "tr" | "tr-TR" => Lang::Tr,
+47:            "en" | "en-US" => Lang::En,
+48:            c => LOCALES.iter().position(|l| l.0.eq_ignore_ascii_case(c)).map_or(Lang::System, |i| Lang::Other(i as u16)),
+53:    pub fn resolve(self) -> Lang {
+55:            Lang::System => system_lang(),
+61:    pub fn native_name(self) -> &'static str {
+63:            Lang::System => "",
+64:            Lang::Tr => "Türkçe",
+65:            Lang::En => "English",
+66:            Lang::Other(_) => {
+75:    pub fn all() -> Vec<Lang> {
+76:        let mut v = vec![Lang::Tr, Lang::En];
+77:        let mut others: Vec<Lang> = (0..LOCALES.len() as u16).map(Lang::Other).filter(|l| !l.is_rtl()).collect();
+84:impl Lang {
+85:    fn is_rtl(self) -> bool {
+90:/// Written right to left; translated, but not offered yet (see [`Lang::all`]).
+91:const RTL: &[&str] = &["ar", "he-IL", "fa-IR"];
+93:impl Serialize for Lang {
+94:    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+99:impl<'de> Deserialize<'de> for Lang {
+100:    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+101:        Ok(Lang::from_code(&String::deserialize(d)?))
+106:const NATIVE: &[(&str, &str)] = &[
+157:fn match_tag(tag: &str) -> Lang {
+162:        "tr" => return Lang::Tr,
+163:        "en" if lower != "en-gb" => return Lang::En,
+165:        "ar" | "he" | "iw" | "fa" => return Lang::En,
+168:    let pick = |code: &str| LOCALES.iter().position(|l| l.0.eq_ignore_ascii_case(code)).map(|i| Lang::Other(i as u16));
+186:    LOCALES
+189:        .map_or(Lang::En, |i| Lang::Other(i as u16))
+193:fn system_lang() -> Lang {
+194:    use windows::Win32::Globalization::{GetUserDefaultUILanguage, LCIDToLocaleName};
+196:    let n = unsafe { LCIDToLocaleName(GetUserDefaultUILanguage() as u32, Some(&mut buf), 0) };
+198:        return Lang::En;
+203:// 0 = Tr, 1 = En, 2 + i = LOCALES[i] (resolved; never System).
+204:static ACTIVE: AtomicU16 = AtomicU16::new(0);
+211:#[cfg(test)]
+213:    static TEST_ACTIVE: std::cell::Cell<Option<u16>> = const { std::cell::Cell::new(None) };
+217:pub fn set(lang: Lang) {
+220:        Lang::Tr | Lang::System => 0,
+221:        Lang::En => 1,
+222:        Lang::Other(i) => 2 + i,
+224:    #[cfg(test)]
+225:    TEST_ACTIVE.set(Some(code));
+226:    #[cfg(not(test))]
+227:    ACTIVE.store(code, Ordering::Relaxed);
+228:    rf_core::format::set_english(l != Lang::Tr);
+232:        Lang::Other(_) => rf_core::format::units_for(l.code()),
+242:fn relative_words(kind: rf_core::format::Relative) -> &'static str {
+253:fn ago_template(key: &str, tr: &'static str, en: &'static str) -> &'static str {
+254:    if is_tr() {
+261:pub fn active() -> Lang {
+262:    #[cfg(test)]
+263:    let code = TEST_ACTIVE.get().unwrap_or_else(|| ACTIVE.load(Ordering::Relaxed));
+264:    #[cfg(not(test))]
+265:    let code = ACTIVE.load(Ordering::Relaxed);
+267:        0 => Lang::Tr,
+268:        1 => Lang::En,
+269:        n => Lang::Other(n - 2),
+273:pub fn is_tr() -> bool {
+274:    active() == Lang::Tr
+277:static EN: LazyLock<HashMap<&'static str, &'static str>> =
+281:static TABLES: LazyLock<Vec<OnceLock<HashMap<u32, &'static str>>>> = LazyLock::new(|| LOCALES.iter().map(|_| OnceLock::new()).collect());
+283:fn table(i: u16) -> Option<&'static HashMap<u32, &'static str>> {
+284:    let cell = TABLES.get(i as usize)?;
+286:        let raw: HashMap<String, String> = serde_json::from_str(LOCALES[i as usize].1).unwrap_or_else(|e| {
+287:            log::warn!("i18n: {} unreadable: {e}", LOCALES[i as usize].0);
+299:pub fn english_of(shown: &str) -> Option<&'static str> {
+300:    static MAPS: LazyLock<parking_lot::Mutex<HashMap<u16, &'static HashMap<&'static str, &'static str>>>> =
+302:    let (lang, i) = match active() {
+303:        Lang::En => return None,
+304:        Lang::Tr | Lang::System => (u16::MAX, None),
+305:        Lang::Other(i) => (i, Some(i)),
+308:        let mut m: HashMap<&'static str, &'static str> = HashMap::with_capacity(EN.len());
+322:pub fn key_id(key: &str) -> u32 {
+327:fn lookup(key: &str) -> Option<&'static str> {
+328:    match active() {
+329:        Lang::Tr | Lang::System => None,
+330:        Lang::En => EN.get(key).copied(),
+331:        Lang::Other(i) => table(i).and_then(|t| t.get(&key_id(key)).copied()).or_else(|| EN.get(key).copied()),
+336:pub fn t(tr: &'static str) -> &'static str {
+337:    if is_tr() {
+352:pub fn t_tip(tr: &'static str) -> String {
+353:    if is_tr() {
+367:pub fn tx(tr: &'static str, en: &'static str) -> &'static str {
+368:    match active() {
+369:        Lang::Tr | Lang::System => tr,
+370:        Lang::En => en,
+371:        Lang::Other(i) => table(i).and_then(|t| t.get(&key_id(&format!("en:{en}"))).copied()).unwrap_or(en),
+379:fn coded(s: &str) -> Option<(&str, &str)> {
+384:pub fn td(s: &str) -> String {
+385:    if is_tr() {
+408:fn template(key: &str) -> Option<&'static str> {
+409:    match active() {
+410:        Lang::Other(i) => table(i).and_then(|t| t.get(&key_id(key)).copied()),
+416:pub fn pct(v: f32) -> String {
+418:    match active() {
+419:        Lang::Tr | Lang::System => format!("%{v}"),
+424:fn counted(n: usize, tr: &str, one: &str, other: &str, en_one: &str, en_other: &str) -> String {
+425:    match active() {
+426:        Lang::Tr | Lang::System => tr.replace("{n}", &n.to_string()),
+435:pub fn items(n: usize) -> String {
+440:pub fn items_selected(n: usize) -> String {
+444:#[macro_export]
+451:#[cfg(test)]
+452:mod tests {
+455:    #[test]
+456:    fn en_keys_unique_and_nonempty() {
+465:    #[test]
+466:    fn ids_match_the_tools() {
+471:    #[test]
+472:    fn codes_round_trip_and_windows_tags_match() {
+473:        assert_eq!(Lang::from_code("tr"), Lang::Tr);
+474:        assert_eq!(Lang::from_code("en"), Lang::En);
+475:        assert_eq!(Lang::from_code("system"), Lang::System);
+476:        assert_eq!(Lang::from_code("xx-YY"), Lang::System);
+477:        assert_eq!(match_tag("tr-TR"), Lang::Tr);
+478:        assert_eq!(match_tag("en-US"), Lang::En);
+479:        for l in Lang::all() {
+480:            assert_eq!(Lang::from_code(l.code()), l);
+484:        assert_eq!(match_tag("ar-SA"), Lang::En);
+485:        if let Some(i) = LOCALES.iter().position(|l| l.0 == "de-DE") {
+486:            assert_eq!(match_tag("de-AT"), Lang::Other(i as u16));
+488:        if let Some(i) = LOCALES.iter().position(|l| l.0 == "zh-Hant") {
+489:            assert_eq!(match_tag("zh-TW"), Lang::Other(i as u16));
+491:        if let Some(i) = LOCALES.iter().position(|l| l.0 == "es-419") {
+492:            assert_eq!(match_tag("es-MX"), Lang::Other(i as u16));
+496:    #[test]
+497:    fn turkish_is_identity_and_english_translates() {
+499:        set(Lang::Tr);
+505:        set(Lang::En);
+534:        for i in 0..LOCALES.len() as u16 {
+535:            set(Lang::Other(i));
+536:            assert!(!table(i).unwrap().is_empty(), "{} is empty or unreadable", LOCALES[i as usize].0);
+541:            assert!(shown == "New folder" || english_of(shown) == Some("New folder"), "{}: {shown}", LOCALES[i as usize].0);
+552:                    LOCALES[i as usize].0
+556:        if let Some(i) = LOCALES.iter().position(|l| l.0 == "zh-Hans") {
+557:            set(Lang::Other(i as u16));
+568:        set(Lang::Tr);

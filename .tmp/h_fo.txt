@@ -1,0 +1,10 @@
+976:                // (the side columns were listed with the old rules)
+1314:        // the list's own visibility rules: hidden, system and dot files (issue 51: "Hidden files and dotfiles can't be hidden as
+4744:    fn open_entry(&mut self, ei: u32, cx: &mut Context<Self>) {
+6364:                        // single click" says otherwise; the Open dialog keeps its own rules below
+6990:pub(crate) fn open_file_or_link(path: PathBuf, cx: &mut App, folder: impl FnOnce(PathBuf, &mut App) + 'static) {
+7005:pub(crate) fn open_in_background(path: PathBuf, cx: &mut App) {
+7010:pub(crate) fn open_in_background_sorted(path: PathBuf, key: SortKey, ascending: bool, cx: &mut App) {
+7034:        match rf_win::openrules::open_in_order(&path, key, ascending) {
+7036:            Ok(_) if own && path.is_file() => rf_win::shell::note_recent(&path),
+7418:/// name left almost nothing to take it by. `boxes_from_rows` is the setting that turns the whole rule off: every press on a row

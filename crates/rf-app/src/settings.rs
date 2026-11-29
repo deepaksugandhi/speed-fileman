@@ -1240,7 +1240,7 @@ impl Default for Settings {
             theme_folder: String::new(),
             tab_terminal_button: true,
             preview_details: true,
-            type_to_filter: false,
+            type_to_filter: true,
             double_click_up: true,
             row_selection_box: true,
             select_previous_on_up: true,

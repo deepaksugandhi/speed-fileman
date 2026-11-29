@@ -1,0 +1,2 @@
+522:    /// UI language. English only: an older settings file value (`tr`, `de-DE`, `system`...) loads as English.
+1095:            language: Lang::En,

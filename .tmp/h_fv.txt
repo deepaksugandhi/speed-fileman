@@ -1,0 +1,23 @@
+3://! files and folders dropped on the page are added. The list is `Settings::favourites`; every change goes through `settings::update`,
+14:use crate::favourites::{self, Favourite, Presence, PresenceCache};
+55:        .drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(drop_bg).border_1().border_color(drop_border))
+57:        .on_drag_move::<ExternalPaths>(|ev: &DragMoveEvent<ExternalPaths>, _, _| {
+59:                gpui_windows::dnd_hint::set(gpui_windows::dnd_hint::COPY);
+62:        .on_drop(move |paths: &ExternalPaths, _, cx| {
+76:        let parent = favourites::parent_text(f);
+96:                .child(div().text_sm().truncate().text_color(if exists { p.text } else { p.text_secondary }).child(favourites::display_name(f)))
+150:            settings::update(cx, |s| {
+151:                favourites::move_up(&mut s.favourites, i);
+157:            settings::update(cx, |s| {
+158:                favourites::move_down(&mut s.favourites, i);
+165:        settings::update(cx, |s| {
+166:            favourites::remove(&mut s.favourites, &pth);
+182:                let presence = favourites::presence_of(&p);
+193:        cx.background_executor().timer(favourites::RECHECK_EVERY).await;
+208:    std::thread::spawn(move || match rf_win::shell::open(&path) {
+216:    let current = cx.global::<Settings>().favourites.iter().find(|f| f.path == path).map(favourites::display_name).unwrap_or_default();
+225:                settings::update(cx, move |s| {
+226:                    favourites::rename(&mut s.favourites, &path, Some(name.as_str()));
+239:    settings::update(cx, |s| {
+241:            favourites::add(&mut s.favourites, p);
+7852:pub(crate) fn drop_effect_over(dir: PathBuf) -> impl Fn(&DragMoveEvent<ExternalPaths>, &mut Window, &mut App) + 'static {

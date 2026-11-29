@@ -1,0 +1,37 @@
+crates/rf-app/src\ferry.rs:687:        let glass = glassy.then(|| crate::glass_watch::PopupGlass::start_panel(crate::look::window::hwnd_of(window), Palette::for_window(window).dark));
+crates/rf-app/src\glass_watch.rs:139:    pub fn start_panel(hwnd: isize, dark: bool) -> PopupGlass {
+crates/rf-app/src\glass_watch.rs:143:    /// [`start_panel`](Self::start_panel) for a small panel that wants a THIN edge: the glass's rim band is at most `rim_cap` CSS px
+crates/rf-app/src\glass_watch.rs:145:    pub fn start_panel_thin_rim(hwnd: isize, dark: bool, rim_cap: f32) -> PopupGlass {
+crates/rf-app/src\glass_watch.rs:150:    /// [`start_panel`](Self::start_panel) for a panel that is a SHAPE inside its window while an island grows into it (the dock's
+crates/rf-app/src\glass_watch.rs:154:    pub fn start_panel_shaped(hwnd: isize, dark: bool, shape: [f32; 4], radius_px: f32) -> PopupGlass {
+crates/rf-app/src\dock\app_menu.rs:429:            self.popup = Some(PopupGlass::start_panel(self.hwnd, dark));
+crates/rf-app/src\dock\actions.rs:139:    fn the_start_panels_actions_use_the_command_lines_rustyfiles_understands() {
+crates/rf-app/src\dock\cal_view.rs:191:                Some((shape, radius)) => PopupGlass::start_panel_shaped(self.hwnd, dark, shape, radius),
+crates/rf-app/src\dock\cal_view.rs:192:                None => PopupGlass::start_panel(self.hwnd, dark),
+crates/rf-app/src\dock\control_centre.rs:588:                Some((shape, radius)) => PopupGlass::start_panel_shaped(self.hwnd, dark, shape, radius),
+crates/rf-app/src\dock\control_centre.rs:589:                None => PopupGlass::start_panel(self.hwnd, dark),
+crates/rf-app/src\dock\grow_host.rs:946:    fn a_panel_is_anchored_by_its_islands_corner_and_only_the_start_panel_gives_up_a_row() {
+crates/rf-app/src\quick_search.rs:1063:        let glass = glassy.then(|| crate::glass_watch::PopupGlass::start_panel(crate::look::window::hwnd_of(window), Palette::for_window(window).dark));
+crates/rf-app/src\dock\island_menu.rs:478:            self.popup = Some(PopupGlass::start_panel(self.hwnd, dark));
+crates/rf-app/src\dock\eject_view.rs:168:                Some((shape, radius)) => PopupGlass::start_panel_shaped(self.hwnd, dark, shape, radius),
+crates/rf-app/src\dock\eject_view.rs:169:                None => PopupGlass::start_panel(self.hwnd, dark),
+crates/rf-app/src\dock\mod.rs:70:mod panel;
+crates/rf-app/src\dock\mod.rs:71:pub(crate) mod panel_parts;
+crates/rf-app/src\dock\start.rs:25://! Beside the result list stands the DETAIL PANE of the selected result (`start_pane.rs`): what it is, what can be done with it, an
+crates/rf-app/src\dock\start.rs:255:    /// The detail pane (`start_pane.rs`): what is known about the selected result, the reading that is under way, and the row the
+crates/rf-app/src\dock\start.rs:275:#[path = "start_pane.rs"]
+crates/rf-app/src\dock\start.rs:276:mod detail;
+crates/rf-app/src\dock\start.rs:560:                Some((shape, radius)) => PopupGlass::start_panel_shaped(self.hwnd, dark, shape, radius),
+crates/rf-app/src\dock\start.rs:561:                None => PopupGlass::start_panel(self.hwnd, dark),
+crates/rf-app/src\dock\start.rs:1875:        // the selected result's details beside the list (`start_pane.rs`); nothing beside an empty list
+crates/rf-app/src\dock\notif_view.rs:204:                Some((shape, radius)) => PopupGlass::start_panel_shaped(self.hwnd, dark, shape, radius),
+crates/rf-app/src\dock\notif_view.rs:205:                None => PopupGlass::start_panel(self.hwnd, dark),
+crates/rf-app/src\dock\hover_preview.rs:512:            self.popup = Some(PopupGlass::start_panel_thin_rim(self.hwnd, dark, rim_cap()));
+crates/rf-app/src\dock\tray_overflow.rs:135:                Some((shape, radius)) => PopupGlass::start_panel_shaped(self.hwnd, dark, shape, radius),
+crates/rf-app/src\dock\tray_overflow.rs:136:                None => PopupGlass::start_panel(self.hwnd, dark),
+crates/rf-app/src\dock\tray_tip.rs:360:            self.popup = Some(PopupGlass::start_panel(self.hwnd, dark));
+crates/rf-app/src\shell\keylayer.rs:615:    fn a_tap_toggles_the_start_panel_and_says_so() {
+crates/rf-app/src\snip\toolbar.rs:47:        self.popup = Some(PopupGlass::start_panel(self.hwnd, self.dark));
+crates/rf-app/src\shell\switcher\view.rs:174:        self.popup = Some(PopupGlass::start_panel(self.hwnd, self.dark));
+crates/rf-app/src\snip\notice.rs:80:            self.popup = Some(PopupGlass::start_panel(self.hwnd, self.dark));
+crates/rf-app/src\workspace.rs:6932:mod pane_tests {

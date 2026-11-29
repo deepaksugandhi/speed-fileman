@@ -1,0 +1,4 @@
+deleted crates/rf-app/src/open_rules_page.rs 301 lines 3
+deleted crates/rf-app/src/snip/notice.rs 224 lines 3
+deleted crates/rf-app/src/settings_view.rs 4043 lines 6
+deleted crates/rf-app/src/settings_view.rs 4028 lines 7

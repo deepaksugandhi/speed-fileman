@@ -1,0 +1,48 @@
+crates/rf-app/src/dock/middle.rs:1497:                        .drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(drop_fill))
+crates/rf-app/src/dock/middle.rs:1500:                        .on_drag_move::<ExternalPaths>(cx.listener(move |me, ev: &DragMoveEvent<ExternalPaths>, _, cx| {
+crates/rf-app/src/dock/middle.rs:1503:                        .on_drop(cx.listener(move |me, paths: &ExternalPaths, _, cx| me.files_dropped(ix, paths.paths().to
+crates/rf-app/src/dock/middle.rs:1573:                    .on_drag_move::<ExternalPaths>(cx.listener(move |me, ev: &DragMoveEvent<ExternalPaths>, _, cx| {
+crates/rf-app/src/favourites_view.rs:50:        .drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(pressed))
+crates/rf-app/src/favourites_view.rs:51:        .on_drop(move |paths: &ExternalPaths, _, cx| {
+crates/rf-app/src/folder_view.rs:6001:                    .on_drag_move::<ExternalPaths>(cx.listener(|this, ev: &DragMoveEvent<ExternalPaths>, _, cx| {
+crates/rf-app/src/folder_view.rs:6010:                    .on_drop(cx.listener(|this, paths: &ExternalPaths, _, cx| {
+crates/rf-app/src/folder_view.rs:7780:    row.drag_over::<ExternalPaths>(move |s, paths, _, _| {
+crates/rf-app/src/folder_view.rs:7783:    .on_drag_move::<ExternalPaths>({
+crates/rf-app/src/folder_view.rs:7796:    .on_drop(move |paths: &ExternalPaths, window, cx| {
+crates/rf-app/src/folder_view.rs:7847:pub(crate) fn drop_effect_over(dir: PathBuf) -> impl Fn(&DragMoveEvent<ExternalPaths>, &mut Window, &mut App) + 'static {
+crates/rf-app/src/shell/desktop/input.rs:447:    pub(super) fn on_external_move(&mut self, ev: &DragMoveEvent<ExternalPaths>, cx: &mut Context<Self>) {
+crates/rf-app/src/shell/desktop/input.rs:468:    pub(super) fn on_external_drop_background(&mut self, paths: &ExternalPaths, window: &mut Window, cx: &mut Conte
+crates/rf-app/src/shell/desktop/input.rs:476:    pub(super) fn on_external_drop_on_tile(&mut self, id: &ItemId, paths: &ExternalPaths, window: &mut Window, cx: 
+crates/rf-app/src/shell/desktop/view.rs:947:                    .drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(Hsla { a: 0.45, ..acc }).border_color(acc))
+crates/rf-app/src/shell/desktop/view.rs:948:                    .on_drop(cx.listener(move |this, paths: &ExternalPaths, window, cx| this.on_external_drop_on_til
+crates/rf-app/src/shell/desktop/view.rs:1201:            .on_drag_move::<ExternalPaths>(cx.listener(|this, ev: &DragMoveEvent<ExternalPaths>, _, cx| this.on_ext
+crates/rf-app/src/shell/desktop/view.rs:1202:            .on_drop(cx.listener(|this, paths: &ExternalPaths, window, cx| this.on_external_drop_background(paths, 
+crates/rf-app/src/sidebar_tree.rs:929:            .drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(drop_bg).border_1().border_color(drop_border))
+crates/rf-app/src/sidebar_tree.rs:930:            .on_drag_move::<ExternalPaths>(crate::folder_view::drop_effect_over(drop_dir.clone()))
+crates/rf-app/src/sidebar_tree.rs:931:            .on_drop(move |paths: &ExternalPaths, _, cx| drop_files(paths, drop_dir.clone(), cx))
+crates/rf-app/src/workspace.rs:3025:                    .on_drag_move::<ExternalPaths>(cx.listener(move |this, ev: &DragMoveEvent<ExternalPaths>, window, cx| {
+crates/rf-app/src/workspace.rs:3043:                        d.drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(drop_bg))
+crates/rf-app/src/workspace.rs:3044:                            .on_drag_move::<ExternalPaths>(crate::folder_view::drop_effect_over(dir.clone()))
+crates/rf-app/src/workspace.rs:3045:                            .on_drop(move |paths: &ExternalPaths, _, cx| drop_files(paths, dir.clone(), cx))
+crates/rf-app/src/workspace.rs:3278:                .on_drag_move::<ExternalPaths>(cx.listener(move |this, ev: &DragMoveEvent<ExternalPaths>, window, cx| {
+crates/rf-app/src/workspace.rs:3295:                    d.drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(drop_bg))
+crates/rf-app/src/workspace.rs:3296:                        .on_drag_move::<ExternalPaths>(crate::folder_view::drop_effect_over(dir.clone()))
+crates/rf-app/src/workspace.rs:3297:                        .on_drop(move |paths: &ExternalPaths, _, cx| drop_files(paths, dir.clone(), cx))
+crates/rf-app/src/workspace.rs:3706:    fn pin_dropped(&mut self, paths: &ExternalPaths, cx: &mut Context<Self>) {
+crates/rf-app/src/workspace.rs:4507:                        d.drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(drop_bg))
+crates/rf-app/src/workspace.rs:4508:                            .on_drag_move::<ExternalPaths>(crate::folder_view::drop_effect_over(dir.clone()))
+crates/rf-app/src/workspace.rs:4509:                            .on_drop(move |paths: &ExternalPaths, _, cx| drop_files(paths, dir.clone(), cx))
+crates/rf-app/src/workspace.rs:4830:                d.drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(drop_bg).border_1().border_color(drop_border))
+crates/rf-app/src/workspace.rs:4831:                    .on_drag_move::<ExternalPaths>(crate::folder_view::drop_effect_over(dir.clone()))
+crates/rf-app/src/workspace.rs:4832:                    .on_drop(move |paths: &ExternalPaths, _, cx| drop_files(paths, dir.clone(), cx))
+crates/rf-app/src/workspace.rs:4836:                d.drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(drop_bg).border_1().border_color(drop_border))
+crates/rf-app/src/workspace.rs:4837:                    .on_drag_move::<ExternalPaths>(|ev, _, _| {
+crates/rf-app/src/workspace.rs:4842:                    .on_drop(|paths: &ExternalPaths, _, cx| {
+crates/rf-app/src/workspace.rs:4911:            .on_drag_move::<ExternalPaths>(cx.listener(|this, ev: &DragMoveEvent<ExternalPaths>, _, cx| {
+crates/rf-app/src/workspace.rs:4929:            .on_drag_move::<ExternalPaths>(cx.listener(|this, _: &DragMoveEvent<ExternalPaths>, _, cx| {
+crates/rf-app/src/workspace.rs:4979:                .drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(drop_bg))
+crates/rf-app/src/workspace.rs:4980:                .on_drop(cx.listener(|this, paths: &ExternalPaths, _, cx| this.pin_dropped(paths, cx))),
+crates/rf-app/src/workspace.rs:5023:                    .drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(drop_bg).border_color(drop_border))
+crates/rf-app/src/workspace.rs:5024:                    .on_drop(cx.listener(|this, paths: &ExternalPaths, _, cx| this.pin_dropped(paths, cx))),
+crates/rf-app/src/workspace.rs:5678:pub(crate) fn drop_files(paths: &ExternalPaths, dest: PathBuf, cx: &mut App) {
+crates/rf-app/src/workspace.rs:5683:pub(crate) fn drop_files_then(paths: &ExternalPaths, dest: PathBuf, cx: &mut App, after: impl FnOnce(&mut App) + 'static) {

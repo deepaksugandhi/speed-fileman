@@ -1,0 +1,83 @@
+warning: unused workspace dependency `natord`
+  --> Cargo.toml:42:1
+   |
+42 | natord = "1"
+   | ^^^^^^
+--
+warning: unused import: `contclips::*`
+  --> crates\rustdecoder\tests\common\mod.rs:13:9
+   |
+13 | pub use contclips::*;
+   |         ^^^^^^^^^^^^
+--
+warning: unused import: `mkvclips::*`
+  --> crates\rustdecoder\tests\common\mod.rs:14:9
+   |
+14 | pub use mkvclips::*;
+   |         ^^^^^^^^^^^
+--
+warning: unused import: `mkvclips::*`
+  --> crates\rustdecoder\tests\common\mod.rs:14:9
+   |
+14 | pub use mkvclips::*;
+   |         ^^^^^^^^^^^
+--
+warning: unused import: `rf_core::openrules::OpenRule`
+   --> crates\rf-app\src\open_rules_page.rs:297:9
+    |
+297 |     use rf_core::openrules::OpenRule;
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+--
+warning: unused import: `std::path::PathBuf`
+   --> crates\rf-app\src\snip\notice.rs:217:9
+    |
+217 |     use std::path::PathBuf;
+    |         ^^^^^^^^^^^^^^^^^^
+--
+warning: unused import: `rf_win::snip::clip::Written`
+   --> crates\rf-app\src\snip\notice.rs:219:9
+    |
+219 |     use rf_win::snip::clip::Written;
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+--
+warning: unused import: `super::Outcome`
+   --> crates\rf-app\src\snip\notice.rs:222:9
+    |
+222 |     use super::Outcome;
+    |         ^^^^^^^^^^^^^^
+--
+warning: unused imports: `COLLECT_AT` and `COLLECT`
+    --> crates\rf-app\src\settings_view.rs:4003:17
+     |
+4003 |     use super::{COLLECT, COLLECT_AT, Found, Page, matching};
+     |                 ^^^^^^^  ^^^^^^^^^^
+--
+warning: unused import: `crate::settings::Settings`
+    --> crates\rf-app\src\settings_view.rs:4004:9
+     |
+4004 |     use crate::settings::Settings;
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+--
+warning: unused import: `crate::theme::Palette`
+    --> crates\rf-app\src\settings_view.rs:4005:9
+     |
+4005 |     use crate::theme::Palette;
+     |         ^^^^^^^^^^^^^^^^^^^^^
+--
+warning: unused imports: `COLLECT_AT`, `COLLECT`, `Found`, and `Page`
+    --> crates\rf-app\src\settings_view.rs:4031:17
+     |
+4031 |     use super::{COLLECT, COLLECT_AT, Found, Page};
+     |                 ^^^^^^^  ^^^^^^^^^^  ^^^^^  ^^^^
+--
+warning: unused import: `crate::settings::Settings`
+    --> crates\rf-app\src\settings_view.rs:4032:9
+     |
+4032 |     use crate::settings::Settings;
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+--
+warning: unused import: `crate::theme::Palette`
+    --> crates\rf-app\src\settings_view.rs:4033:9
+     |
+4033 |     use crate::theme::Palette;
+     |         ^^^^^^^^^^^^^^^^^^^^^

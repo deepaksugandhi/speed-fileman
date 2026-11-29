@@ -1,0 +1,37 @@
+2853:            let tab_dir = location.path().map(Path::to_path_buf);
+2883:            let drop_bg = p.selection;
+3026:                    .on_drag_move::<ExternalPaths>(cx.listener(move |this, ev: &DragMoveEvent<ExternalPaths>, window, cx| {
+3044:                        d.drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(drop_bg))
+3045:                            .on_drag_move::<ExternalPaths>(crate::folder_view::drop_effect_over(dir.clone()))
+3046:                            .on_drop(move |paths: &ExternalPaths, _, cx| drop_files(paths, dir.clone(), cx))
+3179:        let drop_bg = p.selection;
+3186:            let tab_dir = location.path().map(Path::to_path_buf);
+3279:                .on_drag_move::<ExternalPaths>(cx.listener(move |this, ev: &DragMoveEvent<ExternalPaths>, window, cx| {
+3296:                    d.drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(drop_bg))
+3297:                        .on_drag_move::<ExternalPaths>(crate::folder_view::drop_effect_over(dir.clone()))
+3298:                        .on_drop(move |paths: &ExternalPaths, _, cx| drop_files(paths, dir.clone(), cx))
+3463:                        let _ = me.update(cx, |ws, cx| ws.set_pinned(path.clone(), false, cx));
+3527:                Item::action(t!("Kenar çubuğundan kaldır"), MenuIcon::Lucide(L::PinOff), with(|ws, p, _, cx| ws.set_pinned(p, false, cx)))
+3529:                Item::action(t!("Kenar çubuğuna sabitle"), MenuIcon::Lucide(L::Pin), with(|ws, p, _, cx| ws.set_pinned(p, true, cx)))
+3707:    fn pin_dropped(&mut self, paths: &ExternalPaths, cx: &mut Context<Self>) {
+3723:    fn set_pinned(&mut self, path: PathBuf, pin: bool, cx: &mut Context<Self>) {
+4394:        let drop_bg = p.selection;
+4508:                        d.drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(drop_bg))
+4509:                            .on_drag_move::<ExternalPaths>(crate::folder_view::drop_effect_over(dir.clone()))
+4510:                            .on_drop(move |paths: &ExternalPaths, _, cx| drop_files(paths, dir.clone(), cx))
+4586:        let drop_bg = p.selection;
+4831:                d.drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(drop_bg).border_1().border_color(drop_border))
+4832:                    .on_drag_move::<ExternalPaths>(crate::folder_view::drop_effect_over(dir.clone()))
+4833:                    .on_drop(move |paths: &ExternalPaths, _, cx| drop_files(paths, dir.clone(), cx))
+4837:                d.drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(drop_bg).border_1().border_color(drop_border))
+4838:                    .on_drag_move::<ExternalPaths>(|ev, _, _| {
+4843:                    .on_drop(|paths: &ExternalPaths, _, cx| {
+4852:    fn render_sidebar(&mut self, p: &Palette, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+4912:            .on_drag_move::<ExternalPaths>(cx.listener(|this, ev: &DragMoveEvent<ExternalPaths>, _, cx| {
+4930:            .on_drag_move::<ExternalPaths>(cx.listener(|this, _: &DragMoveEvent<ExternalPaths>, _, cx| {
+4980:                .drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(drop_bg))
+4981:                .on_drop(cx.listener(|this, paths: &ExternalPaths, _, cx| this.pin_dropped(paths, cx))),
+5024:                    .drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(drop_bg).border_color(drop_border))
+5025:                    .on_drop(cx.listener(|this, paths: &ExternalPaths, _, cx| this.pin_dropped(paths, cx))),
+5688:pub(crate) fn drop_files(paths: &ExternalPaths, dest: PathBuf, cx: &mut App) {
+5693:pub(crate) fn drop_files_then(paths: &ExternalPaths, dest: PathBuf, cx: &mut App, after: impl FnOnce(&mut App) + 'static) {

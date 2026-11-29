@@ -1,0 +1,45 @@
+sidebar_tree.rs:929:            .drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(drop_bg).border_1().border_color(drop_border))
+sidebar_tree.rs:930:            .on_drag_move::<ExternalPaths>(crate::folder_view::drop_effect_over(drop_dir.clone()))
+sidebar_tree.rs:931:            .on_drop(move |paths: &ExternalPaths, _, cx| drop_files(paths, drop_dir.clone(), cx))
+sidebar_tree.rs:1186:                .on_drag_move(cx.listener(|this, ev: &DragMoveEvent<TreeBarDrag>, _, cx| {
+workspace.rs:1578:    fn drag_over_tab(&mut self, i: usize, over: bool, window: &mut Window, cx: &mut Context<Self>) {
+workspace.rs:3026:                    .on_drag_move::<ExternalPaths>(cx.listener(move |this, ev: &DragMoveEvent<ExternalPaths>, window, cx| {
+workspace.rs:3031:                        this.drag_over_tab(i, over, window, cx);
+workspace.rs:3036:                    .drag_over::<TabDrag>(move |s, d: &TabDrag, _, _| if d.side != side && !can_move_across(d.src_len) { s } else if lens_tab { s.bg(accent.opacity(0.22)) } else { s.border_l_2().border_color(accent) })
+workspace.rs:3037:                    .on_drop(cx.listener(move |this, d: &TabDrag, window, cx| if d.side == side {
+workspace.rs:3044:                        d.drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(drop_bg))
+workspace.rs:3045:                            .on_drag_move::<ExternalPaths>(crate::folder_view::drop_effect_over(dir.clone()))
+workspace.rs:3046:                            .on_drop(move |paths: &ExternalPaths, _, cx| drop_files(paths, dir.clone(), cx))
+workspace.rs:3150:            .on_drop(cx.listener(move |this, d: &TabDrag, window, cx| if d.side != side {
+workspace.rs:3279:                .on_drag_move::<ExternalPaths>(cx.listener(move |this, ev: &DragMoveEvent<ExternalPaths>, window, cx| {
+workspace.rs:3284:                    this.drag_over_tab(i, over, window, cx);
+workspace.rs:3288:                .drag_over::<TabDrag>(move |s, d: &TabDrag, _, _| if d.side != side && !can_move_across(d.src_len) { s } else { s.border_t_2().border_color(accent) })
+workspace.rs:3289:                .on_drop(cx.listener(move |this, d: &TabDrag, window, cx| if d.side == side {
+workspace.rs:3296:                    d.drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(drop_bg))
+workspace.rs:3297:                        .on_drag_move::<ExternalPaths>(crate::folder_view::drop_effect_over(dir.clone()))
+workspace.rs:3298:                        .on_drop(move |paths: &ExternalPaths, _, cx| drop_files(paths, dir.clone(), cx))
+workspace.rs:3352:            .on_drag_move::<ResizeTabStrip>(cx.listener(move |_, e: &DragMoveEvent<ResizeTabStrip>, _, cx| {
+workspace.rs:3362:            .on_drop(cx.listener(move |this, d: &TabDrag, window, cx| if d.side != side {
+workspace.rs:4508:                        d.drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(drop_bg))
+workspace.rs:4509:                            .on_drag_move::<ExternalPaths>(crate::folder_view::drop_effect_over(dir.clone()))
+workspace.rs:4510:                            .on_drop(move |paths: &ExternalPaths, _, cx| drop_files(paths, dir.clone(), cx))
+workspace.rs:4831:                d.drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(drop_bg).border_1().border_color(drop_border))
+workspace.rs:4832:                    .on_drag_move::<ExternalPaths>(crate::folder_view::drop_effect_over(dir.clone()))
+workspace.rs:4833:                    .on_drop(move |paths: &ExternalPaths, _, cx| drop_files(paths, dir.clone(), cx))
+workspace.rs:4837:                d.drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(drop_bg).border_1().border_color(drop_border))
+workspace.rs:4838:                    .on_drag_move::<ExternalPaths>(|ev, _, _| {
+workspace.rs:4843:                    .on_drop(|paths: &ExternalPaths, _, cx| {
+workspace.rs:4912:            .on_drag_move::<ExternalPaths>(cx.listener(|this, ev: &DragMoveEvent<ExternalPaths>, _, cx| {
+workspace.rs:4930:            .on_drag_move::<ExternalPaths>(cx.listener(|this, _: &DragMoveEvent<ExternalPaths>, _, cx| {
+workspace.rs:4980:                .drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(drop_bg))
+workspace.rs:4981:                .on_drop(cx.listener(|this, paths: &ExternalPaths, _, cx| this.pin_dropped(paths, cx))),
+workspace.rs:4999:                    .drag_over::<PinDrag>(move |s, d: &PinDrag, _, _| {
+workspace.rs:5003:                    .on_drop(cx.listener(move |this, d: &PinDrag, _, cx| this.move_pin(&d.path, &target_path, cx)))
+workspace.rs:5024:                    .drag_over::<ExternalPaths>(move |s, _, _, _| s.bg(drop_bg).border_color(drop_border))
+workspace.rs:5025:                    .on_drop(cx.listener(|this, paths: &ExternalPaths, _, cx| this.pin_dropped(paths, cx))),
+workspace.rs:6578:                    h_flex().size_full().relative().on_drag_move(follow).child(left).child(div().flex_none().w(px(1.)).h_full().bg(p.divider)).child(right).child(handle).into_any_element()
+workspace.rs:6580:                    v_flex().size_full().relative().on_drag_move(follow).child(left).child(div().flex_none().h(px(1.)).w_full().bg(p.divider)).child(right).child(handle).into_any_element()
+workspace.rs:6683:            .drag_over::<TabDrag>(move |s, _, _, _| s.bg(p.selection))
+workspace.rs:6684:            .on_drop(cx.listener(|this, d: &TabDrag, window, cx| {
+workspace.rs:6869:                    .on_drag_move(cx.listener(|this, e: &DragMoveEvent<ResizePreview>, _, cx| {
+workspace.rs:6876:                    .on_drag_move(cx.listener(|this, e: &DragMoveEvent<ResizeSidebar>, _, cx| {

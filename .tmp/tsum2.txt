@@ -1,0 +1,17 @@
+warning: unused workspace dependency `natord`
+error: expected item after doc comment
+error: expected item after doc comment
+warning: unused imports: `Fixed` and `fixed_label`
+warning: unused imports: `choice_labels`, `intro`, `kept_line`, `layout_line`, and `whose_line`
+warning: unused imports: `city_line` and `intro`
+warning: unused import: `self`
+warning: unused imports: `exts_answer` and `rule_line`
+warning: unused imports: `Headline`, `headline_text`, and `subtitle`
+warning: unused imports: `Mode` and `modes`
+warning: unused import: `PAGES`
+warning: unused imports: `PAGES`, `experimental`, `matching`, and `page_title`
+error[E0599]: no method named `pane_key` found for mutable reference `&mut start::StartView` in the current scope
+error[E0599]: no method named `render_pane` found for mutable reference `&mut start::StartView` in the current scope
+error: could not compile `rf-app` (lib) due to 4 previous errors
+warning: unused variable: `dir`
+error: could not compile `rf-app` (lib test) due to 4 previous errors; 10 warnings emitted
