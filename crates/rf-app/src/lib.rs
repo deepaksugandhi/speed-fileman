@@ -38,6 +38,7 @@ mod i18n;
 mod i18n_en;
 mod favourites;
 mod favourites_view;
+mod todo;
 mod folder_history;
 mod folder_view;
 mod icons;
