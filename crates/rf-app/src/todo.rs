@@ -56,6 +56,51 @@ pub enum Zone {
     Inside,
 }
 
+/// What the columns sort by.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum SortKey { Title, Status, Priority, Due, Tags, Notes, Path }
+
+/// None = the order the user made (drag and drop); Some((key, ascending)).
+pub type Sort = Option<(SortKey, bool)>;
+
+fn is_empty_for(t: &Task, key: SortKey) -> bool {
+    match key {
+        SortKey::Due => t.due.is_none(),
+        SortKey::Tags => t.tags.is_empty(),
+        SortKey::Notes => t.notes.trim().is_empty(),
+        SortKey::Path => t.links.is_empty(),
+        _ => false,
+    }
+}
+
+fn cmp_for(a: &Task, b: &Task, key: SortKey) -> std::cmp::Ordering {
+    match key {
+        SortKey::Title => a.title.to_lowercase().cmp(&b.title.to_lowercase()),
+        SortKey::Status => (a.status as u8).cmp(&(b.status as u8)),
+        SortKey::Priority => (a.priority as u8).cmp(&(b.priority as u8)),
+        SortKey::Due => a.due.cmp(&b.due),
+        SortKey::Tags => a.tags.join(",").to_lowercase().cmp(&b.tags.join(",").to_lowercase()),
+        SortKey::Notes => a.notes.to_lowercase().cmp(&b.notes.to_lowercase()),
+        SortKey::Path => a.links.first().cmp(&b.links.first()),
+    }
+}
+
+/// The siblings in display order. The sort is stable and keeps empty values last in both directions.
+fn sorted(list: &[Task], sort: Sort) -> Vec<&Task> {
+    let mut v: Vec<&Task> = list.iter().collect();
+    if let Some((key, asc)) = sort {
+        v.sort_by(|a, b| {
+            let (ea, eb) = (is_empty_for(a, key), is_empty_for(b, key));
+            if ea || eb {
+                return ea.cmp(&eb);
+            }
+            let o = cmp_for(a, b, key);
+            if asc { o } else { o.reverse() }
+        });
+    }
+    v
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Task {
@@ -210,6 +255,22 @@ impl Store {
         Ok(self.next_id)
     }
 
+    /// The 1-based level of a task in the active tree (1 = top level).
+    pub fn level(&self, id: u64) -> Option<usize> {
+        level_of(&self.tasks, id, 1)
+    }
+
+    /// The Add button: under the selected task when it has room, right after it (same parent) when it is on the last level, at the
+    /// top level when nothing (or a task that is gone) is selected.
+    pub fn add_near(&mut self, selected: Option<u64>, title: &str) -> Result<u64, String> {
+        let Some(sel) = selected.filter(|s| self.level(*s).is_some()) else { return self.add(None, title) };
+        if self.level(sel).expect("checked") < MAX_DEPTH {
+            return self.add(Some(sel), title);
+        }
+        let id = self.add(None, title)?;
+        self.move_task(id, sel, Zone::After).map(|_| id)
+    }
+
     /// Done archives the task (see [Store::archive_task]); the other statuses just set it.
     pub fn set_status(&mut self, id: u64, s: Status, now: i64) -> Result<(), String> {
         if s == Status::Done {
@@ -293,12 +354,12 @@ impl Store {
 
 /// The rows the list shows, as (level, task) in order. The subtasks of a collapsed task are left out. With a search text a task shows when
 /// it or one of its subtasks matches, and everything is open.
-pub fn flatten<'a>(list: &'a [Task], collapsed: &std::collections::HashSet<u64>, q: &str) -> Vec<(usize, &'a Task)> {
+pub fn flatten<'a>(list: &'a [Task], collapsed: &std::collections::HashSet<u64>, q: &str, sort: Sort) -> Vec<(usize, &'a Task)> {
     fn subtree_matches(t: &Task, q: &str) -> bool {
         matches(t, q) || t.children.iter().any(|c| subtree_matches(c, q))
     }
-    fn walk<'a>(list: &'a [Task], collapsed: &std::collections::HashSet<u64>, q: &str, level: usize, out: &mut Vec<(usize, &'a Task)>) {
-        for t in list {
+    fn walk<'a>(list: &'a [Task], collapsed: &std::collections::HashSet<u64>, q: &str, sort: Sort, level: usize, out: &mut Vec<(usize, &'a Task)>) {
+        for t in sorted(list, sort) {
             if !q.is_empty() && !subtree_matches(t, q) {
                 continue;
             }
@@ -306,11 +367,11 @@ pub fn flatten<'a>(list: &'a [Task], collapsed: &std::collections::HashSet<u64>,
             if q.is_empty() && collapsed.contains(&t.id) {
                 continue;
             }
-            walk(&t.children, collapsed, q, level + 1, out);
+            walk(&t.children, collapsed, q, sort, level + 1, out);
         }
     }
     let mut v = Vec::new();
-    walk(list, collapsed, q.trim(), 1, &mut v);
+    walk(list, collapsed, q.trim(), sort, 1, &mut v);
     v
 }
 
@@ -415,10 +476,59 @@ mod tests {
     fn flatten_collapse_and_search() {
         let (s, a, b, c, d) = sample();
         let ids = |v: Vec<(usize, &Task)>| v.into_iter().map(|(l, t)| (l, t.id)).collect::<Vec<_>>();
-        assert_eq!(ids(flatten(&s.tasks, &Default::default(), "")), vec![(1, a), (2, b), (3, c), (1, d)]);
+        assert_eq!(ids(flatten(&s.tasks, &Default::default(), "", None)), vec![(1, a), (2, b), (3, c), (1, d)]);
         let closed: std::collections::HashSet<u64> = [a].into_iter().collect();
-        assert_eq!(ids(flatten(&s.tasks, &closed, "")), vec![(1, a), (1, d)]);
-        assert_eq!(ids(flatten(&s.tasks, &closed, "c")), vec![(1, a), (2, b), (3, c)]); // a search opens everything
+        assert_eq!(ids(flatten(&s.tasks, &closed, "", None)), vec![(1, a), (1, d)]);
+        assert_eq!(ids(flatten(&s.tasks, &closed, "c", None)), vec![(1, a), (2, b), (3, c)]); // a search opens everything
+    }
+
+    #[test]
+    fn sort_by_due_keeps_the_tree_and_puts_empty_last() {
+        let mut s = Store::default();
+        let x = s.add(None, "x").unwrap();
+        let y = s.add(None, "y").unwrap();
+        let z = s.add(None, "z").unwrap();
+        let x1 = s.add(Some(x), "x1").unwrap();
+        let x2 = s.add(Some(x), "x2").unwrap();
+        s.task_mut(x).unwrap().due = Some("2026-03-01".into());
+        s.task_mut(y).unwrap().due = Some("2026-01-01".into());
+        // z has no due date
+        s.task_mut(x1).unwrap().due = Some("2026-05-01".into());
+        s.task_mut(x2).unwrap().due = Some("2026-02-01".into());
+        let ids = |v: Vec<(usize, &Task)>| v.into_iter().map(|(_, t)| t.id).collect::<Vec<_>>();
+        let none = Default::default();
+        assert_eq!(ids(flatten(&s.tasks, &none, "", Some((SortKey::Due, true)))), vec![y, x, x2, x1, z]);
+        assert_eq!(ids(flatten(&s.tasks, &none, "", Some((SortKey::Due, false)))), vec![x, x1, x2, y, z]); // empty stays last when descending
+        assert_eq!(ids(flatten(&s.tasks, &none, "", None)), vec![x, x1, x2, y, z]); // manual order = insertion order
+    }
+
+    #[test]
+    fn sort_by_title_and_priority() {
+        let mut s = Store::default();
+        let b = s.add(None, "beta").unwrap();
+        let a = s.add(None, "Alpha").unwrap();
+        s.task_mut(b).unwrap().priority = Priority::High;
+        let ids = |v: Vec<(usize, &Task)>| v.into_iter().map(|(_, t)| t.id).collect::<Vec<_>>();
+        let none = Default::default();
+        assert_eq!(ids(flatten(&s.tasks, &none, "", Some((SortKey::Title, true)))), vec![a, b]); // any case
+        assert_eq!(ids(flatten(&s.tasks, &none, "", Some((SortKey::Priority, true)))), vec![a, b]); // Medium before High
+        assert_eq!(ids(flatten(&s.tasks, &none, "", Some((SortKey::Priority, false)))), vec![b, a]);
+    }
+
+    #[test]
+    fn add_near_goes_under_the_selection_or_beside_it_on_the_last_level() {
+        let (mut s, a, b, c, d) = sample();
+        let under_d = s.add_near(Some(d), "under d").unwrap();
+        assert_eq!(s.get(d).unwrap().children[0].id, under_d);
+        let top = s.add_near(None, "top").unwrap();
+        assert_eq!(s.tasks.last().unwrap().id, top);
+        let beside_c = s.add_near(Some(c), "beside c").unwrap(); // c is on level 3: a sibling
+        let bt = s.get(b).unwrap();
+        assert_eq!(bt.children.iter().map(|t| t.id).collect::<Vec<_>>(), vec![c, beside_c]);
+        let gone = s.add_near(Some(9999), "no such selection").unwrap(); // a selection that is gone: top level
+        assert_eq!(s.tasks.last().unwrap().id, gone);
+        assert!(s.add_near(Some(a), " ").is_err());
+        assert_eq!(s.level(c), Some(3));
     }
 
     #[test]

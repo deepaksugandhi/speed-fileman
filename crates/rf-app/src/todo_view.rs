@@ -320,7 +320,7 @@ impl TodoView {
     }
 
     fn tree_body(&mut self, p: &Palette, cx: &mut Context<Self>) -> AnyElement {
-        let rows: Vec<(usize, Task)> = todo_store::read(cx, |s| todo::flatten(&s.tasks, &self.collapsed, &self.filter).into_iter().map(|(l, t)| (l, t.clone())).collect());
+        let rows: Vec<(usize, Task)> = todo_store::read(cx, |s| todo::flatten(&s.tasks, &self.collapsed, &self.filter, None).into_iter().map(|(l, t)| (l, t.clone())).collect());
         if rows.is_empty() {
             return div().w_full().py_12().text_sm().text_color(p.text_secondary).child("No tasks. Add one with Add task.").into_any_element();
         }
