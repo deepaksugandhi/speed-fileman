@@ -223,6 +223,9 @@ pub struct Workspace {
     /// workspace is known at a glance (a Reddit suggestion, 2026-11-18). Shown only while a session of that name is saved.
     session_name: Option<String>,
     palette: Option<Entity<crate::command_palette::CommandPalette>>,
+    /// The To Do pop-up window (over the window, not a tab).
+    todo_modal: Option<Entity<crate::todo_modal::TodoModal>>,
+    _todo_modal_sub: Option<Subscription>,
     /// Settings float over the window as a modal (a wide fixed panel: a split pane is too narrow for them) instead of taking a tab.
     settings_modal: Option<Entity<FolderView>>,
     bulk: Option<Entity<crate::bulk_rename::BulkRename>>,
@@ -1181,6 +1184,8 @@ impl Workspace {
             _width_save: None,
             session_name: None,
             palette: None,
+            todo_modal: None,
+            _todo_modal_sub: None,
             settings_modal: None,
             bulk: None,
             last_title: String::new(),
@@ -1554,6 +1559,23 @@ impl Workspace {
         )
     }
 
+    /// The To Do pop-up window; closing it leaves the tab as it was.
+    fn open_todo_modal(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        use crate::todo_modal::{TodoModal, TodoModalEvent};
+        if self.todo_modal.is_some() {
+            return;
+        }
+        let modal = cx.new(|cx| TodoModal::new(window, cx));
+        self._todo_modal_sub = Some(cx.subscribe_in(&modal, window, |this, _, _: &TodoModalEvent, window, cx| {
+            this.todo_modal = None;
+            this._todo_modal_sub = None;
+            this.focus_active(window, cx);
+            cx.notify();
+        }));
+        self.todo_modal = Some(modal);
+        cx.notify();
+    }
+
     fn focus_active(&self, window: &mut Window, cx: &mut Context<Self>) {
         let fh = self.active_tab().read(cx).focus.clone();
         window.focus(&fh, cx);
@@ -1645,7 +1667,7 @@ impl Workspace {
                 });
             }
             FolderEvent::BulkRename(paths) => this.open_bulk_rename(paths.clone(), window, cx),
-            FolderEvent::OpenTodoModal => {}
+            FolderEvent::OpenTodoModal => this.open_todo_modal(window, cx),
             FolderEvent::AddToShelf(paths) => {
                 let paths = paths.clone();
                 this.shelf.update(cx, |s, cx| {
@@ -6915,7 +6937,7 @@ impl Render for Workspace {
         let pane_shown = self.preview_open && self.compact.is_none() && room_for_preview && self.active_tab().read(cx).location().path().is_some();
         // the hosted preview handler is a separate window: hide it whenever something of ours
         // could be under it (pane closed, a dialog or the Status Center open, palette, bulk rename)
-        let overlay_open = crate::prompt::current(window, cx).is_some() || crate::conflict_dialog::current(window, cx).is_some() || self.ops.read(cx).open || self.palette.is_some() || self.bulk.is_some() || crate::organizer::is_open(window, cx) || crate::prop_chooser::is_open(window, cx);
+        let overlay_open = crate::prompt::current(window, cx).is_some() || crate::conflict_dialog::current(window, cx).is_some() || self.ops.read(cx).open || self.palette.is_some() || self.bulk.is_some() || self.todo_modal.is_some() || crate::organizer::is_open(window, cx) || crate::prop_chooser::is_open(window, cx);
         let covered = !pane_shown || overlay_open || self.quick_look.is_some();
         self.preview.update(cx, |pv, _| pv.set_occluded(covered));
         // the window the shell engine's questions belong to (issue 187: they opened behind it)
@@ -7312,6 +7334,7 @@ impl Render for Workspace {
             .children(quick_look_layer)
             .children(self.settings_modal_layer(window, cx))
             .children(self.palette.clone())
+            .children(self.todo_modal.clone())
             .children(crate::fluent_menu::current(window, cx))
             .children(crate::prompt::current(window, cx))
             .children(crate::prop_chooser::overlay(window, cx))
