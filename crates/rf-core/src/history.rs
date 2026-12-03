@@ -23,6 +23,8 @@ pub enum Location {
     Downloads,
     /// The Favourites page: links to files and folders the user stored (see `favourites`).
     Favourites,
+    /// The To Do page: tasks in three levels with an archive (see rf-app `todo`).
+    Todo,
 }
 
 impl Location {
@@ -42,6 +44,7 @@ impl Location {
             // (HyperDownload's page, as a saved session names it)
             "rustyfiles:downloads" => Some(Location::Downloads),
             "rustyfiles:favourites" => Some(Location::Favourites),
+            "rustyfiles:todo" => Some(Location::Todo),
             _ => None,
         }
     }
@@ -104,7 +107,7 @@ impl Location {
             Location::Search { root, .. } => Some(Location::Path(root.clone())),
             Location::DiskUsage(p) => Some(Location::Path(p.clone())),
             Location::RecycleBin | Location::Settings | Location::Tag(_) | Location::Library { .. } | Location::Downloads
-            | Location::Favourites => {
+            | Location::Favourites | Location::Todo => {
                 Some(Location::Home)
             }
             Location::Shell { parsing, .. } => Some(shell_parent(parsing)),
@@ -125,6 +128,7 @@ impl Location {
             Location::DiskUsage(p) => format!("Disk kullanımı — {}", display_name(p)),
             Location::Downloads => "HyperDownload".into(),
             Location::Favourites => "Favourites".into(),
+            Location::Todo => "To Do".into(),
             Location::Path(p) => display_name(p),
         }
     }
@@ -600,5 +604,18 @@ mod unix_tests {
         assert_eq!(display_name(Path::new("/")), "/");
         assert_eq!(display_name(Path::new("/Users/ali/Öğrenci")), "Öğrenci");
         assert_eq!(display_name(Path::new("/Volumes/Yedek/")), "Yedek");
+    }
+}
+
+
+#[cfg(test)]
+mod todo_location_tests {
+    use super::*;
+
+    #[test]
+    fn todo_location_round_trips_and_has_a_title() {
+        assert_eq!(Location::from_shell_name("rustyfiles:todo"), Some(Location::Todo));
+        assert_eq!(Location::Todo.title(), "To Do");
+        assert_eq!(Location::Todo.parent(), Some(Location::Home));
     }
 }

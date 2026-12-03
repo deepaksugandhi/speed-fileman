@@ -72,6 +72,7 @@ gpui_kit::actions!(
         GoSettings,
         GoRecycleBin,
         GoFavourites,
+        GoTodo,
         ViewColumns,
         ViewCards,
         ViewList,

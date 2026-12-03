@@ -503,6 +503,7 @@ fn session_text(loc: &Location) -> String {
         Location::RecycleBin => "shell:RecycleBinFolder".into(),
         Location::Downloads => "rustyfiles:downloads".into(),
         Location::Favourites => "rustyfiles:favourites".into(),
+        Location::Todo => "rustyfiles:todo".into(),
         Location::Shell { parsing, name } => format!("{SHELL_PREFIX}{parsing}\t{name}"),
         _ => String::new(),
     }
@@ -1588,7 +1589,7 @@ impl Workspace {
                 let (loc, select) = new_tab_target(ev);
                 // a locked tab sends the folder it was asked to open here: that tab goes right beside the locked one (right of it, below it
                 // on the vertical strip) and takes the focus
-                let beside = if emitter.read(cx).tab_locked || matches!(emitter.read(cx).location(), Location::Favourites) {
+                let beside = if emitter.read(cx).tab_locked || matches!(emitter.read(cx).location(), Location::Favourites | Location::Todo) {
                     [Side::Left, Side::Right].into_iter().find_map(|s| this.pane(s).tabs.iter().position(|t| t == emitter).map(|i| (s, i)))
                 } else {
                     None
@@ -1693,7 +1694,7 @@ impl Workspace {
         }
         // Settings and the Recycle Bin are one tab per window: a second request goes to the tab that is there (issues 281, 300).
         // Home is not in this rule: a new tab IS a Home tab.
-        if matches!(loc, Location::Settings | Location::RecycleBin)
+        if matches!(loc, Location::Settings | Location::RecycleBin | Location::Todo)
             && let Some(ix) = self.tab_showing(&loc, cx)
         {
             self.activate(ix, window, cx);
@@ -5492,6 +5493,19 @@ impl Workspace {
             &[],
         ));
         col = col.child(self.sidebar_item(
+            "sb-todo".into(),
+            L::CircleCheck,
+            p.accent,
+            "To Do".into(),
+            Location::Todo,
+            cur == Location::Todo,
+            false,
+            None,
+            p,
+            cx,
+            &[],
+        ));
+        col = col.child(self.sidebar_item(
             "sb-recycle".into(),
             L::Trash,
             p.text_secondary,
@@ -7140,6 +7154,7 @@ impl Render for Workspace {
             .on_action(cx.listener(|this, _: &GoSettings, window, cx| this.navigate(Location::Settings, window, cx)))
             .on_action(cx.listener(|this, _: &GoRecycleBin, window, cx| this.navigate(Location::RecycleBin, window, cx)))
             .on_action(cx.listener(|this, _: &GoFavourites, window, cx| this.navigate(Location::Favourites, window, cx)))
+            .on_action(cx.listener(|this, _: &GoTodo, window, cx| this.open_tab(Location::Todo, window, cx)))
             .on_action(cx.listener(|this, _: &SwitchPane, window, cx| {
                 let r = this.active_pane != Side::Right;
                 this.set_active_pane(r, cx);

@@ -51,6 +51,7 @@ fn commands() -> Vec<Cmd> {
         cmd!("Ayarlar", "Ctrl+,", L::Settings, GoSettings),
         cmd!("Geri dönüşüm kutusu", "", L::Trash, GoRecycleBin),
         cmd!("Favourites", "", L::Star, GoFavourites),
+        cmd!("To Do", "", L::CircleCheck, GoTodo),
         cmd!("Adres çubuğuna git", "Ctrl+L", L::TextCursorInput, FocusAddress),
         cmd!("Ara", "Ctrl+F", L::Search, FocusSearch),
         cmd!("Gizli öğeleri göster/gizle", "Ctrl+H", L::Eye, ToggleHidden),
