@@ -10,7 +10,7 @@ Repo `E:\Projects\fileman2-tabs`, branch `feature/per-pane-tabs`. Spec: DevDox/t
 - 985567e9 `todo_modal.rs`: pop-up window
 
 ## Verified
-- cargo test (todo:: 9 tests, rf-core todo_location), cargo check -p rf-app clean, release build of rf-app: see build output.
+- cargo test (todo:: 9 tests, rf-core todo_location), cargo check -p rf-app clean, release build: NOT done. Cargo could not replace target\release\speedfileman.exe and directlook.exe because they were running; close Speed Fileman and rerun `cargo build --release -p rf-app`.
 
 ## Not verified (needs a person)
 - No manual UI run happened. Check the list in plan Task 4 step 4 and Task 5 step 4: add, nest 3 levels, status menu, Done with subtasks, archive restore/delete forever, drag before/after/inside and rejected moves, file drop as link, restart keeps tasks, pop-up open/close (button, Esc, outside click), tab in the right pane.
