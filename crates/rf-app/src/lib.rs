@@ -39,6 +39,7 @@ mod i18n_en;
 mod favourites;
 mod favourites_view;
 mod todo;
+mod todo_store;
 mod folder_history;
 mod folder_view;
 mod icons;
@@ -906,6 +907,7 @@ pub fn main() {
         gpui_kit::init(cx);
         ui_stall::start(cx);
         cx.set_global(settings::Settings::load());
+        todo_store::init(cx);
         start_mark("settings loaded");
         // (an update may have written the shortcuts again: the chosen icon goes back on them)
         if !dock {
