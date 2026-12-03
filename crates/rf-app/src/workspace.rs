@@ -1645,6 +1645,7 @@ impl Workspace {
                 });
             }
             FolderEvent::BulkRename(paths) => this.open_bulk_rename(paths.clone(), window, cx),
+            FolderEvent::OpenTodoModal => {}
             FolderEvent::AddToShelf(paths) => {
                 let paths = paths.clone();
                 this.shelf.update(cx, |s, cx| {

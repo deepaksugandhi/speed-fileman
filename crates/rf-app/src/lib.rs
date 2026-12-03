@@ -40,6 +40,7 @@ mod favourites;
 mod favourites_view;
 mod todo;
 mod todo_store;
+mod todo_view;
 mod folder_history;
 mod folder_view;
 mod icons;

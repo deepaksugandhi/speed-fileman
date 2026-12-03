@@ -336,6 +336,8 @@ pub enum FolderEvent {
     SidebarMenu(PathBuf),
     BulkRename(Vec<PathBuf>),
     AddToShelf(Vec<PathBuf>),
+    /// The To Do page's pop-out button.
+    OpenTodoModal,
     /// Dual pane: copy/move the items into the other pane's folder.
     ToOtherPane(rf_win::fileops::Transfer, Vec<PathBuf>),
     /// Dual pane: show a folder in the other pane.
@@ -878,6 +880,8 @@ pub struct FolderView {
     recycle: Option<Entity<crate::recycle_view::RecycleView>>,
     /// The disk usage page of this tab (kept while the tab stays on that folder).
     disk_usage: Option<Entity<crate::disk_usage::DiskUsageView>>,
+    /// The To Do page, made on first open.
+    todo: Option<Entity<crate::todo_view::TodoView>>,
     /// HyperDownload's page, while this view shows it.
     downloads: Option<Entity<crate::downloads_view::DownloadsView>>,
     /// Git status of the repository containing this folder (if any).
@@ -1113,6 +1117,7 @@ impl FolderView {
             typeahead: (String::new(), Instant::now()),
             recycle: None,
             disk_usage: None,
+            todo: None,
             downloads: None,
             git: None,
             git_commits: None,
@@ -7088,7 +7093,23 @@ impl Render for FolderView {
         let content = match self.location() {
             Location::Home => self.render_home(&p, cx),
             Location::Favourites => crate::favourites_view::render(&p, &mut self.fav_presence, cx),
-            Location::Todo => div().p_6().child("To Do").into_any_element(),
+            Location::Todo => {
+                let tv = match &self.todo {
+                    Some(tv) => tv.clone(),
+                    None => {
+                        let tv = cx.new(|_| crate::todo_view::TodoView::new(false));
+                        cx.subscribe(&tv, |_, _, ev: &crate::todo_view::TodoEvent, cx| {
+                            if let crate::todo_view::TodoEvent::Expand = ev {
+                                cx.emit(FolderEvent::OpenTodoModal);
+                            }
+                        })
+                        .detach();
+                        self.todo = Some(tv.clone());
+                        tv
+                    }
+                };
+                div().size_full().child(tv).into_any_element()
+            }
             Location::Settings => crate::settings_view::render(&p, window, cx, self.lens_owner, &self.settings_scroll),
             Location::DiskUsage(root) => {
                 let root = root.clone();
