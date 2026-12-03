@@ -5,6 +5,7 @@
 use std::collections::HashSet;
 
 use gpui_kit::assets::IconName as L;
+use gpui_kit::component::input::{Escape, Input, InputEvent, InputState, Textarea, TextareaState};
 use gpui_kit::component::{Icon, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -37,6 +38,61 @@ pub enum TodoEvent {
     Close,
 }
 
+/// The pop-up's cells that edit in place.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Col {
+    Title,
+    Due,
+    Tags,
+    Notes,
+    Path,
+}
+
+impl Col {
+    /// The column's width in px (0 = the flexible Task column).
+    fn width(self) -> f32 {
+        match self {
+            Col::Title => 0.,
+            Col::Due => COL_DUE,
+            Col::Tags => COL_TAGS,
+            Col::Notes => COL_NOTES,
+            Col::Path => COL_PATH,
+        }
+    }
+}
+
+/// The text box of the cell being edited: one line, or the multi-line notes editor.
+#[derive(Clone)]
+enum Field {
+    Line(Entity<InputState>),
+    Multi(Entity<TextareaState>),
+}
+
+impl Field {
+    fn is(&self, id: EntityId) -> bool {
+        match self {
+            Field::Line(e) => e.entity_id() == id,
+            Field::Multi(e) => e.entity_id() == id,
+        }
+    }
+
+    fn text(&self, cx: &App) -> String {
+        match self {
+            Field::Line(e) => e.read(cx).value().to_string(),
+            Field::Multi(e) => e.read(cx).value().to_string(),
+        }
+    }
+}
+
+/// A cell open for editing in the pop-up. `error` is the message shown under the box after a refused save.
+struct Editing {
+    id: u64,
+    col: Col,
+    kind: Field,
+    error: Option<String>,
+    _sub: Subscription,
+}
+
 pub struct TodoView {
     collapsed: HashSet<u64>,
     filter: String,
@@ -49,13 +105,15 @@ pub struct TodoView {
     selected: Option<u64>,
     /// The column sort (None = the order the user made by dragging).
     sort: todo::Sort,
+    /// The cell open for editing (pop-up only).
+    editing: Option<Editing>,
 }
 
 impl EventEmitter<TodoEvent> for TodoView {}
 
 impl TodoView {
     pub fn new(popup: bool) -> Self {
-        Self { collapsed: HashSet::new(), filter: String::new(), show_archive: false, hover: None, popup, selected: None, sort: None }
+        Self { collapsed: HashSet::new(), filter: String::new(), show_archive: false, hover: None, popup, selected: None, sort: None, editing: None }
     }
 }
 
@@ -296,6 +354,171 @@ fn link_name(l: &std::path::Path) -> String {
     l.file_name().map_or_else(|| "link".to_string(), |n| n.to_string_lossy().into_owned())
 }
 
+/// The task with this id anywhere in the tree.
+fn find_task(list: &[Task], id: u64) -> Option<&Task> {
+    list.iter().find_map(|t| if t.id == id { Some(t) } else { find_task(&t.children, id) })
+}
+
+/// The text a cell's box starts with.
+fn cell_text(t: &Task, c: Col) -> String {
+    match c {
+        Col::Title => t.title.clone(),
+        Col::Due => t.due.clone().unwrap_or_default(),
+        Col::Tags => t.tags.join(", "),
+        Col::Notes => t.notes.clone(),
+        Col::Path => t.links.iter().map(|l| l.display().to_string()).collect::<Vec<_>>().join("; "),
+    }
+}
+
+/// Saves a cell's text. A refused value comes back as the message to show under the box.
+fn save_cell(id: u64, c: Col, text: &str, cx: &mut App) -> Result<(), String> {
+    match c {
+        Col::Title => {
+            let title = text.trim();
+            if title.is_empty() {
+                return Err("A task needs a title".into());
+            }
+            let title = title.to_string();
+            todo_store::update(cx, |s| {
+                if let Some(t) = s.task_mut(id) {
+                    t.title = title;
+                }
+            });
+        }
+        Col::Due => {
+            let due = todo::parse_due(text)?;
+            todo_store::update(cx, |s| {
+                if let Some(t) = s.task_mut(id) {
+                    t.due = due;
+                }
+            });
+        }
+        Col::Tags => {
+            let tags = todo::parse_tags(text);
+            todo_store::update(cx, |s| {
+                if let Some(t) = s.task_mut(id) {
+                    t.tags = tags;
+                }
+            });
+        }
+        Col::Notes => {
+            // Ctrl+Enter saves, and the newline the editor types for it is not part of the notes
+            let notes = text.trim_end_matches(['\r', '\n']).to_string();
+            todo_store::update(cx, |s| {
+                if let Some(t) = s.task_mut(id) {
+                    t.notes = notes;
+                }
+            });
+        }
+        Col::Path => {
+            let links: Vec<std::path::PathBuf> = text.split(';').map(|p| p.trim().trim_matches('"').trim()).filter(|p| !p.is_empty()).map(std::path::PathBuf::from).collect();
+            todo_store::update(cx, |s| {
+                if let Some(t) = s.task_mut(id) {
+                    t.links = links;
+                }
+            });
+        }
+    }
+    Ok(())
+}
+
+/// A text cell of the pop-up: a click starts an edit in it.
+fn edit_text(id: u64, name: &'static str, c: Col, s: String, p: &Palette, cx: &mut Context<TodoView>) -> AnyElement {
+    col(c.width())
+        .id((name, id))
+        .cursor_pointer()
+        .min_h(px(16.))
+        .truncate()
+        .text_xs()
+        .text_color(p.text_secondary)
+        .child(s)
+        .on_click(cx.listener(move |this, _, window, cx| {
+            this.start_edit(id, c, window, cx);
+            cx.stop_propagation();
+        }))
+        .into_any_element()
+}
+
+/// The text box that stands in for a cell while it is edited, with the refusal message under it.
+fn edit_box(id: u64, f: &Field, err: Option<&str>, c: Col, p: &Palette) -> AnyElement {
+    let field = match f {
+        Field::Line(e) => Input::new(e).into_any_element(),
+        Field::Multi(e) => Textarea::new(e).into_any_element(),
+    };
+    let mut b = v_flex().id(("todo-edit", id)).w_full().gap_1().child(field);
+    if let Some(msg) = err {
+        b = b.child(div().text_xs().text_color(p.danger).child(msg.to_string()));
+    }
+    // a click in the box does not select the row
+    col(c.width()).child(b.on_click(|_, _, cx| cx.stop_propagation())).into_any_element()
+}
+
+impl TodoView {
+    /// Opens a cell for editing. The cell open before is saved first; if its value is refused it is cancelled instead.
+    fn start_edit(&mut self, id: u64, c: Col, window: &mut Window, cx: &mut Context<Self>) {
+        if self.editing.is_some() && !self.commit(cx) {
+            self.editing = None;
+        }
+        let Some(text) = todo_store::read(cx, |s| find_task(&s.tasks, id).map(|t| cell_text(t, c))) else { return };
+        let (kind, sub) = if c == Col::Notes {
+            let e = cx.new(|cx| TextareaState::new(window, cx).auto_grow(4, 10));
+            let sub = cx.subscribe_in(&e, window, |this, ent, ev: &InputEvent, _, cx| this.on_field_event(ent.entity_id(), ev, cx));
+            e.update(cx, |s, cx| {
+                s.set_value(text, window, cx);
+                s.focus(window, cx)
+            });
+            (Field::Multi(e), sub)
+        } else {
+            let placeholder = match c {
+                Col::Due => "YYYY-MM-DD (empty clears it)",
+                Col::Tags => "comma, separated",
+                Col::Path => "File or folder paths, separated by ;",
+                _ => "Title",
+            };
+            let e = cx.new(|cx| InputState::new(window, cx).placeholder(placeholder));
+            let sub = cx.subscribe_in(&e, window, |this, ent, ev: &InputEvent, _, cx| this.on_field_event(ent.entity_id(), ev, cx));
+            e.update(cx, |s, cx| {
+                s.set_value(text, window, cx);
+                s.focus(window, cx)
+            });
+            (Field::Line(e), sub)
+        };
+        self.editing = Some(Editing { id, col: c, kind, error: None, _sub: sub });
+        cx.notify();
+    }
+
+    /// A text box fired an event. Blur saves; a plain Enter saves a one-line box; Ctrl+Enter saves the notes.
+    fn on_field_event(&mut self, from: EntityId, ev: &InputEvent, cx: &mut Context<Self>) {
+        let Some(ed) = self.editing.as_ref().filter(|e| e.kind.is(from)) else { return };
+        let save = match ev {
+            InputEvent::Blur => true,
+            InputEvent::PressEnter { secondary, .. } => matches!(ed.kind, Field::Line(_)) || *secondary,
+            _ => false,
+        };
+        if save {
+            self.commit(cx);
+        }
+    }
+
+    /// Saves the open cell. False when its value is refused: the box stays open with the message under it.
+    fn commit(&mut self, cx: &mut Context<Self>) -> bool {
+        let Some(ed) = self.editing.as_ref() else { return true };
+        let (id, c, text) = (ed.id, ed.col, ed.kind.text(cx));
+        match save_cell(id, c, &text, cx) {
+            Ok(()) => self.editing = None,
+            Err(msg) => {
+                if let Some(ed) = self.editing.as_mut() {
+                    ed.error = Some(msg);
+                }
+                cx.notify();
+                return false;
+            }
+        }
+        cx.notify();
+        true
+    }
+}
+
 impl Render for TodoView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let p = Palette::for_window(window);
@@ -304,6 +527,11 @@ impl Render for TodoView {
             if todo_store::read(cx, |s| s.level(sel)).is_none() {
                 self.selected = None;
             }
+        }
+        // a task that was deleted under an open box takes the box with it
+        let stale = self.editing.as_ref().is_some_and(|ed| todo_store::read(cx, |s| s.level(ed.id)).is_none());
+        if stale {
+            self.editing = None;
         }
         let header = self.header(&p, cx);
         let body = if self.show_archive { self.archive_body(&p, cx) } else { self.tree_body(&p, cx) };
@@ -457,6 +685,9 @@ impl TodoView {
         let selected = self.selected == Some(id);
         let menu = task_menu(t, level);
         let (status, prio) = (t.status, t.priority);
+        // the cell being edited (pop-up only) shows its text box in place of its text
+        let open = self.editing.as_ref().filter(|e| e.id == id).map(|e| (e.col, e.kind.clone(), e.error.clone()));
+        let editor_for = |c: Col| open.as_ref().filter(|o| o.0 == c).map(|o| edit_box(id, &o.1, o.2.as_deref(), c, p));
         // the parts of the row that both layouts show
         let fold = div()
             .id(("todo-fold", id))
@@ -488,8 +719,21 @@ impl TodoView {
             cx.stop_propagation();
         });
         let cells: Vec<AnyElement> = if popup {
-            // Task (with the indent), Status, Priority, Due, Tags, Notes, Path; the cells are read-only except Status and Priority
+            // Task (with the indent), Status, Priority, Due, Tags, Notes, Path. Status and Priority open their menus;
+            // the Task title (on a double click), Due, Tags, Notes and Path edit in place
             let icon_items = status_menu(id, status);
+            let title_el = match editor_for(Col::Title) {
+                Some(e) => e,
+                None => title
+                    .id(("todo-title", id))
+                    .on_click(cx.listener(move |this, ev: &ClickEvent, window, cx| {
+                        if ev.click_count() == 2 {
+                            this.start_edit(id, Col::Title, window, cx);
+                            cx.stop_propagation();
+                        }
+                    }))
+                    .into_any_element(),
+            };
             let task_cell = h_flex()
                 .flex_1()
                 .min_w(px(200.))
@@ -502,7 +746,7 @@ impl TodoView {
                     fluent_menu::show(Menu { quick: Vec::new(), items: icon_items.clone() }, ev.position(), window, cx);
                     cx.stop_propagation();
                 }))
-                .child(title);
+                .child(title_el);
             let label_items = status_menu(id, status);
             let status_cell = h_flex()
                 .id(("todo-status-cell", id))
@@ -517,26 +761,47 @@ impl TodoView {
                     fluent_menu::show(Menu { quick: Vec::new(), items: label_items.clone() }, ev.position(), window, cx);
                     cx.stop_propagation();
                 });
-            let text = |w: f32| div().w(px(w)).flex_shrink_0().min_w_0().truncate().text_xs().text_color(p.text_secondary);
-            let mut path = h_flex().w(px(COL_PATH)).flex_shrink_0().min_w_0().overflow_hidden().text_xs().text_color(p.text_secondary);
-            for (i, l) in t.links.iter().enumerate() {
-                if i > 0 {
-                    path = path.child("; ");
+            let due = match editor_for(Col::Due) {
+                Some(e) => e,
+                None => edit_text(id, "todo-due", Col::Due, t.due.clone().unwrap_or_default(), p, cx),
+            };
+            let tags = match editor_for(Col::Tags) {
+                Some(e) => e,
+                None => edit_text(id, "todo-tags", Col::Tags, t.tags.join(", "), p, cx),
+            };
+            let notes = match editor_for(Col::Notes) {
+                Some(e) => e,
+                None => edit_text(id, "todo-notes", Col::Notes, t.notes.lines().next().unwrap_or("").trim().to_string(), p, cx),
+            };
+            let path = match editor_for(Col::Path) {
+                Some(e) => e,
+                None => {
+                    let mut path = h_flex().id(("todo-path", id)).w(px(COL_PATH)).flex_shrink_0().min_w_0().min_h(px(16.)).overflow_hidden().cursor_pointer().text_xs().text_color(p.text_secondary);
+                    for (i, l) in t.links.iter().enumerate() {
+                        if i > 0 {
+                            path = path.child("; ");
+                        }
+                        let (link, name) = (l.clone(), link_name(l));
+                        path = path.child(div().id(SharedString::from(format!("todo-path-{id}-{i}"))).cursor_pointer().text_color(p.accent).child(name).on_click(move |_, _, cx| {
+                            open_link(link.clone());
+                            cx.stop_propagation();
+                        }));
+                    }
+                    path.on_click(cx.listener(move |this, _, window, cx| {
+                        this.start_edit(id, Col::Path, window, cx);
+                        cx.stop_propagation();
+                    }))
+                    .into_any_element()
                 }
-                let (link, name) = (l.clone(), link_name(l));
-                path = path.child(div().id(SharedString::from(format!("todo-path-{id}-{i}"))).cursor_pointer().text_color(p.accent).child(name).on_click(move |_, _, cx| {
-                    open_link(link.clone());
-                    cx.stop_propagation();
-                }));
-            }
+            };
             vec![
                 task_cell.into_any_element(),
                 status_cell.into_any_element(),
                 prio_el.w(px(COL_PRIO)).flex_shrink_0().into_any_element(),
-                text(COL_DUE).child(t.due.clone().unwrap_or_default()).into_any_element(),
-                text(COL_TAGS).child(t.tags.join(", ")).into_any_element(),
-                text(COL_NOTES).child(t.notes.lines().next().unwrap_or("").trim().to_string()).into_any_element(),
-                path.into_any_element(),
+                due,
+                tags,
+                notes,
+                path,
                 more.into_any_element(),
             ]
         } else {
@@ -597,6 +862,15 @@ impl TodoView {
             .when(hover == Some(Zone::After), |d| d.border_b_2().border_color(p.accent))
             .when(hover == Some(Zone::Inside), |d| d.bg(p.selection).border_color(p.accent))
             .children(cells)
+            // Esc closes the open text box without saving; with no box open the key goes on to the window
+            .on_action(cx.listener(|this, _: &Escape, _, cx| {
+                if this.editing.is_some() {
+                    this.editing = None;
+                    cx.notify();
+                } else {
+                    cx.propagate();
+                }
+            }))
             // a click on the row body selects it; a second click deselects it
             .on_click(cx.listener(move |this, _, _, cx| {
                 this.selected = if this.selected == Some(id) { None } else { Some(id) };
