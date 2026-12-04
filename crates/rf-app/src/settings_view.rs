@@ -1189,74 +1189,36 @@ fn hidden_places_card(p: &Palette, s: &Settings) -> AnyElement {
     )
 }
 
-/// The colours offered for the accent (Fluent's own set): blue, purple, magenta, red, orange, yellow, green, teal, grey.
-pub(crate) const ACCENT_CHOICES: [u32; 9] = [0x0078D4, 0x8764B8, 0xE3008C, 0xE81123, 0xF7630C, 0xFFB900, 0x107C10, 0x00B7C3, 0x69797E];
-
-/// What the accent setting holds after the user wrote a colour of their own: the colour as it is kept, or what to tell them.
-pub(crate) fn accent_answer(text: &str) -> Result<String, String> {
-    rf_win::accent::parse_hex(text).map(rf_win::accent::to_hex).ok_or_else(|| t!("Rengi #RRGGBB biçiminde yazın, örneğin #F7630C.").to_string())
-}
-
-/// The accent colour: Windows' own, one of a few, or any colour written as #RRGGBB.
+/// The accent colour: Windows' own, one of the palette, or any colour written as #RRGGBB.
 fn accent_card(p: &Palette, s: &Settings) -> AnyElement {
-    let current = rf_win::accent::parse_hex(&s.accent_color);
-    let chip = |id: &'static str, label: &'static str, on: bool, p: &Palette| {
-        div()
-            .id(id)
-            .h(px(28.))
-            .px_3()
-            .flex()
-            .items_center()
-            .rounded(theme::RADIUS_SM)
-            .border_1()
-            .border_color(if on { p.accent } else { p.border })
-            .bg(p.hover)
-            .text_sm()
-            .cursor_pointer()
-            .hover(|d| d.bg(p.pressed))
-            .child(label)
-    };
-    let mut row = h_flex().flex_wrap().gap_2().items_center().justify_end().child(chip("accent-windows", t!("Windows'un rengi"), current.is_none(), p).on_click(|_, _, cx| settings::update(cx, |s| s.accent_color.clear())));
-    for (i, c) in ACCENT_CHOICES.into_iter().enumerate() {
-        let on = current == Some(c);
-        row = row.child(
-            div()
-                .id(("accent-choice", i))
-                .size(px(24.))
-                .rounded_full()
-                .bg(gpui_kit::rgb(c))
-                .border_2()
-                .border_color(if on { p.text } else { gpui_kit::transparent_black() })
-                .cursor_pointer()
-                .on_click(move |_, _, cx| settings::update(cx, move |s| s.accent_color = rf_win::accent::to_hex(c))),
-        );
-    }
-    let custom = current.is_some_and(|c| !ACCENT_CHOICES.contains(&c));
-    let shown = s.accent_color.clone();
-    row = row.child(chip("accent-own", t!("Kendi rengim…"), custom, p).on_click(move |_, window, cx| {
-        crate::prompt::show(
-            t!("Vurgu rengi"),
-            Some(t!("Rengi #RRGGBB biçiminde yazın, örneğin #F7630C.").to_string()),
-            Some((shown.clone(), "#F7630C".to_string())),
-            vec![
-                crate::prompt::Button::new(t!("Kaydet"), crate::prompt::Kind::Primary, |text, _, cx| {
-                    let color = accent_answer(&text.unwrap_or_default())?;
-                    settings::update(cx, move |s| s.accent_color = color);
-                    Ok(())
-                }),
-                crate::prompt::Button::cancel(),
-            ],
-            window,
-            cx,
-        );
-    }));
+    let row = crate::color_picker::color_picker(
+        "accent",
+        p,
+        rf_win::accent::parse_hex(&s.accent_color),
+        Some(t!("Windows'un rengi")),
+        t!("Vurgu rengi"),
+        |c, cx| settings::update(cx, move |s| s.accent_color = c.map(rf_win::accent::to_hex).unwrap_or_default()),
+    );
     card(
         p,
         L::Palette,
         t!("Vurgu rengi"),
         Some(t!("Düğmelerin, seçimin ve vurguların rengi: Windows'unki, hazır renklerden biri ya da kendi yazdığınız renk.")),
-        row.into_any_element(),
+        row,
     )
+}
+
+/// A colour setting kept as "#RRGGBB" (empty: the theme's own), chosen with the shared colour picker.
+fn colour_card(p: &Palette, icon: L, title: &'static str, id: &'static str, current: &str, set: fn(&mut Settings, String)) -> AnyElement {
+    let row = crate::color_picker::color_picker(
+        id,
+        p,
+        rf_win::accent::parse_hex(current),
+        Some(t!("Temanın rengi")),
+        title,
+        move |c, cx| settings::update(cx, move |s| set(s, c.map(rf_win::accent::to_hex).unwrap_or_default())),
+    );
+    card(p, icon, title, None, row)
 }
 
 fn backdrop_card(p: &Palette, s: &Settings) -> AnyElement {
@@ -1290,7 +1252,7 @@ fn backdrop_card(p: &Palette, s: &Settings) -> AnyElement {
         // permission) they are not, and the line would be untrue. Before the engine has chosen (no window has glass yet) the mode is
         // Off and the line is left out; the page is drawn again once the glass is on the window.
         if rf_win::glass::capture_mode() == rf_win::glass::CaptureMode::Affinity {
-            notes.push(t!("Bu Windows sürümünde ya da ekran görüntüsü kenarlığı izni kapalıyken rustyfiles pencereleri ekran görüntülerinde, kayıtlarda ve ekran paylaşımında görünmez.").to_string());
+            notes.push(t!("Bu Windows sürümünde ya da ekran görüntüsü kenarlığı izni kapalıyken Speed Fileman pencereleri ekran görüntülerinde, kayıtlarda ve ekran paylaşımında görünmez.").to_string());
         }
         if let Some(why) = crate::glass::failure() {
             notes.push(t!("Cam başlatılamadı: {reason}. Mica kullanılıyor.").replace("{reason}", &why));
@@ -1702,6 +1664,8 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             ),
         ),
         accent_card(p, s),
+        colour_card(p, L::Palette, t!("Arka plan rengi"), "bg", &s.background_color, |s, c| s.background_color = c),
+        colour_card(p, L::Palette, t!("Yazı rengi"), "text", &s.text_color, |s, c| s.text_color = c),
         card(
             p,
             L::AppWindow,
@@ -1765,7 +1729,7 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             p,
             L::Image,
             t!("Uygulama simgesi"),
-            Some(t!("Başlat menüsündeki, masaüstündeki ve görev çubuğuna sabitlenmiş rustyfiles kısayollarının simgesi. Güncellemelerden sonra da kalır.")),
+            Some(t!("Başlat menüsündeki, masaüstündeki ve görev çubuğuna sabitlenmiş Speed Fileman kısayollarının simgesi. Güncellemelerden sonra da kalır.")),
             h_flex()
                 .gap_2()
                 .child(button("app-icon-pick", p, t!("Seç…"), |window, cx| crate::app_icon::pick(window, cx)))
@@ -3095,7 +3059,7 @@ fn look(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         p,
         L::Eye,
         t!("DirectLook'u kullan"),
-        Some(t!("Boşluk ile önizleme. Ayrı bir program olarak çalışır: rustyfiles'ı yavaşlatmaz, biri kapanınca öteki etkilenmez.")),
+        Some(t!("Boşluk ile önizleme. Ayrı bir program olarak çalışır: Speed Fileman'ı yavaşlatmaz, biri kapanınca öteki etkilenmez.")),
         switch("dl-enabled", p, enabled, move |_, cx| {
             settings::update(cx, |s| s.directlook_enabled = !enabled);
             if enabled {
@@ -3125,7 +3089,7 @@ fn look(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         p,
         L::Monitor,
         t!("Explorer ve masaüstünde de Boşluk ile önizle"),
-        Some(t!("DirectLook arka planda çalışır ve Windows başladığında açılır (bildirim alanında simge); rustyfiles kapalıyken de")),
+        Some(t!("DirectLook arka planda çalışır ve Windows başladığında açılır (bildirim alanında simge); Speed Fileman kapalıyken de")),
         switch("look-wide", p, l.look_system_wide, {
             let on = l.look_system_wide;
             move |_, cx| {
@@ -3178,7 +3142,7 @@ fn look(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             p,
             L::AppWindow,
             t!("Bildirim alanında DirectLook simgesi"),
-            Some(t!("rustyfiles arka planda çalışırken gösterilmez: tek simge rustyfiles'ınkidir")),
+            Some(t!("Speed Fileman arka planda çalışırken gösterilmez: tek simge Speed Fileman'ınkidir")),
             lsw("look-tray", p, l.look_tray_icon, |s, v| s.look_tray_icon = v),
         ),
         card(p, L::MousePointerClick, t!("Açılınca pencereyi odakla"), Some(t!("Kapalıyken klavye Explorer'da kalır: oklarla dosyalar arasında gezinilir")), lsw("look-focus", p, l.look_focus_on_open, |s, v| s.look_focus_on_open = v)),
@@ -3333,8 +3297,8 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         card(
             p,
             L::FileArchive,
-            t!("Arşivleri rustyfiles ile aç"),
-            Some(t!("Zip, 7z, rar, tar için varsayılan uygulama Windows'ta seçilir. Açılan sayfada rustyfiles'ı varsayılan yapın.")),
+            t!("Arşivleri Speed Fileman ile aç"),
+            Some(t!("Zip, 7z, rar, tar için varsayılan uygulama Windows'ta seçilir. Açılan sayfada Speed Fileman'ı varsayılan yapın.")),
             button("dfm-arch", p, t!("Varsayılan uygulamalar"), |_, _| {
                 let page = format!("ms-settings:defaultapps?registeredAppUser={}", rf_win::default_fm::APP_NAME);
                 if let Err(e) = rf_win::shell::open(std::path::Path::new(&page)) {
@@ -3356,7 +3320,7 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         card(
             p,
             L::Power,
-            t!("Windows başladığında rustyfiles'ı aç"),
+            t!("Windows başladığında Speed Fileman'ı aç"),
             None,
             switch("start-win", p, start_on, move |window, _| {
                 if let Ok(exe) = std::env::current_exe() {
@@ -3378,7 +3342,7 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             p,
             L::Bell,
             t!("Uzun işlemler bitince bildirim göster"),
-            Some(t!("Kopyalama, taşıma, sıkıştırma 10 saniyeden uzun sürdüyse ve rustyfiles önde değilse")),
+            Some(t!("Kopyalama, taşıma, sıkıştırma 10 saniyeden uzun sürdüyse ve Speed Fileman önde değilse")),
             sw("notify-ops", p, s.notify_long_ops, |s, v| s.notify_long_ops = v),
         ),
         card(
@@ -3471,7 +3435,7 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             p,
             L::AppWindow,
             t!("Varsayılan dosya yöneticisi olarak ayarla"),
-            Some(t!("Klasörler ve Win+E rustyfiles ile açılır. Yalnızca bu kullanıcı için; istediğiniz an geri alınır.")),
+            Some(t!("Klasörler ve Win+E Speed Fileman ile açılır. Yalnızca bu kullanıcı için; istediğiniz an geri alınır.")),
             switch("dfm", p, dfm_on, move |window, _| {
                 let exe = std::env::current_exe().map(|e| e.display().to_string()).unwrap_or_default();
                 std::thread::spawn(move || {
@@ -3489,7 +3453,7 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
             p,
             L::ExternalLink,
             t!("Başka programların açtığı Explorer pencereleri"),
-            Some(t!("Bir program (örneğin bir indirme yöneticisi) Explorer'ı kendisi açarsa pencere kapanır ve aynı yer rustyfiles'ta açılır. rustyfiles çalışırken geçerlidir.")),
+            Some(t!("Bir program (örneğin bir indirme yöneticisi) Explorer'ı kendisi açarsa pencere kapanır ve aynı yer Speed Fileman'ta açılır. Speed Fileman çalışırken geçerlidir.")),
             sw("catch-explorer", p, s.catch_explorer_windows, |s, v| s.catch_explorer_windows = v),
         ),
     ];
@@ -3498,11 +3462,11 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     out.push(card(
         p,
         L::FolderOpen,
-        t!("Aç / Kaydet pencerelerinde rustyfiles"),
+        t!("Aç / Kaydet pencerelerinde Speed Fileman"),
         Some(if has_dll {
-            t!("Uygulamaların dosya açma, kaydetme ve klasör seçme pencereleri rustyfiles ile açılır. Pencereye kendi seçeneklerini ekleyen uygulamalarda Windows'un penceresi açılır. Açık uygulamalarda, yeniden başlatınca geçerli olur.")
+            t!("Uygulamaların dosya açma, kaydetme ve klasör seçme pencereleri Speed Fileman ile açılır. Pencereye kendi seçeneklerini ekleyen uygulamalarda Windows'un penceresi açılır. Açık uygulamalarda, yeniden başlatınca geçerli olur.")
         } else {
-            t!("rustyfiles_dialog.dll bulunamadı: rustyfiles'ı kurulum betiğiyle kurun.")
+            t!("rustyfiles_dialog.dll bulunamadı: Speed Fileman'ı kurulum betiğiyle kurun.")
         }),
         switch("dlg", p, dialogs_on, move |window, _| {
             if !has_dll && !dialogs_on {
@@ -3607,7 +3571,7 @@ fn update_card(p: &Palette, s: &Settings) -> AnyElement {
         State::NotInstalled => t!("Bu kopya kurulum programıyla kurulmadı: güncellemeleri GitHub'dan indirin.").to_string(),
         State::Idle => t!("Güncellemeler GitHub'dan gelir.").to_string(),
         State::Checking => t!("Denetleniyor…").to_string(),
-        State::UpToDate => t!("rustyfiles güncel.").to_string(),
+        State::UpToDate => t!("Speed Fileman güncel.").to_string(),
         State::Available(v) => format!("{} {v}", t!("Yeni sürüm var:")),
         State::Downloading(v, pct) => format!("{} {v} · %{pct}", t!("İndiriliyor:")),
         State::Ready(v) => format!("{} {v}. {}", t!("İndirildi:"), t!("Yeniden başlatınca uygulanır.")),
@@ -3754,8 +3718,8 @@ fn about(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
             sw("beta-upd", p, s.beta_updates, |s, v| s.beta_updates = v),
         ),
         section(p, "GitHub"),
-        link_row(p, "gh-star", L::Star, t!("GitHub'da yıldız ver"), Some(t!("rustyfiles işinize yarıyorsa başkalarının da bulmasına yardım eder.")), |_, _| open_url(REPO_URL)),
-        link_row(p, "coffee", L::Coffee, t!("Geliştiriciye bir kahve ısmarla"), Some(t!("rustyfiles'ı tek başıma geliştiriyorum; her destek, devam etmeme yardım eder.")), |_, _| open_url(crate::installer::DONATE)),
+        link_row(p, "gh-star", L::Star, t!("GitHub'da yıldız ver"), Some(t!("Speed Fileman işinize yarıyorsa başkalarının da bulmasına yardım eder.")), |_, _| open_url(REPO_URL)),
+        link_row(p, "coffee", L::Coffee, t!("Geliştiriciye bir kahve ısmarla"), Some(t!("Speed Fileman'ı tek başıma geliştiriyorum; her destek, devam etmeme yardım eder.")), |_, _| open_url(crate::installer::DONATE)),
         link_row(p, "gh-issue", L::MessageSquare, t!("Hata bildir ya da öneride bulun"), None, |_, _| open_url(ISSUES_URL)),
         link_row(p, "gh-notes", L::ScrollText, t!("Sürüm notları"), None, |_, _| open_url(RELEASES_URL)),
         section(p, t!("Topluluk")),
@@ -4227,18 +4191,6 @@ mod hyperglass_tests {
         s.hidden_drives = vec!["v:".into(), "x".into(), "V".into(), "?".into()];
         super::set_drive_hidden(&mut s, 'A', true);
         assert_eq!(s.hidden_drives, ["A", "V", "X"]);
-    }
-
-    #[test]
-    fn a_colour_of_the_users_own_is_kept_as_rrggbb_or_refused_with_words() {
-        assert_eq!(super::accent_answer("f7630c"), Ok("#F7630C".to_string()));
-        assert_eq!(super::accent_answer(" #abc "), Ok("#AABBCC".to_string()));
-        assert!(super::accent_answer("turuncu").is_err());
-        assert!(super::accent_answer("").is_err());
-        // every colour that is offered is a colour, and none is offered twice
-        let unique: std::collections::HashSet<u32> = super::ACCENT_CHOICES.into_iter().collect();
-        assert_eq!(unique.len(), super::ACCENT_CHOICES.len());
-        assert!(super::ACCENT_CHOICES.iter().all(|c| *c <= 0xFF_FFFF));
     }
 
     #[test]

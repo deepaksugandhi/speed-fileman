@@ -42,6 +42,31 @@ pub struct Palette {
     pub liquid: bool,
 }
 
+static BG_OVERRIDE: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(u32::MAX);
+static TEXT_OVERRIDE: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(u32::MAX);
+
+/// The colours the user picked in Settings > Appearance for the background and the text (None: the theme's own).
+pub fn set_user_colors(bg: Option<u32>, text: Option<u32>) {
+    use std::sync::atomic::Ordering::Relaxed;
+    BG_OVERRIDE.store(bg.unwrap_or(u32::MAX), Relaxed);
+    TEXT_OVERRIDE.store(text.unwrap_or(u32::MAX), Relaxed);
+}
+
+/// The picked colours over the palette: the background on every surface of the window (opaque, so the material gives way), the text
+/// colour on the three text tones.
+fn user_colors(p: &mut Palette) {
+    use std::sync::atomic::Ordering::Relaxed;
+    let (bg, text) = (BG_OVERRIDE.load(Relaxed), TEXT_OVERRIDE.load(Relaxed));
+    if bg != u32::MAX {
+        let c = hex(bg);
+        (p.window_bg, p.titlebar_bg, p.sidebar_bg, p.content_bg, p.address_bg, p.toolbar_bg) = (c, c, c, c, c, c);
+    }
+    if text != u32::MAX {
+        let c = hex(text);
+        (p.text, p.text_secondary, p.text_tertiary) = (c, Hsla { a: 0.75, ..c }, Hsla { a: 0.55, ..c });
+    }
+}
+
 fn hex(c: u32) -> Hsla {
     rgb(c).into()
 }
@@ -203,6 +228,7 @@ impl Palette {
         }
         // the user's theme folder: its colours over these (issues 93 and 94)
         crate::themes::apply(&mut p);
+        user_colors(&mut p);
         if crate::settings::theme_override() == crate::settings::ThemePref::Black {
             // (opaque black whatever the material: no glass, no washes)
             return p;

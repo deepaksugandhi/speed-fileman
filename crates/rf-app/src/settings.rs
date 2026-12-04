@@ -103,6 +103,25 @@ pub struct NamedSession {
     pub tabs: Vec<String>,
     pub panes: Vec<SessionPane>,
     pub active: usize,
+    /// The names given to the tabs of `tabs` ("" = none); a session saved before they existed has none.
+    pub labels: Vec<String>,
+}
+
+/// One window the app remembers (its own tabs and place), so two windows come back each as it was. The slot number is the window's
+/// number for good; a name (Tax, Repos...) is optional. "open": it was open when the app quit (the next start opens it again).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct WindowSlot {
+    pub id: u32,
+    pub name: String,
+    pub open: bool,
+    pub tabs: Vec<String>,
+    pub labels: Vec<String>,
+    pub panes: Vec<SessionPane>,
+    pub active: usize,
+    /// [x, y, width, height, maximized]: the same as Settings::window.
+    pub window: Option<[f32; 5]>,
+    pub display: Option<(String, [f32; 2])>,
 }
 
 /// The second pane of a tab in the saved session (issue 20: a window split in two came back with one pane, at the left pane's
@@ -585,11 +604,15 @@ pub struct Settings {
     /// Last session's tab locations ("" = Home).
     pub session_tabs: Vec<String>,
     pub session_active: usize,
+    /// The names the user gave the tabs of `session_tabs` ("" = none).
+    pub session_tab_labels: Vec<String>,
     /// The tabs of the last session that were split in two: the second pane of each (see [`SessionPane`]). A tab that is not named
     /// here had one pane.
     pub session_panes: Vec<SessionPane>,
     /// Sessions saved by name (the tab strip's menu: "Save session…", "Open session").
     pub saved_sessions: Vec<NamedSession>,
+    /// The windows kept for the next start, one slot each (see WindowSlot).
+    pub window_slots: Vec<WindowSlot>,
     /// User pins. `None` = the default known folders.
     pub pinned: Option<Vec<PathBuf>>,
     /// Folder aliases: `@name` in the address box (Files' folder aliases).
@@ -603,6 +626,10 @@ pub struct Settings {
     pub hidden_places: Vec<String>,
     /// The accent colour of rustyfiles as "#RRGGBB"; empty: Windows' own accent (Settings > Appearance).
     pub accent_color: String,
+    /// The background colour of the windows as "#RRGGBB"; empty: the theme's own.
+    pub background_color: String,
+    /// The text colour as "#RRGGBB"; empty: the theme's own.
+    pub text_color: String,
     /// The user's own programs for kinds of files (Settings > File types; `rf_core::openrules`): the first program of a list opens
     /// such a file on a double click, all of them stand first under "Open with". Only rustyfiles follows them.
     pub open_rules: Vec<rf_core::openrules::OpenRule>,
@@ -1074,12 +1101,16 @@ impl Default for Settings {
             session_tabs: Vec::new(),
             session_panes: Vec::new(),
             session_active: 0,
+            session_tab_labels: Vec::new(),
             saved_sessions: Vec::new(),
+            window_slots: Vec::new(),
             pinned: None,
             folder_aliases: Default::default(),
             hidden_drives: Vec::new(),
             hidden_places: Vec::new(),
             accent_color: String::new(),
+            background_color: String::new(),
+            text_color: String::new(),
             open_rules: Vec::new(),
             run_in_background: false,
             show_perf_info: false,
@@ -1596,6 +1627,7 @@ impl Settings {
         rf_win::drives::set_hidden(rf_win::drives::mask_of_letters(&self.hidden_drives));
         // (a text that is no colour is no colour: Windows' accent)
         rf_win::accent::set_override(rf_win::accent::parse_hex(&self.accent_color));
+        crate::theme::set_user_colors(rf_win::accent::parse_hex(&self.background_color), rf_win::accent::parse_hex(&self.text_color));
         crate::background::sync_tray(self.run_in_background);
         crate::background::sync_explorer_catch(self.catch_explorer_windows);
         crate::themes::set(&self.theme_folder);
