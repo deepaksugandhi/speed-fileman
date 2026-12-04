@@ -18,6 +18,7 @@ mod downloads_view;
 mod archive_view;
 mod bulk_rename;
 mod command_palette;
+mod search_modal;
 mod conflict_dialog;
 mod ctx_menu;
 mod disk_usage;
@@ -32,6 +33,7 @@ mod liquid;
 mod layout_panel;
 mod git_ui;
 mod prompt;
+mod toast;
 mod prop_chooser;
 mod hash_panel;
 mod i18n;
@@ -67,6 +69,7 @@ mod shellless;
 pub mod shell;
 mod snip;
 mod shell_view;
+mod color_picker;
 mod select_box;
 mod settings_view;
 mod share;
@@ -108,14 +111,20 @@ use rf_core::Location;
 use crate::workspace::Workspace;
 
 /// Restores the window on its original display, even when displays use different scales.
-fn restored_bounds(cx: &App) -> Option<(WindowBounds, Option<DisplayId>)> {
+fn restored_bounds(cx: &App, slot: Option<&settings::WindowSlot>) -> Option<(WindowBounds, Option<DisplayId>)> {
     let prefs = cx.global::<settings::Settings>();
-    let values @ [x, y, w, h, max] = prefs.window?;
+    // (a window slot's own place when it has one: each window comes back where it was)
+    let own = slot.and_then(|s| s.window.map(|w| (w, s.display.clone())));
+    let (win, win_display) = match own {
+        Some(o) => o,
+        None => (prefs.window?, prefs.window_display.clone()),
+    };
+    let values @ [x, y, w, h, max] = win;
     if !values.iter().all(|v| v.is_finite()) || w < 500. || h < 350. {
         return None;
     }
     let mut b = Bounds::new(point(px(x), px(y)), size(px(w), px(h)));
-    let display = if let Some((key, [dx, dy])) = &prefs.window_display {
+    let display = if let Some((key, [dx, dy])) = &win_display {
         let saved = cx.displays().into_iter().find(|d| d.uuid().is_ok_and(|id| id.to_string() == *key));
         if let Some(d) = saved.as_ref().cloned().or_else(|| cx.primary_display()) {
             let origin = saved.filter(|_| dx.is_finite() && dy.is_finite())
@@ -404,7 +413,14 @@ fn open_main_window_handle(
     let (bounds, display_id) = match bounds {
         Some(bounds) => (bounds, None),
         None => {
-            let restored = if workspace::any_main_window(cx) { None } else { restored_bounds(cx) };
+            let slot = if start.is_none() { workspace::next_saved_slot(cx) } else { None };
+            let restored = if slot.as_ref().is_some_and(|s| s.window.is_some()) {
+                restored_bounds(cx, slot.as_ref())
+            } else if workspace::any_main_window(cx) {
+                None
+            } else {
+                restored_bounds(cx, None)
+            };
             restored.unwrap_or_else(|| (WindowBounds::Windowed(on_primary(size(px(1280.), px(800.)), cx)), None))
         }
     };
@@ -466,6 +482,8 @@ fn save_and_quit(cx: &mut App) {
         return;
     }
     rf_win::handover::trace("quit: leaving, requests are refused from now on");
+    // (every window still open is kept as open: the next start brings them all back)
+    workspace::save_all_sessions(cx);
     cx.global::<settings::Settings>().clone().save();
     // the search index keeps its place in the change journal (or its changes): the next start
     // then catches up instead of walking the drives; bounded, quitting must not hang on it
@@ -986,8 +1004,18 @@ pub fn main() {
                 installer::count_start(cx);
                 donate::refresh();
                 start_mark("opening the window");
-                open_main_window(if open_look_settings { Some(Location::Settings) } else { start }, None, None, cx);
+                let no_start = start.is_none();
+                open_main_window(if open_look_settings { Some(Location::Settings) } else { start.clone() }, None, None, cx);
                 start_mark("window opened");
+                // the other windows that were open when the app quit come back too, each as it was
+                if no_start && !open_look_settings {
+                    for _ in 0..cx.global::<settings::Settings>().window_slots.iter().filter(|s| s.open).count() {
+                        if !workspace::open_slot_pending(cx) {
+                            break;
+                        }
+                        open_main_window(None, None, None, cx);
+                    }
+                }
                 fast_start::remember(cx);
                 // a copy or move cut off last time: ask to carry it on
                 status_center::offer_resume(cx);

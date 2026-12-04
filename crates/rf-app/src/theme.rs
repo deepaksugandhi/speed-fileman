@@ -42,6 +42,71 @@ pub struct Palette {
     pub liquid: bool,
 }
 
+/// The three places of the window that can have colours of their own.
+#[derive(Clone, Copy)]
+pub enum Area {
+    List,
+    Tabs,
+    Tree,
+}
+
+static USER: std::sync::RwLock<std::collections::BTreeMap<String, u32>> = std::sync::RwLock::new(std::collections::BTreeMap::new());
+
+/// The colours the user picked (Settings > Appearance), by place (see Settings::area_colors); a value that is no colour is dropped.
+pub fn set_user_colors(m: &std::collections::BTreeMap<String, String>) {
+    if let Ok(mut w) = USER.write() {
+        *w = m.iter().filter_map(|(k, v)| rf_win::accent::parse_hex(v).map(|c| (k.clone(), c))).collect();
+    }
+}
+
+fn user(key: &str) -> Option<Hsla> {
+    USER.read().ok().and_then(|m| m.get(key).copied()).map(hex)
+}
+
+/// The picked backgrounds over the palette: every surface, then the list, the tabs and the tree each in their own.
+fn user_colors(p: &mut Palette) {
+    if let Some(c) = user("bg") {
+        (p.window_bg, p.titlebar_bg, p.sidebar_bg, p.content_bg, p.address_bg, p.toolbar_bg) = (c, c, c, c, c, c);
+    }
+    if let Some(c) = user("text") {
+        p.set_text(c);
+    }
+    if let Some(c) = user("list_bg") {
+        p.content_bg = c;
+    }
+    if let Some(c) = user("tabs_bg") {
+        p.titlebar_bg = c;
+    }
+    if let Some(c) = user("tree_bg") {
+        p.sidebar_bg = c;
+    }
+}
+
+/// The background picked for the tabs, when there is one (the vertical tab column wears it as it is).
+pub fn tabs_bg() -> Option<Hsla> {
+    user("tabs_bg")
+}
+
+impl Palette {
+    /// The text colour on its three tones.
+    fn set_text(&mut self, c: Hsla) {
+        (self.text, self.text_secondary, self.text_tertiary) = (c, Hsla { a: 0.75, ..c }, Hsla { a: 0.55, ..c });
+    }
+
+    /// This palette with the text colour picked for `area` (when there is one).
+    pub fn for_area(mut self, area: Area) -> Self {
+        let key = match area {
+            Area::List => "list_text",
+            Area::Tabs => "tabs_text",
+            Area::Tree => "tree_text",
+        };
+        if let Some(c) = user(key) {
+            self.set_text(c);
+        }
+        self
+    }
+}
+
 fn hex(c: u32) -> Hsla {
     rgb(c).into()
 }
@@ -203,6 +268,7 @@ impl Palette {
         }
         // the user's theme folder: its colours over these (issues 93 and 94)
         crate::themes::apply(&mut p);
+        user_colors(&mut p);
         if crate::settings::theme_override() == crate::settings::ThemePref::Black {
             // (opaque black whatever the material: no glass, no washes)
             return p;

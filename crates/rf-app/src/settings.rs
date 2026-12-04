@@ -101,6 +101,13 @@ pub enum DatePref {
 pub struct TabMeta {
     pub name: Option<String>,
     pub locked: bool,
+    pub separator: bool,
+    /// The colour of the separator before this tab (#RRGGBB); None: the setting's colour.
+    pub sep_color: Option<String>,
+    /// The group that starts at this tab's separator is folded.
+    pub collapsed: bool,
+    /// The name of the group that starts at this tab.
+    pub group_name: String,
     pub file: Option<String>,
 }
 
@@ -133,6 +140,23 @@ pub struct SessionRight {
     pub shown: bool,
     /// It was the pane with the focus.
     pub focused: bool,
+}
+
+/// One window the app remembers (its own tabs and place), so two windows come back each as it was. The slot number is the window's
+/// number for good; a name (Tax, Repos...) is optional. "open": it was open when the app quit (the next start opens it again).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct WindowSlot {
+    pub id: u32,
+    pub name: String,
+    pub open: bool,
+    pub tabs: Vec<String>,
+    pub meta: Vec<TabMeta>,
+    pub right: SessionRight,
+    pub active: usize,
+    /// [x, y, width, height, maximized]: the same as Settings::window.
+    pub window: Option<[f32; 5]>,
+    pub display: Option<(String, [f32; 2])>,
 }
 
 /// The second pane of a tab in the saved session (issue 20: a window split in two came back with one pane, at the left pane's
@@ -624,6 +648,8 @@ pub struct Settings {
     pub session_right: SessionRight,
     /// Sessions saved by name (the tab strip's menu: "Save session…", "Open session").
     pub saved_sessions: Vec<NamedSession>,
+    /// The windows kept for the next start, one slot each (see WindowSlot).
+    pub window_slots: Vec<WindowSlot>,
     /// User pins. `None` = the default known folders.
     pub pinned: Option<Vec<PathBuf>>,
     /// Folder aliases: `@name` in the address box (Files' folder aliases).
@@ -640,6 +666,10 @@ pub struct Settings {
     pub favourites: Vec<crate::favourites::Favourite>,
     /// The accent colour of rustyfiles as "#RRGGBB"; empty: Windows' own accent (Settings > Appearance).
     pub accent_color: String,
+    /// The colours the user picked, as "#RRGGBB" by place: bg, text (all windows), list_bg, list_text, tabs_bg, tabs_text, tree_bg,
+    /// tree_text. A place that is not named wears the theme's own.
+    #[serde(skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub area_colors: std::collections::BTreeMap<String, String>,
     /// The user's own programs for kinds of files (Settings > File types; `rf_core::openrules`): the first program of a list opens
     /// such a file on a double click, all of them stand first under "Open with". Only rustyfiles follows them.
     pub open_rules: Vec<rf_core::openrules::OpenRule>,
@@ -802,6 +832,9 @@ pub struct Settings {
     pub list_columns_first: bool,
     /// A folder's tab shows its whole path (smaller, cut at the end) instead of its name (issue 162).
     pub tab_shows_path: bool,
+    /// The tab separators' line thickness (px) and colour (#RRGGBB; empty: the theme's divider colour). A separator may have its own colour.
+    pub tab_sep_thickness: u8,
+    pub tab_sep_color: String,
     /// Explorer windows that other programs open are closed and their place opened here (issue 37). Off by default.
     pub catch_explorer_windows: bool,
     /// A theme folder's name in `<settings folder>\themes` (colours and icons, issues 93 and 94); empty: none.
@@ -1149,11 +1182,13 @@ impl Default for Settings {
             session_panes: Vec::new(),
             session_active: 0,
             saved_sessions: Vec::new(),
+            window_slots: Vec::new(),
             pinned: None,
             folder_aliases: Default::default(),
             hidden_drives: Vec::new(),
             hidden_places: Vec::new(),
             accent_color: String::new(),
+            area_colors: Default::default(),
             open_rules: Vec::new(),
             run_in_background: false,
             show_perf_info: false,
@@ -1236,6 +1271,8 @@ impl Default for Settings {
             tab_strip_width: TAB_STRIP_DEFAULT_W,
             list_columns_first: false,
             tab_shows_path: false,
+            tab_sep_thickness: 1,
+            tab_sep_color: String::new(),
             catch_explorer_windows: false,
             theme_folder: String::new(),
             tab_terminal_button: true,
@@ -1675,6 +1712,7 @@ impl Settings {
         rf_win::drives::set_hidden(rf_win::drives::mask_of_letters(&self.hidden_drives));
         // (a text that is no colour is no colour: Windows' accent)
         rf_win::accent::set_override(rf_win::accent::parse_hex(&self.accent_color));
+        crate::theme::set_user_colors(&self.area_colors);
         crate::background::sync_tray(self.run_in_background);
         crate::background::sync_explorer_catch(self.catch_explorer_windows);
         crate::themes::set(&self.theme_folder);
@@ -1929,7 +1967,7 @@ mod tests {
     #[test]
     fn tab_names_and_locks_survive_the_file() {
         use super::{NamedSession, SessionRight, TabMeta};
-        let meta = vec![TabMeta { name: Some("Work".into()), locked: true, file: None }, TabMeta::default()];
+        let meta = vec![TabMeta { name: Some("Work".into()), locked: true, separator: true, ..Default::default() }, TabMeta::default()];
         let s = Settings { session_tabs: vec!["C:\\".into(), "E:\\".into()], session_meta: meta.clone(), ..Default::default() };
         let back: Settings = toml::from_str(&toml::to_string_pretty(&s).unwrap()).unwrap();
         assert_eq!(back.session_meta, meta);
@@ -1943,11 +1981,11 @@ tabs = ["D:\\"]
 tabs = ["C:\\"]
 "##).unwrap();
         assert!(named.meta.is_empty());
-        let right = SessionRight { tabs: vec!["D:\\".into()], meta: vec![TabMeta { name: None, locked: true, file: None }], ..Default::default() };
+        let right = SessionRight { tabs: vec!["D:\\".into()], meta: vec![TabMeta { name: None, locked: true, ..Default::default() }], ..Default::default() };
         let back_right: SessionRight = toml::from_str(&toml::to_string_pretty(&right).unwrap()).unwrap();
         assert_eq!(back_right, right);
         let part: Settings = toml::from_str("[[session_meta]]\nlocked = true\n").unwrap();
-        assert_eq!(part.session_meta, [TabMeta { name: None, locked: true, file: None }]);
+        assert_eq!(part.session_meta, [TabMeta { name: None, locked: true, ..Default::default() }]);
     }
 
     /// The second panes of the session survive the settings file, and a file from before them has none.

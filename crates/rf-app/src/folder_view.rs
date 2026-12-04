@@ -335,6 +335,8 @@ pub enum FolderEvent {
     /// Open the workspace's sidebar context menu for a Home drive card.
     SidebarMenu(PathBuf),
     BulkRename(Vec<PathBuf>),
+    /// F2 right after a click on the tab, or with nothing selected: the tab gets a name of its own.
+    RenameTab,
     AddToShelf(Vec<PathBuf>),
     /// The To Do page's pop-out button.
     OpenTodoModal,
@@ -707,6 +709,14 @@ pub struct FolderView {
     pub(crate) tab_name: Option<String>,
     /// A locked tab (Lock tab) is not closed, and navigating from it opens the target in a new tab of its pane (see `navigate`).
     pub(crate) tab_locked: bool,
+    /// A divider is drawn before this tab in the tab strip (Insert separator), so tabs can be grouped.
+    pub(crate) tab_separator: bool,
+    /// The colour of that divider (#RRGGBB); None: the setting's colour.
+    pub(crate) tab_sep_color: Option<String>,
+    /// The group of tabs that starts at this tab's separator is folded (only its active tab shows).
+    pub(crate) tab_group_collapsed: bool,
+    /// The name of the group that starts at this tab (empty: unnamed). Only a group's first tab keeps it.
+    pub(crate) tab_group_name: String,
     /// Set by the workspace: this is the pane that owns the settings page's glass lens (the focused pane, when it shows Settings). The
     /// other pane of a split tab that shows Settings too keeps the flat selection fill, so two panes never fight over one lens slot.
     pub(crate) lens_owner: bool,
@@ -788,6 +798,9 @@ pub struct FolderView {
     /// visible index → row index (grouping only).
     row_of_vi: Vec<usize>,
     pub filter: Filter,
+    /// The tab was just clicked: F2 renames the tab while the selection is still what it was then (a row is nearly always selected,
+    /// so "nothing selected" cannot tell the user meant the tab).
+    pub tab_armed: Option<Vec<PathBuf>>,
     pub(crate) selected: HashSet<u32>,
     /// Columns for Windows properties: nothing is allocated or started until one is chosen.
     props: prop_cols::PropState,
@@ -994,8 +1007,13 @@ impl FolderView {
         let mut this = Self {
             history: History::new(location),
             dual: false,
+            tab_armed: None,
             tab_name: None,
             tab_locked: false,
+            tab_separator: false,
+            tab_sep_color: None,
+            tab_group_collapsed: false,
+            tab_group_name: String::new(),
             lens_owner: false,
             library_save: None,
             places,
@@ -1350,7 +1368,7 @@ impl FolderView {
         let hover_select = cx.global::<crate::settings::Settings>().select_on_hover;
         let show_ext = cx.global::<crate::settings::Settings>().show_extensions;
         let on_disk = cx.global::<crate::settings::Settings>().folder_size_on_disk;
-        let p = Palette::for_window(window);
+        let p = Palette::for_window(window).for_area(crate::theme::Area::List);
         let mut out = Vec::with_capacity(range.len());
         for vi in range {
             let Some(&ei) = self.visible.get(vi) else { break };
@@ -1374,7 +1392,15 @@ impl FolderView {
                 Some(inp) => div()
                     .capture_key_down({
                         let input = inp.clone();
-                        cx.listener(move |_, ev: &KeyDownEvent, _, cx| crate::rtl::handle_key_down(&input, ev, cx))
+                        cx.listener(move |this, ev: &KeyDownEvent, window, cx| {
+                            // Up / Down: apply the name and edit the next (previous) item's, as Tab does
+                            let m = ev.keystroke.modifiers;
+                            if !m.control && !m.alt && !m.shift && !m.platform && matches!(ev.keystroke.key.as_str(), "up" | "down") && this.rename_step(ev.keystroke.key == "down", window, cx) {
+                                cx.stop_propagation();
+                                return;
+                            }
+                            crate::rtl::handle_key_down(&input, ev, cx)
+                        })
                     })
                     .flex_1()
                     .min_w_0()
@@ -3440,7 +3466,7 @@ impl FolderView {
 
     fn render_grid_rows(&mut self, range: std::ops::Range<usize>, window: &mut Window, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let hover_select = cx.global::<crate::settings::Settings>().select_on_hover;
-        let p = Palette::for_window(window);
+        let p = Palette::for_window(window).for_area(crate::theme::Area::List);
         let cols = self.grid_cols.max(1);
         let (tile_w, row_h, thumb_px) = (self.grid_tile_w(), self.grid_row_h(), self.grid_thumb_px());
         let style = self.grid_style;
@@ -3556,7 +3582,15 @@ impl FolderView {
             Some(inp) => div()
                 .capture_key_down({
                     let input = inp.clone();
-                    cx.listener(move |_, ev: &KeyDownEvent, _, cx| crate::rtl::handle_key_down(&input, ev, cx))
+                    cx.listener(move |this, ev: &KeyDownEvent, window, cx| {
+                            // Up / Down: apply the name and edit the next (previous) item's, as Tab does
+                            let m = ev.keystroke.modifiers;
+                            if !m.control && !m.alt && !m.shift && !m.platform && matches!(ev.keystroke.key.as_str(), "up" | "down") && this.rename_step(ev.keystroke.key == "down", window, cx) {
+                                cx.stop_propagation();
+                                return;
+                            }
+                            crate::rtl::handle_key_down(&input, ev, cx)
+                        })
                 })
                 .w_full()
                 .h(px(24.))
@@ -5314,7 +5348,7 @@ impl FolderView {
     }
 
     fn render_rows(&mut self, range: std::ops::Range<usize>, window: &mut Window, cx: &mut Context<Self>) -> Vec<AnyElement> {
-        let p = Palette::for_window(window);
+        let p = Palette::for_window(window).for_area(crate::theme::Area::List);
         let search_mode = self.is_search();
         let prefs = cx.global::<crate::settings::Settings>();
         let show_ext = prefs.show_extensions;
@@ -5542,12 +5576,22 @@ impl FolderView {
             let rename_input = self.renaming.as_ref().filter(|(i, _)| *i == ei).map(|(_, inp)| inp.clone());
             let name_el: AnyElement = match rename_input {
                 // the box grows to the left (border + padding) so the text keeps its place
-                Some(inp) => div()
+                Some(inp) => deferred(div()
                     .capture_key_down({
                         let input = inp.clone();
-                        cx.listener(move |_, ev: &KeyDownEvent, _, cx| crate::rtl::handle_key_down(&input, ev, cx))
+                        cx.listener(move |this, ev: &KeyDownEvent, window, cx| {
+                            // Up / Down: apply the name and edit the next (previous) item's, as Tab does
+                            let m = ev.keystroke.modifiers;
+                            if !m.control && !m.alt && !m.shift && !m.platform && matches!(ev.keystroke.key.as_str(), "up" | "down") && this.rename_step(ev.keystroke.key == "down", window, cx) {
+                                cx.stop_propagation();
+                                return;
+                            }
+                            crate::rtl::handle_key_down(&input, ev, cx)
+                        })
                     })
-                    .flex_1()
+                    // wider than a narrow Name column: the box floats over the columns beside it
+                    .flex_none()
+                    .w(px((name_w.unwrap_or(300.) - 40.).max(340.)))
                     // (as tall as the row at the tightest size)
                     .h(row_h.min(px(24.)))
                     .ml(px(-RENAME_INSET))
@@ -5560,7 +5604,7 @@ impl FolderView {
                     // a press anywhere else applies the new name, as in Explorer (issue 180)
                     .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, window, cx| this.commit_rename_if_open(window, cx)))
                     .child(gpui_kit::component::input::Input::new(&inp).appearance(false).small().px_0())
-                    .into_any_element(),
+                    ).with_priority(10).into_any_element(),
                 None => div()
                     .min_w_0()
                     .flex_shrink(1.)
@@ -5613,7 +5657,7 @@ impl FolderView {
                         .when(cx.global::<crate::settings::Settings>().windows_file_explorer_theme, |d| d.pl(px(22.)).pr_2().gap_1p5())
                         .when(!cx.global::<crate::settings::Settings>().windows_file_explorer_theme, |d| d.px_2().gap_2())
                         .items_center()
-                        .overflow_hidden()
+                        .when(!self.renaming.as_ref().is_some_and(|(i, _)| *i == ei), |d| d.overflow_hidden())
                         // Settings → "Show checkboxes when selecting items"
                         .when(checkboxes, |d| {
                             d.child(
@@ -7085,7 +7129,7 @@ impl Render for FolderView {
                 }
             });
         }
-        let p = Palette::for_window(window);
+        let p = Palette::for_window(window).for_area(crate::theme::Area::List);
         self.sync_folders_by_name(cx);
         if self.view_mode == ViewMode::Details {
             self.refresh_auto_cols(window, cx);
@@ -7169,8 +7213,17 @@ impl Render for FolderView {
                     this.back(cx);
                 }
             }))
-            .on_action(cx.listener(|this, _: &SelectNext, _, cx| this.move_cursor(this.row_step(), false, cx)))
-            .on_action(cx.listener(|this, _: &SelectPrev, _, cx| this.move_cursor(-this.row_step(), false, cx)))
+            .on_action(cx.listener(|this, _: &SelectNext, window, cx| {
+                // while a name is edited the box moves on with the key (apply this name, edit the next one's)
+                if !this.rename_step(true, window, cx) {
+                    this.move_cursor(this.row_step(), false, cx)
+                }
+            }))
+            .on_action(cx.listener(|this, _: &SelectPrev, window, cx| {
+                if !this.rename_step(false, window, cx) {
+                    this.move_cursor(-this.row_step(), false, cx)
+                }
+            }))
             .on_action(cx.listener(|this, _: &ExtendNext, _, cx| this.move_cursor(this.row_step(), true, cx)))
             .on_action(cx.listener(|this, _: &ExtendPrev, _, cx| this.move_cursor(-this.row_step(), true, cx)))
             .on_action(cx.listener(|this, _: &SelectLeft, _, cx| match this.view_mode {
@@ -7271,7 +7324,10 @@ impl Render for FolderView {
                 }
             }))
             .on_action(cx.listener(|this, _: &RenameItem, window, cx| {
-                if this.selected.len() > 1 {
+                let armed = this.tab_armed.take().is_some_and(|a| a == this.selection_paths());
+                if armed || this.selected.is_empty() {
+                    cx.emit(FolderEvent::RenameTab);
+                } else if this.selected.len() > 1 {
                     cx.emit(FolderEvent::BulkRename(this.selection_paths()));
                 } else {
                     this.begin_rename(window, cx)
@@ -7281,6 +7337,7 @@ impl Render for FolderView {
             .on_action(cx.listener(|this, _: &NewTextFile, _, cx| this.create_new(false, cx)))
             .on_action(cx.listener(|this, _: &DownloadFromLink, window, cx| this.download_from_link(window, cx)))
             .on_action(cx.listener(|this, _: &CopyPath, _, cx| this.copy_path(cx)))
+            .on_action(cx.listener(|this, _: &CopyFolderPath, _, cx| this.copy_folder_path(cx)))
             .on_action(cx.listener(|this, _: &CopyPathQuoted, _, cx| this.copy_path_with(true, cx)))
             .on_action(cx.listener(|this, _: &RotateRight, window, cx| this.rotate_selection(true, window, cx)))
             .on_action(cx.listener(|this, _: &RotateLeft, window, cx| this.rotate_selection(false, window, cx)))

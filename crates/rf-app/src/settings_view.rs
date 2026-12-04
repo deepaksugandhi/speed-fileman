@@ -1054,6 +1054,43 @@ fn general(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
     v
 }
 
+
+/// Sets (or, with None, clears) one of the colours the user picked by place (see Settings::area_colors).
+fn set_area_color(cx: &mut App, key: &'static str, c: Option<u32>) {
+    settings::update(cx, move |s| match c {
+        Some(c) => {
+            s.area_colors.insert(key.to_string(), rf_win::accent::to_hex(c));
+        }
+        None => {
+            s.area_colors.remove(key);
+        }
+    });
+}
+
+/// One place of the window with its background and its text colour, each chosen with the click-to-pick colour picker.
+fn colour_expander(key: &'static str, p: &Palette, s: &Settings, icon: L, title: &'static str, bg_key: &'static str, text_key: &'static str, cx: &mut App) -> AnyElement {
+    let get = |k: &str| s.area_colors.get(k).and_then(|v| rf_win::accent::parse_hex(v));
+    let (bg, text) = (get(bg_key), get(text_key));
+    let dot = |c: Option<u32>| div().size(px(18.)).rounded(px(4.)).border_1().border_color(p.border).when_some(c, |d, c| d.bg(rgb(c)));
+    let both = h_flex().gap_1p5().items_center().child(dot(bg)).child(div().text_sm().font_weight(FontWeight::BOLD).text_color(text.map(|c| rgb(c).into()).unwrap_or(p.text)).child("Aa"));
+    let pp = *p;
+    expander(
+        key,
+        p,
+        icon,
+        title,
+        None,
+        Some(both.into_any_element()),
+        move || {
+            vec![
+                sub(&pp, t!("Arka plan"), None, crate::color_picker::color_picker(bg_key, &pp, bg, Some(t!("Temanın rengi")), t!("Arka plan rengi"), move |c, cx| set_area_color(cx, bg_key, c))),
+                sub(&pp, t!("Yazı rengi"), None, crate::color_picker::color_picker(text_key, &pp, text, Some(t!("Temanın rengi")), t!("Yazı rengi"), move |c, cx| set_area_color(cx, text_key, c))),
+            ]
+        },
+        cx,
+    )
+}
+
 /// Background tint presets (Files' "Background color").
 const TINTS: [(&str, u32); 15] = [
     ("Altın sarısı", 0xC19C00),
@@ -1178,6 +1215,44 @@ pub(crate) const ACCENT_CHOICES: [u32; 9] = [0x0078D4, 0x8764B8, 0xE3008C, 0xE81
 /// What the accent setting holds after the user wrote a colour of their own: the colour as it is kept, or what to tell them.
 pub(crate) fn accent_answer(text: &str) -> Result<String, String> {
     rf_win::accent::parse_hex(text).map(rf_win::accent::to_hex).ok_or_else(|| t!("Rengi #RRGGBB biçiminde yazın, örneğin #F7630C.").to_string())
+}
+
+/// The tab separators' colour: the theme's divider colour, one of a few, or any colour written as #RRGGBB.
+fn sep_color_card(p: &Palette, s: &Settings) -> AnyElement {
+    let current = rf_win::accent::parse_hex(&s.tab_sep_color);
+    let chip = |id: &'static str, label: &'static str, on: bool, p: &Palette| {
+        div().id(id).h(px(28.)).px_3().flex().items_center().rounded(theme::RADIUS_SM).border_1().border_color(if on { p.accent } else { p.border })
+            .bg(p.hover).text_sm().cursor_pointer().hover(|d| d.bg(p.pressed)).child(label)
+    };
+    let mut row = h_flex().flex_wrap().gap_2().items_center().justify_end().child(chip("sepcol-theme", "Theme colour", current.is_none(), p).on_click(|_, _, cx| settings::update(cx, |s| s.tab_sep_color.clear())));
+    for (i, c) in ACCENT_CHOICES.into_iter().enumerate() {
+        let on = current == Some(c);
+        row = row.child(
+            div().id(("sepcol-choice", i)).size(px(24.)).rounded_full().bg(gpui_kit::rgb(c)).border_2()
+                .border_color(if on { p.text } else { gpui_kit::transparent_black() }).cursor_pointer()
+                .on_click(move |_, _, cx| settings::update(cx, move |s| s.tab_sep_color = rf_win::accent::to_hex(c))),
+        );
+    }
+    let custom = current.is_some_and(|c| !ACCENT_CHOICES.contains(&c));
+    let shown = s.tab_sep_color.clone();
+    row = row.child(chip("sepcol-own", "Custom…", custom, p).on_click(move |_, window, cx| {
+        crate::prompt::show(
+            "Separator colour",
+            Some("Write the colour as #RRGGBB, for example #F7630C.".to_string()),
+            Some((shown.clone(), "#F7630C".to_string())),
+            vec![
+                crate::prompt::Button::new("Save", crate::prompt::Kind::Primary, |text, _, cx| {
+                    let color = accent_answer(&text.unwrap_or_default())?;
+                    settings::update(cx, move |s| s.tab_sep_color = color);
+                    Ok(())
+                }),
+                crate::prompt::Button::cancel(),
+            ],
+            window,
+            cx,
+        );
+    }));
+    card(p, L::Palette, "Tab separator colour", Some("Used by every separator that has no colour of its own (right-click a tab > Separator colour)."), row.into_any_element())
 }
 
 /// The accent colour: Windows' own, one of a few, or any colour written as #RRGGBB.
@@ -1701,6 +1776,14 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         ),
         card(
             p,
+            L::Minus,
+            "Tab separator thickness",
+            Some("The line drawn by Insert separator in the tab strip."),
+            dropdown("tab-sep-w", p, s.tab_sep_thickness, [1u8, 2, 3, 4, 6].into_iter().map(|n| (n, format!("{n} px"))).collect(), |s, v| s.tab_sep_thickness = v),
+        ),
+        sep_color_card(p, s),
+        card(
+            p,
             L::SquareTerminal,
             t!("Sekmelerde terminal düğmesi"),
             Some(t!("Her klasör sekmesinde, o klasörde bir terminal açan düğme.")),
@@ -1828,6 +1911,11 @@ fn appearance(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         },
         cx,
     ));
+    // colours by place: the whole window, the file list, the tabs, the folder tree
+    v.push(colour_expander("col-all", p, s, L::Palette, t!("Renkler: tüm pencere"), "bg", "text", cx));
+    v.push(colour_expander("col-list", p, s, L::List, t!("Renkler: dosya listesi"), "list_bg", "list_text", cx));
+    v.push(colour_expander("col-tabs", p, s, L::AppWindow, t!("Renkler: sekmeler"), "tabs_bg", "tabs_text", cx));
+    v.push(colour_expander("col-tree", p, s, L::FolderTree, t!("Renkler: klasör ağacı"), "tree_bg", "tree_text", cx));
     // background image
     let img = s.background_image.clone();
     let opacity = s.background_opacity;
@@ -3024,7 +3112,7 @@ fn text_editor_card(p: &Palette, s: &Settings, code_editors: &[rf_win::editors::
     card(
         p,
         L::FilePen,
-        t!("Metin düzenleyici (F4)"),
+        t!("Metin düzenleyici (Shift+F4)"),
         Some(&label),
         h_flex()
             .gap_2()
@@ -3733,7 +3821,10 @@ fn about(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
             L::FolderOpen,
             "Speed Fileman",
             Some(&version),
-            button("copy-ver", p, t!("Kopyala"), move |_, cx| cx.write_to_clipboard(ClipboardItem::new_string(format!("Speed Fileman {ver}")))),
+            button("copy-ver", p, t!("Kopyala"), move |_, cx| {
+                cx.write_to_clipboard(ClipboardItem::new_string(format!("Speed Fileman {ver}")));
+                crate::toast::show(cx, t!("Kopyalandı"));
+            }),
         ),
         update_card(p, &s),
         card(
