@@ -3435,8 +3435,9 @@ fn advanced(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         )
     });
     let mut out = vec![
-        link_row(p, "export", L::Upload, t!("Ayarları dışa aktar"), None, |window, cx| pick_into(window, cx, t!("Ayarları dışa aktar"), PickTarget::Export)),
-        link_row(p, "import", L::Download, t!("Ayarları içe aktar"), None, |window, cx| pick_into(window, cx, t!("Ayarları içe aktar"), PickTarget::Import)),
+        link_row(p, "export", L::Upload, "Export everything", Some("One backup file: settings, colours, tabs, groups, separators, To Do, tags, folder views, profiles"), |window, cx| pick_into(window, cx, "Export everything", PickTarget::Export)),
+        link_row(p, "import", L::Download, "Import from a backup", Some("Choose a backup file, then pick which parts to bring in"), |window, cx| pick_into(window, cx, "Import from a backup", PickTarget::Import)),
+        import_panel(p),
         link_row(p, "edit-file", L::FilePen, t!("Ayar dosyasını düzenle"), Some(t!("settings.toml metin düzenleyicide açılır")), |_, _| {
             if let Some(path) = settings::path() {
                 std::thread::spawn(move || {
@@ -3927,13 +3928,71 @@ enum PickTarget {
     TextEditor,
 }
 
+/// The import dialog: shown under the Import row once a backup file was opened. One switch per part the file holds.
+fn import_panel(p: &Palette) -> AnyElement {
+    use crate::backup::Part;
+    let status = crate::backup::status();
+    let note = (!status.is_empty()).then(|| div().px_4().py_2().text_sm().text_color(p.text_secondary).child(status).into_any_element());
+    let Some((file, parts)) = crate::backup::draft_view() else {
+        return div().children(note).into_any_element();
+    };
+    let icon = |part: Part| match part {
+        Part::Appearance => L::Eye,
+        Part::Tabs => L::Columns2,
+        Part::Toolbar => L::AppWindow,
+        Part::Places | Part::Tags => L::Bookmark,
+        Part::Dock => L::Activity,
+        Part::General => L::FilePen,
+        Part::Todo => L::CircleCheck,
+        Part::Layouts => L::FolderTree,
+        Part::History => L::Clock,
+        Part::Profiles => L::AtSign,
+    };
+    let mut col = div().flex().flex_col().gap_1().child(section(p, &format!("Import from {file}")));
+    for (part, on) in parts {
+        col = col.child(card(
+            p,
+            icon(part),
+            part.label(),
+            Some(part.desc()),
+            switch(format!("imp-{part:?}"), p, on, move |_, cx| {
+                crate::backup::toggle(part);
+                cx.refresh_windows();
+            }),
+        ));
+    }
+    col.child(
+        h_flex()
+            .gap_2()
+            .py_2()
+            .child(button("imp-go", p, "Import chosen", |_, cx| {
+                crate::backup::confirm(cx);
+                cx.refresh_windows();
+            }))
+            .child(button("imp-all", p, "Choose all", |_, cx| {
+                crate::backup::set_all(true);
+                cx.refresh_windows();
+            }))
+            .child(button("imp-none", p, "Choose none", |_, cx| {
+                crate::backup::set_all(false);
+                cx.refresh_windows();
+            }))
+            .child(button("imp-cancel", p, "Cancel", |_, cx| {
+                crate::backup::cancel();
+                cx.refresh_windows();
+            })),
+    )
+    .children(note)
+    .into_any_element()
+}
+
 /// Runs a Windows file dialog on the shell thread and applies the result.
 fn pick_into(_window: &mut Window, cx: &mut App, title: &str, target: PickTarget) {
     let title = title.to_string();
     let (tx, rx) = futures::channel::oneshot::channel::<Option<std::path::PathBuf>>();
     let images = [(t!("Resimler"), "*.png;*.jpg;*.jpeg;*.webp;*.bmp;*.gif")];
     let exe = [(t!("Programlar"), "*.exe;*.cmd;*.bat")];
-    let toml = [(t!("Ayar dosyası"), "*.toml")];
+    let toml = [("Speed Fileman backup", "*.sfbackup;*.toml")];
     let (images, exe, toml) = (
         images.map(|(a, b)| (a.to_string(), b.to_string())),
         exe.map(|(a, b)| (a.to_string(), b.to_string())),
@@ -3955,7 +4014,7 @@ fn pick_into(_window: &mut Window, cx: &mut App, title: &str, target: PickTarget
         let r = match kind {
             0 => pick(owner, &title, Pick::File { filters: &f(&images) }),
             1 | 4 | 5 => pick(owner, &title, Pick::File { filters: &f(&exe) }),
-            2 => pick(owner, &title, Pick::Save { filters: &f(&toml), default_name: "rustyfiles-ayarlar.toml" }),
+            2 => pick(owner, &title, Pick::Save { filters: &f(&toml), default_name: "speedfileman-backup.sfbackup" }),
             _ => pick(owner, &title, Pick::File { filters: &f(&toml) }),
         };
         let _ = tx.send(r);
@@ -3969,25 +4028,23 @@ fn pick_into(_window: &mut Window, cx: &mut App, title: &str, target: PickTarget
             5 => settings::update(cx, |s| s.text_editor_path = path.display().to_string()),
             2 => {
                 let s = cx.global::<Settings>().clone();
-                std::thread::spawn(move || {
-                    if let Ok(text) = toml::to_string_pretty(&s) {
-                        let _ = std::fs::write(&path, text);
-                    }
-                });
+                let shown = path.display().to_string();
+                match crate::backup::export_json(&s) {
+                    Ok(text) => match std::fs::write(&path, text) {
+                        Ok(()) => crate::backup::set_status(format!("Exported to {shown}")),
+                        Err(e) => crate::backup::set_status(format!("Could not write {shown}: {e}")),
+                    },
+                    Err(e) => crate::backup::set_status(format!("Export failed: {e}")),
+                }
+                cx.refresh_windows();
             }
             _ => {
-                if let Ok(text) = std::fs::read_to_string(&path) {
-                    if let Ok(new) = Settings::parse_lenient_pub(text.trim_start_matches('\u{feff}')) {
-                        // keep this machine's window placement and session
-                        settings::update(cx, |s| {
-                            let (window, tabs, active) = (s.window, s.session_tabs.clone(), s.session_active);
-                            *s = new;
-                            s.window = window;
-                            s.session_tabs = tabs;
-                            s.session_active = active;
-                        });
-                    }
+                let shown = path.display().to_string();
+                match std::fs::read_to_string(&path).map_err(|e| e.to_string()).and_then(|t| crate::backup::open_draft(&t, &shown)) {
+                    Ok(()) => {}
+                    Err(e) => crate::backup::set_status(format!("Could not read {shown}: {e}")),
                 }
+                cx.refresh_windows();
             }
         });
     })

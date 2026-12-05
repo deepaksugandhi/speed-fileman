@@ -7,12 +7,15 @@ use std::path::Path;
 use std::sync::Mutex;
 use std::time::Duration;
 
-use velopack::sources::GithubSource;
+use velopack::sources::HttpSource;
 use velopack::{UpdateCheck, UpdateInfo, UpdateManager, VelopackApp};
 
 pub const REPO: &str = "https://github.com/deepaksugandhi/speed-fileman";
+/// Where installed copies look for updates: the static folder on our VPS that scripts/publish-update.js fills (releases.win.json,
+/// the full and delta packages). Velopack downloads only the delta packages between the installed version and the newest one.
+pub const FEED: &str = "https://api.speed4ca.com/updates/speedfileman/";
 /// AppUserModelID of the installed app (Velopack names shortcuts "velopack.<pack id>").
-pub const APP_ID: &str = "velopack.rustyfiles";
+pub const APP_ID: &str = "velopack.speedfileman";
 
 /// Whether a process started with this first argument may apply a waiting update as it starts. Velopack does that before any code
 /// of ours runs, and it ends every running rustyfiles process to do it.
@@ -134,25 +137,22 @@ fn any_important(releases: &[(String, String)], current: &str, target: &str) -> 
     releases.iter().any(|(tag, notes)| version_parts(tag).is_some_and(|v| v > cur && v <= tgt) && notes.contains(IMPORTANT_MARK))
 }
 
-/// Reads the latest releases' notes from GitHub and remembers whether the update to `target` is an important one. One request, only
+/// Reads the releases' notes from the feed (releases.win.json) and remembers whether the update to `target` is an important one. One request, only
 /// when an update was downloaded; on any failure the update is an ordinary one. Blocking.
 fn learn_importance(target: &str) {
     let agent: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(8))).http_status_as_error(false).build().into();
-    let api = REPO.replace("https://github.com/", "https://api.github.com/repos/") + "/releases?per_page=15";
     let releases: Vec<(String, String)> = agent
-        .get(api)
+        .get(format!("{FEED}releases.win.json"))
         .header("User-Agent", format!("rustyfiles/{}", version()))
-        .header("Accept", "application/vnd.github+json")
         .call()
         .ok()
         .filter(|r| r.status() == 200)
         .and_then(|mut r| r.body_mut().read_to_string().ok())
         .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
-        .and_then(|v| v.as_array().cloned())
+        .and_then(|v| v["Assets"].as_array().cloned())
         .unwrap_or_default()
         .into_iter()
-        .filter(|r| !r["draft"].as_bool().unwrap_or(false))
-        .filter_map(|r| Some((r["tag_name"].as_str()?.to_string(), r["body"].as_str().unwrap_or("").to_string())))
+        .filter_map(|r| Some((r["Version"].as_str()?.to_string(), r["NotesMarkdown"].as_str().unwrap_or("").to_string())))
         .collect();
     let important = any_important(&releases, &version(), target);
     if important {
@@ -236,7 +236,9 @@ pub fn takes_betas(switch_on: bool, this_version: &str) -> bool {
 
 fn manager() -> Option<UpdateManager> {
     let betas = takes_betas(BETAS.load(std::sync::atomic::Ordering::Relaxed), env!("CARGO_PKG_VERSION"));
-    UpdateManager::new(GithubSource::new(REPO, None, betas), None, None).ok()
+    // (the VPS feed carries the stable releases only: the beta switch has nothing more to take from it)
+    let _ = betas;
+    UpdateManager::new(HttpSource::new(FEED), None, None).ok()
 }
 
 /// This build's version (Velopack's when installed, else the crate's). Read once.

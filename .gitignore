@@ -12,3 +12,5 @@
 
 /dist/
 /publish/
+
+scripts/publish-update.config.json

@@ -1,0 +1,7 @@
+{
+  "host": "your.vps.ip",
+  "user": "root",
+  "keyPath": "~/.ssh/id_rsa",
+  "remoteDir": "/opt/tlaunchmt-api/updates/speedfileman",
+  "feedUrl": "https://api.speed4ca.com/updates/speedfileman/"
+}

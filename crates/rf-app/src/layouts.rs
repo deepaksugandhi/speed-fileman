@@ -120,6 +120,13 @@ fn store(cx: &mut App) -> &mut Layouts {
     l
 }
 
+/// Forgets what was read, so the next use reads the file again (after an import wrote it).
+pub fn reload(cx: &mut App) {
+    if cx.has_global::<Layouts>() {
+        cx.set_global(Layouts::default());
+    }
+}
+
 pub fn get(path: &Path, cx: &mut App) -> Option<FolderLayout> {
     store(cx).map.get(&key(path)).copied()
 }

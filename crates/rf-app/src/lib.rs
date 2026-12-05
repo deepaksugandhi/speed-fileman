@@ -78,6 +78,7 @@ mod update_splash;
 mod shelf_view;
 mod status_center;
 mod transfer_view;
+mod backup;
 mod tags;
 mod undo;
 mod preview;
