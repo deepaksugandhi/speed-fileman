@@ -1,8 +1,0 @@
-docs\design\desktop.md:73:  paste button above the menu any more. The keys work on every layout: GPUI reports Turkish Q's Ctrl+Shift+2 as `ctrl-"` and Ctrl+Shift+4 as `ctrl-+`, so the desktop binds th
-docs\design\property-columns.md:49:`lib.rs`, the i18n tables.
-docs\design\shell-gaps.md:82:time limited. The Status Center shows the Turkish sentences from `shellless::op_failure_text`.
-docs\design\shell-gaps.md:87:`engine_guard::PartlyDone` ("N items could not be copied/moved because that needs the Windows shell ... Everything else was done"; the Status Center's Turkish
-docs\design\dock.md:576:  alphabetical list of every installed app in the user's alphabet (Turkish letters in the Turkish order) with letter headers, in the
-docs\design\dock.md:975:Turkish and in English, the coalescing of slider writes (`Latest`), which tiles a machine gets, the panel's height for what is shown,
-docs\design\dock.md:999:* NAMES come from the app's own Turkish and English tables, chosen by the app's language and not by the Windows region (the rest of the
-docs\design\shell-keys.md:11:The honest line each switch shows (Turkish with an English pair): experimental; rustyfiles then listens to the keyboard with a

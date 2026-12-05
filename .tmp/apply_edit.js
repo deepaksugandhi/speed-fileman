@@ -1,1 +1,0 @@
-const fs=require('fs');const s=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));let t=fs.readFileSync(s.path,'utf8');const out=[];for(const [a,b] of s.pairs){const n=t.split(a).length-1;out.push(n);if(n!==1)continue;t=t.replace(a,()=>b);}if(out.every(n=>n===1)){fs.writeFileSync(s.path,t);console.log('OK',JSON.stringify(out));}else console.log('MISMATCH',JSON.stringify(out));

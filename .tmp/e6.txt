@@ -1,6 +1,0 @@
-237:test dock::feedback::tests::a_failed_start_ends_the_mark_and_shakes_the_icon ... ok
-239:test dock::feedback::tests::a_failed_start_leaves_a_red_mark_for_a_moment_with_animations_on_or_off ... ok
-296:test dock::icons::tests::an_icon_that_failed_is_asked_for_again_a_few_times_and_then_left ... ok
-1180:test shellless::tests::the_trials_error_with_no_shell_is_a_missing_shell_and_not_a_moved_app ... ok
-1185:test snip::finish::tests::a_failed_save_is_reported_and_does_not_undo_the_copy ... ok
-1186:test snip::finish::tests::a_snip_that_failed_before_a_picture_exists_says_so_and_offers_nothing ... ok

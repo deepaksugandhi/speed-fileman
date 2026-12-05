@@ -1,4 +1,0 @@
-crates/rf-app/src\desktop_page.rs:245:    use crate::dock_page::while_turkish;
-crates/rf-app/src\dock\parts.rs:257:    use crate::dock_page::while_turkish;
-crates/rf-app/src\dock_page.rs:699:pub(crate) fn while_turkish(body: impl Fn()) {
-crates/rf-app/src\dock_page.rs:720:    use super::{Control, Entry, Needs, RowState, Section, apps_where_choices, city_line, entries, grouped, intro, magnify_choices, search_choices, while_turkish};

@@ -1,4 +1,0 @@
-    ("Rename...", "Rename..."),
-    ("Rename favourite", "Rename favourite"),
-    ("Leave the name empty to show the file's own name.", "Leave the name empty to show the file's own name."),
-    ("Save", "Save"),

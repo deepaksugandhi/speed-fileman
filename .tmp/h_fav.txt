@@ -1,7 +1,0 @@
-favourites_view.rs:1://! The Favourites page (`Location::Favourites`): the links the user stored (see `favourites`), one row each. A click on a folder opens it in a
-favourites_view.rs:33:        .child(div().text_xl().font_weight(FontWeight::SEMIBOLD).text_color(p.text).child(t!("Favourites")))
-favourites_view.rs:36:        div().w_full().py_12().child(div().text_sm().text_color(p.text_secondary).child(t!("Right-click a file or folder, then choose Add to Favourites, or drop one here."))).into_any_element()
-favourites_view.rs:163:    v.push(Item::action(t!("Remove from Favourites"), MenuIcon::Lucide(L::X), move |_, cx| {
-favourites_view.rs:238:fn add_paths(paths: Vec<PathBuf>, cx: &mut App) {
-favourites.rs:1://! Favourites: the links on the Favourites page (`Location::Favourites`), the files and folders the user stored for quick navigation.
-favourites.rs:101:/// The Favourites page's cache of its items' presence: the last check's results by stored path, when it finished, and whether a check

@@ -1,1 +1,0 @@
-[["    let spec = SortSpec { key, dir, dirs_first: true, files_first: false };","    let spec = SortSpec { key, dir, dirs_first: true, files_first: false, folders_by_name: false };"]]

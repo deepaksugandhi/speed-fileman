@@ -1,2 +1,0 @@
-crates\rf-app\src\dock\start_pane.rs:510
-crates\rf-app\src\dock\status_card.rs:139
