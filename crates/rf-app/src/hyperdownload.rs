@@ -56,6 +56,7 @@ pub fn register_host() {
 }
 
 /// Before the add-on is removed: the browsers forget the host.
+#[allow(dead_code)] // (the Add-ons page that removed an add-on is gone; kept for when it returns)
 pub fn unregister_host() {
     if std::env::var_os("RUSTYFILES_CONFIG_DIR").is_some_and(|d| !d.is_empty()) {
         return;

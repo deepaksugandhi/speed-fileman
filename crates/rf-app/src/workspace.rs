@@ -6408,7 +6408,7 @@ pub(crate) struct GroupInfo {
     pub tint: Option<String>,
 }
 
-pub(crate) fn group_info(tabs: &[Entity<FolderView>], active: usize, cx: &App) -> Vec<GroupInfo> {
+pub(crate) fn group_info(tabs: &[Entity<FolderView>], _active: usize, cx: &App) -> Vec<GroupInfo> {
     let mut out: Vec<GroupInfo> = Vec::with_capacity(tabs.len());
     let (mut leader, mut folded) = (None::<usize>, false);
     for (i, t) in tabs.iter().enumerate() {

@@ -12,6 +12,9 @@
 //!
 //! `RUSTYFILES_ADDONS_MANIFEST` names another list (a URL, or a file path) for testing.
 
+// The Add-ons page is gone from Settings; the install / update path stays (tests use it) for when a page returns.
+#![allow(dead_code)]
+
 use std::io::Read;
 use std::path::{Path, PathBuf};
 

@@ -226,6 +226,7 @@ impl Store {
         serde_json::to_string_pretty(self).unwrap_or_default()
     }
 
+    #[cfg(test)]
     pub fn get(&self, id: u64) -> Option<&Task> {
         find(&self.tasks, id).or_else(|| find(&self.archive, id))
     }
