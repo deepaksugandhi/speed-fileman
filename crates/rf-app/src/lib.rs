@@ -11,7 +11,6 @@ mod bench_view;
 mod donate;
 mod ferry;
 mod addons;
-mod addons_page;
 mod hyperdownload;
 mod hd_history;
 mod downloads_view;
@@ -963,7 +962,6 @@ pub fn main() {
                     "filetypes" => settings_view::Page::FileTypes,
                     "hypersearch" => settings_view::Page::Search,
                     "advanced" => settings_view::Page::Advanced,
-                    "addons" => settings_view::Page::Addons,
                     "about" => settings_view::Page::About,
                     _ => settings_view::Page::Look,
                 },
