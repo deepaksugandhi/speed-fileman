@@ -2,7 +2,7 @@
 
 A fast Windows file manager with per-pane tabs (horizontal or vertical), dual panes, Favourites, live type-to-filter and a modal Settings window.
 
-**Credit:** Speed Fileman is a modified fork of [Speed Fileman](https://github.com/gelenmedya/rustyfiles) by Özer Güzel (gelenmedya), released under the MIT licence (see [LICENSE](LICENSE)). All the original engine, UI and design work is theirs; this fork adds its own features and version numbering (starting at 0.1.0).
+**Credit:** Speed Fileman is a modified fork of [rustyfiles](https://github.com/gelenmedya/rustyfiles) by Özer Güzel (gelenmedya), released under the MIT licence (see [LICENSE](LICENSE)). All the original engine, UI and design work is theirs; this fork adds its own features and version numbering (starting at 0.1.0).
 
 Everything below is the original Speed Fileman README, kept for reference.
 
