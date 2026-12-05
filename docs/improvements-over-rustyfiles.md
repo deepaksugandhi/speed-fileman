@@ -7,7 +7,7 @@ Speed Fileman is a fork of [RustyFiles](https://github.com/gelenmedya/rustyfiles
 | Area | RustyFiles | Speed Fileman |
 |---|---|---|
 | Tab sets | One tab list; a tab holds one or two panes | **Each pane has its own tabs and its own active tab** |
-| Tab strip | One horizontal strip | **One strip per pane, horizontal or vertical** (a setting) |
+| Tab strip | One horizontal strip | **One strip per pane, horizontal or vertical** (a setting; **vertical on a fresh install**, existing settings keep their layout) |
 | Dual pane | Off until turned on | **Opens in dual pane on a fresh install**, with Favourites and To Do on the first pane and Home on the second |
 | Tab names | Folder name | **Rename a tab**; the custom label is kept in the session |
 | Locked tabs | None | **Lock a tab**: close, close-others and navigation skip it |

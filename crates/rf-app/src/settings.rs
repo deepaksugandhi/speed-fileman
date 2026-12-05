@@ -1119,8 +1119,8 @@ pub enum FerryVisibility {
     Everyone,
 }
 
-/// Settings > Appearance > "Tab layout": the tabs in a row above each pane (horizontal, the default, as before) or in a column at its left
-/// (vertical).
+/// Settings > Appearance > "Tab layout": the tabs in a row above each pane (horizontal: the default an existing settings file
+/// without the key reads as) or in a column at its left (vertical: what a fresh install starts with, see `fresh_install_settings`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum TabLayout {
@@ -1572,10 +1572,19 @@ impl Settings {
         }
     }
 
+    /// A fresh install (no settings file yet): the defaults, except the tabs start in the vertical
+    /// columns at each pane's left — the layout this version is built around. Only the missing-file
+    /// path gets it: an existing file without the key keeps reading as horizontal, so an upgrade
+    /// never rearranges an established user's panes. The choice is written on the first save, so
+    /// switching back in Settings sticks like any other.
+    fn fresh_install_settings() -> Self {
+        Settings { fresh_install: true, tab_layout: TabLayout::Vertical, ..Settings::default() }
+    }
+
     pub fn load() -> Self {
         let mut s = match Self::read_file(true) {
             FileRead::Read(s) => *s,
-            FileRead::Missing => Settings { fresh_install: true, ..Settings::default() },
+            FileRead::Missing => Self::fresh_install_settings(),
             FileRead::Bad => Settings::default(),
         };
         // what the file held, as a save would write it: the base of every later save's "what did THIS process change" (settings_merge.rs).
@@ -2022,6 +2031,12 @@ tabs = ["C:\\"]
         assert_eq!((old.tab_layout, old.tab_strip_width), (TabLayout::Horizontal, 160.));
         let v: Settings = toml::from_str("tab_layout = \"vertical\"\ntab_strip_width = 220.0\n").unwrap();
         assert_eq!((v.tab_layout, v.tab_strip_width), (TabLayout::Vertical, 220.));
+        // a fresh install (no file) starts vertical, and writes the choice; the plain default does not change
+        let fresh = Settings::fresh_install_settings();
+        assert!(fresh.fresh_install);
+        assert_eq!(fresh.tab_layout, TabLayout::Vertical);
+        let text = toml::to_string_pretty(&fresh).unwrap();
+        assert!(text.contains("tab_layout = \"vertical\""), "a fresh install must save its vertical tabs: {text}");
     }
 
     #[test]

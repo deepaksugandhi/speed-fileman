@@ -35,7 +35,8 @@ This fork's own work, in the order you meet it:
 
 - **Each pane has its own tabs and its own active tab** — not one shared tab list.
 - **One tab strip per pane, horizontal or vertical** (a setting, with resizable
-  vertical strips). Drag a tab **between the two panes**, or pull it out into a window.
+  vertical strips; a fresh install starts **vertical**). Drag a tab **between the
+  two panes**, or pull it out into a window.
 - **Rename a tab**; the custom label is saved with the session.
 - **Lock a tab**: close, close-others and navigation skip it, and opening a folder
   from it starts a tab beside it.
@@ -66,6 +67,9 @@ This fork's own work, in the order you meet it:
 - **Colour picker.** Click-to-pick colour selection, with background and text
   colours for the list, the tabs and the folder tree.
 - **Settings is a modal window**, closed with <kbd>Esc</kbd>.
+- **The running version is on the main window**, beside the Settings button
+  (bottom of the sidebar, or left of the button in the address bar when that
+  placement is on) — no need to open About to check it.
 - Saved layouts, tags and quick-search entries are kept as their own files and
   are part of backups (below).
 

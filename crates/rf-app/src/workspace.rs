@@ -2514,6 +2514,18 @@ impl Workspace {
             .into_any_element()
     }
 
+    /// The running version, shown beside the Settings button (at the right of the sidebar's footer
+    /// row, or just left of the button while Settings stands in the address row): otherwise the
+    /// version is only to be found in Settings > About.
+    fn version_tag(&self, p: &Palette) -> impl IntoElement {
+        div()
+            .flex_shrink_0()
+            .whitespace_nowrap()
+            .text_xs()
+            .text_color(p.text_tertiary)
+            .child(format!("v{}", crate::installer::version()))
+    }
+
     fn tab_menu(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
         use crate::fluent_menu::{Item, Menu, MenuIcon};
         let me = cx.entity().downgrade();
@@ -4716,7 +4728,8 @@ impl Workspace {
             // that every page has. On the command bar it was gone wherever the bar is not drawn (Home, the Recycle Bin, Settings
             // itself) and with the bar switched off, and the sidebar's row was gone too (issue 399).
             .when(cx.global::<crate::settings::Settings>().toolbar_extra.iter().any(|k| k == "settings"), |d| {
-                d.child(self.nav_button("settings", L::Settings, true, p, cx, |this, w, cx| this.navigate(Location::Settings, w, cx)))
+                d.child(self.version_tag(p))
+                    .child(self.nav_button("settings", L::Settings, true, p, cx, |this, w, cx| this.navigate(Location::Settings, w, cx)))
             })
             .child(self.profile_button(p, cx))
     }
@@ -6144,7 +6157,17 @@ impl Workspace {
             // (not while Settings is the command bar's button: issue 295)
             .when(!settings_on_bar, |d| {
                 d.child(div().when(!explorer_look, |d| d.mx_2()).h(px(1.)).when(explorer_look, |d| d.flex_shrink_0()).bg(p.divider))
-                    .child(div().px_2().py_1().child(settings))
+                    // Settings takes the row's width; the version stands beside it at the row's right
+                    // (nothing beside the rail's lone icon: the rail has no room to spare)
+                    .child(
+                        div().px_2().py_1().child(
+                            h_flex()
+                                .items_center()
+                                .gap_2()
+                                .child(div().flex_1().min_w_0().child(settings))
+                                .when(!rail, |d| d.child(self.version_tag(p))),
+                        ),
+                    )
             })
     }
 
