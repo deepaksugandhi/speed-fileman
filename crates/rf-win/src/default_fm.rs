@@ -15,6 +15,9 @@ const WIN_E_CLSID: &str = r"CLSID\{52205fd8-5dfb-447d-801a-d0b52f2e83e1}";
 /// ("File Explorer") with ours into one entry with Explorer's name. Ours are removed.
 const ARCHIVE_VERBS: [&str; 2] = [r"CompressedFolder\shell\open", r"ArchiveFolder\shell\open"];
 
+/// Where `enable` keeps the default verb it replaced, for `disable`.
+const PREV_DEFAULT: &str = "SpeedFilemanPrevDefault";
+
 fn set_command(base: &Key, sub: &str, command: &str) -> anyhow::Result<()> {
     let k = base.create(sub)?;
     k.set_string("", command)?;
@@ -29,6 +32,15 @@ pub fn enable(exe: &str, classes_root: &str) -> anyhow::Result<()> {
     set_command(&base, r"Folder\shell\open\command", &cmd)?;
     set_command(&base, r"Folder\shell\explore\command", &cmd)?;
     set_command(&base, &format!(r"{WIN_E_CLSID}\shell\opennewwindow\command"), &format!("\"{exe}\""))?;
+    // Another file manager (Directory Opus) can make its own verb the default one of `Folder\shell`, which wins over our `open`.
+    let shell = base.create(r"Folder\shell")?;
+    let cur = shell.get_string("").unwrap_or_default();
+    if cur != "open" {
+        if !cur.is_empty() {
+            shell.set_string(PREV_DEFAULT, &cur)?;
+        }
+        shell.set_string("", "open")?;
+    }
     remove_archive_verbs(classes_root);
     register_app(exe, classes_root)
 }
@@ -36,6 +48,12 @@ pub fn enable(exe: &str, classes_root: &str) -> anyhow::Result<()> {
 /// Archive types rustyfiles browses, offered in Windows' Default apps and "Open with". Which
 /// app opens them is the user's choice (Windows keeps it signed; no program may set it).
 pub const ARCHIVE_EXTS: [&str; 9] = [".zip", ".7z", ".rar", ".tar", ".tgz", ".txz", ".tzst", ".tbz2", ".tbz"];
+/// Whether a command line or program path is this app's: the program was called rustyfiles.exe before it was speedfileman.exe.
+fn is_ours(s: &str) -> bool {
+    let s = s.to_lowercase();
+    s.contains("rustyfiles") || s.contains("speedfileman")
+}
+
 const PROGID: &str = "rustyfiles.Archive";
 /// Name under RegisteredApplications (`ms-settings:defaultapps?registeredAppUser=rustyfiles`).
 pub const APP_NAME: &str = "rustyfiles";
@@ -59,16 +77,16 @@ pub fn register_app(exe: &str, classes_root: &str) -> anyhow::Result<()> {
     base.create(format!(r"{PROGID}\shell\open\command"))?.set_string("", format!("\"{exe}\" \"%1\""))?;
     // the name and icon "Open with" / Default apps show for this handler
     let app = base.create(format!(r"{PROGID}\Application"))?;
-    app.set_string("ApplicationName", "rustyfiles")?;
+    app.set_string("ApplicationName", "Speed Fileman")?;
     app.set_string("ApplicationIcon", format!("\"{exe}\",0"))?;
-    app.set_string("ApplicationCompany", "rustyfiles")?;
+    app.set_string("ApplicationCompany", "Speed Fileman")?;
     for e in ARCHIVE_EXTS {
         base.create(format!(r"{e}\OpenWithProgids"))?.set_string(PROGID, "")?;
     }
     let root = software_root(classes_root);
     let caps_path = format!(r"{root}\rustyfiles\Capabilities");
     let caps = CURRENT_USER.create(&caps_path)?;
-    caps.set_string("ApplicationName", "rustyfiles")?;
+    caps.set_string("ApplicationName", "Speed Fileman")?;
     caps.set_string("ApplicationDescription", "Hızlı dosya yöneticisi")?;
     let fa = caps.create("FileAssociations")?;
     for e in ARCHIVE_EXTS {
@@ -107,7 +125,7 @@ fn verb_command(classes_root: &str, verb: &str) -> Option<String> {
 }
 
 fn ours(classes_root: &str, verb: &str) -> bool {
-    verb_command(classes_root, verb).is_some_and(|v| v.to_lowercase().contains("rustyfiles"))
+    verb_command(classes_root, verb).is_some_and(|v| is_ours(&v))
 }
 
 /// Our old archive verb overrides go (another app's own ones stay).
@@ -140,6 +158,12 @@ pub fn disable(classes_root: &str) -> anyhow::Result<()> {
         // missing keys are fine
         let _ = base.remove_tree(sub);
     }
+    if let Ok(shell) = base.open(r"Folder\shell") {
+        if let Ok(prev) = shell.get_string(PREV_DEFAULT) {
+            let _ = shell.set_string("", prev);
+            let _ = shell.remove_value(PREV_DEFAULT);
+        }
+    }
     remove_archive_verbs(classes_root);
     unregister_app(classes_root);
     Ok(())
@@ -149,7 +173,7 @@ pub fn is_enabled(classes_root: &str) -> bool {
     CURRENT_USER
         .open(format!(r"{classes_root}\Folder\shell\open\command"))
         .and_then(|k| k.get_string(""))
-        .map(|v| v.to_lowercase().contains("rustyfiles"))
+        .map(|v| is_ours(&v))
         .unwrap_or(false)
 }
 
@@ -161,7 +185,7 @@ pub fn registered_exe(classes_root: &str) -> Option<std::path::PathBuf> {
         Some(rest) => rest.split('"').next()?,
         None => v.split(' ').next()?,
     };
-    exe.to_lowercase().contains("rustyfiles").then(|| exe.into())
+    is_ours(&exe).then(|| exe.into())
 }
 
 /// While we are the default, a registered exe that no longer exists (moved, rebuilt elsewhere,
@@ -178,7 +202,7 @@ pub fn heal(current: &str, classes_root: &str) -> bool {
     match registered_exe(classes_root) {
         Some(old) if !old.exists() => enable(current, classes_root).is_ok(),
         Some(_) => false,
-        None if verb_command(classes_root, r"Folder\shell\explore").is_some_and(|c| c.to_lowercase().contains("rustyfiles")) => {
+        None if verb_command(classes_root, r"Folder\shell\explore").is_some_and(|c| is_ours(&c)) => {
             enable(current, classes_root).is_ok()
         }
         None => false,

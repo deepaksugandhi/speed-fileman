@@ -638,7 +638,7 @@ mod live_100k {
     fn open_100k() {
         use rf_win::bench::{App, AppKind};
         let fresh = super::rustyfiles_app();
-        let others = std::process::Command::new("tasklist").args(["/FI", "IMAGENAME eq rustyfiles.exe", "/NH"]).output().map(|o| String::from_utf8_lossy(&o.stdout).contains("rustyfiles.exe")).unwrap_or(true);
+        let others = std::process::Command::new("tasklist").args(["/FI", "IMAGENAME eq speedfileman.exe", "/NH"]).output().map(|o| String::from_utf8_lossy(&o.stdout).contains("speedfileman.exe")).unwrap_or(true);
         assert!(!others, "a rustyfiles is running: the warm runs would go to it");
         let cfg = super::bench_dir().join("rustyfiles-warm");
         std::fs::create_dir_all(&cfg).unwrap();

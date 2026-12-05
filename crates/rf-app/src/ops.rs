@@ -211,6 +211,10 @@ impl FolderView {
         // a cut is drawn faded until it is pasted or the clipboard changes (issue 201); a copy ends an earlier cut's marks
         crate::cut_marks::cutting((kind == Transfer::Move).then_some(paths.as_slice()));
         cx.notify();
+        // a copy shows nothing by itself (a cut is drawn faded)
+        if kind == Transfer::Copy {
+            crate::toast::show(cx, if paths.len() == 1 { t!("Öğe kopyalandı").to_string() } else { format!("{} {}", paths.len(), t!("öğe kopyalandı")) });
+        }
         // OpenClipboard can wait on other apps: never on the UI thread.
         rf_win::sta::run(move |owner| match rf_win::clipboard::set_files(owner, &paths, kind) {
             Ok(_) => crate::cut_marks::written(&paths),
@@ -253,6 +257,14 @@ impl FolderView {
         self.copy_path_with(false, cx)
     }
 
+    /// F4: the path of the folder shown, whatever is selected.
+    pub fn copy_folder_path(&mut self, cx: &mut Context<Self>) {
+        if let Some(d) = self.current_dir() {
+            cx.write_to_clipboard(ClipboardItem::new_string(d.to_string_lossy().into_owned()));
+            crate::toast::show(cx, t!("Klasör yolu kopyalandı"));
+        }
+    }
+
     pub fn copy_path_with(&mut self, quoted: bool, cx: &mut Context<Self>) {
         let paths = self.selection_paths();
         let q = |s: String| if quoted { format!("\"{s}\"") } else { s };
@@ -261,7 +273,9 @@ impl FolderView {
         } else {
             paths.iter().map(|p| q(p.display().to_string())).collect::<Vec<_>>().join("\r\n")
         };
+        let n = if paths.is_empty() { 1 } else { paths.len() };
         cx.write_to_clipboard(ClipboardItem::new_string(text));
+        crate::toast::show(cx, if n == 1 { t!("Yol kopyalandı").to_string() } else { format!("{n} {}", t!("yol kopyalandı")) });
     }
 
     /// Files' "Rotate left / right" on the selected images (JPEG: orientation tag only, others

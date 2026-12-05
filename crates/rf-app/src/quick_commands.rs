@@ -57,6 +57,10 @@ impl QuickCommand {
     fn arguments(&self, folder: Option<&Path>, selected: &[PathBuf]) -> anyhow::Result<(Vec<OsString>, bool)> {
         let mut arguments = Vec::new();
         let mut uses_paths = false;
+        // ponytail: an empty argument field means "open the selection with this program"; type arguments to override.
+        if self.arguments.trim().is_empty() && !selected.is_empty() {
+            return Ok((selected.iter().map(|p| p.as_os_str().to_owned()).collect(), true));
+        }
         for token in split_arguments(&self.arguments)? {
             match token.to_str() {
                 Some("{folder}") => {

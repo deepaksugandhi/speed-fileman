@@ -37,7 +37,7 @@ gpui_kit::actions!(
         FocusSearch,
         ToggleHidden,
         OpenTerminal,
-        /// The selected files in the chosen text editor (Settings › Developer tools; Notepad when none), F4 as in Total Commander.
+        /// The selected files in the chosen text editor (Settings › Developer tools; Notepad when none), Shift+F4.
         EditFiles,
         Properties,
         ClearSelection,
@@ -57,6 +57,8 @@ gpui_kit::actions!(
         DownloadFromLink,
         ShowContextMenu,
         CopyPath,
+        /// The path of the folder shown (not of the selected items), F4.
+        CopyFolderPath,
         OpenWith,
         SelectLeft,
         SelectRight,
@@ -190,7 +192,10 @@ pub fn bind(cx: &mut App) {
         KeyBinding::new("shift-f6", MoveToOtherPane, f),
         KeyBinding::new("shift-delete", DeletePermanently, f),
         KeyBinding::new("f2", RenameItem, f),
-        KeyBinding::new("f4", EditFiles, f),
+        // F3 copies the full path of the selection (the folder when nothing is selected), F4 the folder's path; the text editor moved to Shift+F4
+        KeyBinding::new("f3", CopyPath, f),
+        KeyBinding::new("f4", CopyFolderPath, f),
+        KeyBinding::new("shift-f4", EditFiles, f),
         KeyBinding::new("ctrl-shift-n", NewFolder, f),
         KeyBinding::new("shift-f10", ShowContextMenu, f),
         KeyBinding::new("menu", ShowContextMenu, f),

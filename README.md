@@ -2,13 +2,13 @@
 
 A fast Windows file manager with per-pane tabs (horizontal or vertical), dual panes, Favourites, live type-to-filter and a modal Settings window.
 
-**Credit:** Speed Fileman is a modified fork of [RustyFiles](https://github.com/gelenmedya/rustyfiles) by Özer Güzel (gelenmedya), released under the MIT licence (see [LICENSE](LICENSE)). All the original engine, UI and design work is theirs; this fork adds its own features and version numbering (starting at 0.1.0).
+**Credit:** Speed Fileman is a modified fork of [Speed Fileman](https://github.com/gelenmedya/rustyfiles) by Özer Güzel (gelenmedya), released under the MIT licence (see [LICENSE](LICENSE)). All the original engine, UI and design work is theirs; this fork adds its own features and version numbering (starting at 0.1.0).
 
-Everything below is the original RustyFiles README, kept for reference.
+Everything below is the original Speed Fileman README, kept for reference.
 
 ---
 
-<img alt="rustyfiles: a file manager for Windows and macOS that never freezes. Written in Rust. Drawn as a rustyfiles window on a folder of 100,000 files, opened in 281 ms" src="docs/readme/cover.png" width="100%">
+<img alt="Speed Fileman: a file manager for Windows and macOS that never freezes. Written in Rust. Drawn as a Speed Fileman window on a folder of 100,000 files, opened in 281 ms" src="docs/readme/cover.png" width="100%">
 
 <p align="center">
   <b>A file manager that never waits on the disk.</b><br>
@@ -56,14 +56,14 @@ Everything below is the original RustyFiles README, kept for reference.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/projects-dark.png">
-  <img alt="rustyfiles showing a Projects folder in details view, with tabs, a breadcrumb bar and pinned folders in the sidebar; the window is glass over the desktop's wallpaper" src="docs/readme/projects-light.png" width="100%">
+  <img alt="Speed Fileman showing a Projects folder in details view, with tabs, a breadcrumb bar and pinned folders in the sidebar; the window is glass over the desktop's wallpaper" src="docs/readme/projects-light.png" width="100%">
 </picture>
 
 <sub>Windows, with the experimental HyperGlass backdrop (Settings › Appearance). The default is Mica, as in Explorer.</sub>
 
 ## How fast
 
-<img alt="A speed test drawn as a rustyfiles list: opening a folder of 100,000 files takes 281 ms in rustyfiles and 2,318 ms in File Explorer (8 times faster); a folder of 2,000 pictures 278 ms against 2,177 ms (8 times); copying 10,000 small files 1.8 s against 25.6 s (14 times); extracting a ZIP of 10,000 files 3.6 s against 32.4 s (9 times)" src="docs/readme/speed.png" width="100%">
+<img alt="A speed test drawn as a Speed Fileman list: opening a folder of 100,000 files takes 281 ms in Speed Fileman and 2,318 ms in File Explorer (8 times faster); a folder of 2,000 pictures 278 ms against 2,177 ms (8 times); copying 10,000 small files 1.8 s against 25.6 s (14 times); extracting a ZIP of 10,000 files 3.6 s against 32.4 s (9 times)" src="docs/readme/speed.png" width="100%">
 
 A folder of 100,000 files opens in 281 ms (File Explorer: 2.3 s). The numbers come from the speed test
 built into the app, Settings › Speed test, so you can check them on your own PC.
@@ -76,7 +76,7 @@ built into the app, Settings › Speed test, so you can check them on your own P
 Time from starting the app to the folder's list standing still, in a new window, with the folder
 already in the OS file cache. Median of three runs after a warm-up.
 
-| Folder | rustyfiles | File Explorer | [Files](https://files.community) |
+| Folder | Speed Fileman | File Explorer | [Files](https://files.community) |
 |---|--:|--:|--:|
 | Empty folder | 281 ms | 1,006 ms | 813 ms |
 | 1,000 files | 284 ms | 2,214 ms | 1,893 ms |
@@ -85,11 +85,11 @@ already in the OS file cache. Median of three runs after a warm-up.
 | 2,000 pictures (thumbnails) | 278 ms | 2,177 ms | 1,075 ms |
 | Memory after listing 10,000 files | 39 MB | 69 MB | 204 MB |
 
-Measured on one machine (Ryzen 7 9800X3D, NVMe SSD, Windows 11) on 2026-11-16, with rustyfiles
-0.8.6 and Files 4.3. rustyfiles and Explorer each started a new process. Files was already running
+Measured on one machine (Ryzen 7 9800X3D, NVMe SSD, Windows 11) on 2026-11-16, with Speed Fileman
+0.8.6 and Files 4.3. Speed Fileman and Explorer each started a new process. Files was already running
 in the background, so its times are not those of a cold start; it also fills its list in steps, and
 the time counts until the picture stops changing. Memory is the private working set, the figure Task
-Manager shows. With "keep running in the background" on, a new rustyfiles window starts no process
+Manager shows. With "keep running in the background" on, a new Speed Fileman window starts no process
 and showed a listed folder in 93–168 ms (2026-11-06, an earlier version).
 
 #### A 100,000-file folder that keeps changing
@@ -130,24 +130,24 @@ Each extra tab costs about 3 MB of memory (1 tab: ~32 MB, 25 tabs: ~103 MB).
 
 #### Search by file name
 
-rustyfiles keeps a name index of the local drives and answers searches from it. Searching every
+Speed Fileman keeps a name index of the local drives and answers searches from it. Searching every
 subfolder of a user folder with 3.6 million files and folders for "rapor", timed until the results
 on screen stopped changing:
 
 | | Time |
 |---|--:|
-| rustyfiles 0.4 | **0.38 s** |
+| Speed Fileman 0.4 | **0.38 s** |
 | File Explorer | 1.8 s (its fastest of 4 runs; the others took 11–32 s) |
 
 The index stores each different name once: a drive with 4.8 million entries but 490 thousand
-different names takes 61 MB. A folder watcher keeps it current while rustyfiles runs; between runs,
+different names takes 61 MB. A folder watcher keeps it current while Speed Fileman runs; between runs,
 NTFS's change journal (read without administrator rights) says which folders changed, so a start
 lists only those again: 0.2 s for C: here, where a walk takes 30 s. App data, caches,
 `node_modules` and `.git` are left out; a search started inside one walks the disk:
 
 | `*.dll` under `C:\Windows` (342,492 items, 116,851 folders, cache warm) | Time |
 |---|--:|
-| rustyfiles | **7.8 s** |
+| Speed Fileman | **7.8 s** |
 | `dir /s /b` | 53 s |
 | PowerShell `Get-ChildItem -Recurse` | 105 s |
 
@@ -177,9 +177,9 @@ official UnRAR (decode and check every CRC, archives in the file cache):
 
 #### Copying and extracting
 
-Our own engines against Windows' (rustyfiles 0.8.6, 2026-11-16):
+Our own engines against Windows' (Speed Fileman 0.8.6, 2026-11-16):
 
-| | Windows | rustyfiles |
+| | Windows | Speed Fileman |
 |---|--:|--:|
 | Copying 10,000 small files in 100 folders (41 MB) | 25.6 s | **1.8 s** (14×) |
 | Copying one 1 GB file | 0.61 s | 0.44 s |
@@ -217,7 +217,7 @@ preview pane, search, colour tags, the Shelf, libraries, network shares and FTP.
 column. Folder sizes on demand: click "Calculate size"; they are remembered across restarts and can
 show size on disk. "Show disk usage" on a folder or drive lists what takes the space, biggest first,
 next to a treemap you can click through. Virtual folders such as Libraries and Gallery open in
-rustyfiles, and devices Windows lists under This PC (phones over USB or Phone Link) appear under
+Speed Fileman, and devices Windows lists under This PC (phones over USB or Phone Link) appear under
 Devices on the Home page. Cloud folders Windows knows (OneDrive, Proton Drive, Dropbox, MEGA and
 others) are in the sidebar.
 
@@ -235,7 +235,7 @@ ten times faster than UnRAR.
 
 **Windows.** Optionally the default file manager: folders, <kbd>Win</kbd>+<kbd>E</kbd>, This PC
 and the Recycle Bin open in rustyfiles. Optionally, other apps' Open, Save and Select folder dialogs
-open in rustyfiles too (Settings › Advanced), and a pin button there keeps a start folder for each
+open in Speed Fileman too (Settings › Advanced), and a pin button there keeps a start folder for each
 app. Pictures and videos opened in Photos or another Store app come with their folder, so its
 Previous and Next work. Explorer's `/select,` and `shell:` paths work. Mica, dark mode and the
 system accent colour. When a game or a render saturates the GPU, drawing moves to the CPU and back
@@ -259,7 +259,7 @@ same letters before is the first row.
 
 </details>
 
-<img alt="rustyfiles showing a folder of Windows' wallpapers in grid view, one of them selected and shown in the preview pane on the right, on the HyperGlass backdrop" src="docs/readme/grid.png" width="100%">
+<img alt="Speed Fileman showing a folder of Windows' wallpapers in grid view, one of them selected and shown in the preview pane on the right, on the HyperGlass backdrop" src="docs/readme/grid.png" width="100%">
 
 ## DirectLook
 
@@ -270,7 +270,7 @@ manager, and if you turn it on it works in Explorer and on the desktop too (Sett
 
 ## Ferry
 
-Send files and folders to rustyfiles on your other computers on the same network, the way AirDrop
+Send files and folders to Speed Fileman on your other computers on the same network, the way AirDrop
 does: right-click › **Send with Ferry**. Off until you turn it on in Settings › Ferry.
 
 <img alt="Settings › Ferry with two nearby devices, a paired Windows PC with its measured speed and a MacBook with an estimated one; a Windows notification asks whether to accept files from the MacBook, and the status bar shows a transfer at 61 percent" src="docs/readme/ferry.png" width="100%">
@@ -297,7 +297,7 @@ does: right-click › **Send with Ferry**. Off until you turn it on in Settings 
 
 ## HyperDownload
 
-rustyfiles' own download manager, an add-on: Settings › Add-ons › HyperDownload › **Install**. One
+Speed Fileman' own download manager, an add-on: Settings › Add-ons › HyperDownload › **Install**. One
 file over many connections at once, paused and resumed where it stopped, torrents and magnet links,
 a Downloads page, and videos that play in DirectLook before they have finished. It is a separate
 program ([source](https://github.com/gelenmedya/hyperdownload), MIT), downloaded only when you click
@@ -309,7 +309,7 @@ Off by default and early: built and tried on one PC with two monitors. Expect ro
 report what you find. Explorer keeps running underneath; nothing of Windows is removed or replaced on
 disk.
 
-<img alt="A desktop with the rustyfiles Dock at the bottom (three islands: Start and search, the pinned and running apps, the tray and the clock), the Dock's Start panel open on the left with pinned apps and recent files, HyperSearch in the middle with the apps found for adobe, and the control centre on the right with Wi-Fi, Bluetooth, Ethernet, the song playing, volume and brightness" src="docs/readme/shell.png" width="100%">
+<img alt="A desktop with the Speed Fileman Dock at the bottom (three islands: Start and search, the pinned and running apps, the tray and the clock), the Dock's Start panel open on the left with pinned apps and recent files, HyperSearch in the middle with the apps found for adobe, and the control centre on the right with Wi-Fi, Bluetooth, Ethernet, the song playing, volume and brightness" src="docs/readme/shell.png" width="100%">
 
 <sub>Start, HyperSearch and the control centre, put together from three screenshots of the same desktop (they don't open all at once).</sub>
 
@@ -323,7 +323,7 @@ disk.
   window previews, the tray icons, a control centre and a notification panel. While it is on, a tap
   of the Windows key opens the Dock's Start and <kbd>Alt</kbd>+<kbd>Tab</kbd> opens its switcher.
   Switch the Dock off and Windows' own are back.
-- **The desktop** drawn by rustyfiles comes with the Dock: your wallpaper and icons, with an option
+- **The desktop** drawn by Speed Fileman comes with the Dock: your wallpaper and icons, with an option
   for rounded corners.
 - **Brightness for every monitor.** Windows has a slider only for a laptop's own screen; the Dock's
   control centre has one for each monitor. External monitors are set over DDC/CI, which almost every
@@ -347,11 +347,11 @@ its own release. Apple silicon and Intel Macs with macOS 26 (Tahoe). It updates 
 (about 50 MB) and open it. If Windows says "Windows protected your PC", click **More info**, then
 **Run anyway**: the installer isn't code-signed yet, and every release is scanned on
 [VirusTotal](https://www.virustotal.com) (the reports are linked at the end of its release notes).
-rustyfiles opens by itself and is in your Start menu. No administrator password; updates install
+Speed Fileman opens by itself and is in your Start menu. No administrator password; updates install
 quietly in the background.
 
 **macOS (beta).** [Download rustyfiles-mac.dmg](https://github.com/deepaksugandhi/speed-fileman/releases/latest/download/rustyfiles-mac.dmg),
-open it and drag rustyfiles to Applications. It is signed and notarized by Apple, so it opens like any
+open it and drag Speed Fileman to Applications. It is signed and notarized by Apple, so it opens like any
 other Mac app.
 
 <details>
@@ -360,7 +360,7 @@ other Mac app.
 **With [Scoop](https://scoop.sh):**
 
 ```powershell
-scoop bucket add rustyfiles https://github.com/gelenmedya/scoop-rustyfiles
+scoop bucket add Speed Fileman https://github.com/gelenmedya/scoop-rustyfiles
 scoop install rustyfiles/rustyfiles
 ```
 
@@ -371,11 +371,11 @@ on the [Releases](https://github.com/deepaksugandhi/speed-fileman/releases) page
 **Folders and <kbd>Win</kbd>+<kbd>E</kbd> in rustyfiles:** turn on Settings › Advanced › Set as
 default file manager. You can turn it off any time.
 
-**Uninstall** like any app, from Windows Settings › Apps. Everything rustyfiles changed goes back to
+**Uninstall** like any app, from Windows Settings › Apps. Everything Speed Fileman changed goes back to
 File Explorer.
 
-**Open/Save dialogs in other apps fail or crash** after rustyfiles' files were removed without an
-uninstall (a virus scanner, a broken update)? Starting rustyfiles again fixes it. If it no longer
+**Open/Save dialogs in other apps fail or crash** after Speed Fileman' files were removed without an
+uninstall (a virus scanner, a broken update)? Starting Speed Fileman again fixes it. If it no longer
 starts, this PowerShell command gives every app Windows' own dialog back:
 
 ```powershell
@@ -392,7 +392,7 @@ You need [Rust](https://rustup.rs) 1.95 or newer and the Visual Studio Build Too
 
 ```powershell
 git clone https://github.com/deepaksugandhi/speed-fileman
-cd rustyfiles
+cd Speed Fileman
 .\scripts\install.ps1            # builds, then installs for your user
 .\scripts\install.ps1 -Default   # also makes it the default file manager
 .\scripts\install.ps1 -Uninstall
@@ -437,7 +437,7 @@ Every shortcut can be changed in Settings › Actions: click a command, then pre
 
 | Crate | What it holds |
 |---|---|
-| `crates/rf-app` | The Windows interface, and its two programs: `rustyfiles` and `directlook` (`src/look/`) |
+| `crates/rf-app` | The Windows interface, and its two programs: `Speed Fileman` and `directlook` (`src/look/`) |
 | `crates/rf-win` | Windows and shell integration, the file operation engine |
 | `crates/rf-core` | The model shared by both platforms: locations, history, entries, formats |
 | `crates/rf-archive` | Archive operations: browse, extract, create, edit |
@@ -472,7 +472,7 @@ to it.
 <details>
 <summary><b>How it is made</b></summary>
 
-rustyfiles is written with AI coding tools, and that is no secret. One developer decides what gets
+Speed Fileman is written with AI coding tools, and that is no secret. One developer decides what gets
 built and how it should behave, tries each change on a real PC (two monitors, everyday work) and
 turns down what doesn't hold up. The AI writes much of the code; it doesn't decide what ships.
 
@@ -487,14 +487,14 @@ What keeps that honest:
 
 Why Rust: a file manager has to stay fast with 100,000 files in a folder and must never lose anyone's
 data. Rust gives speed without a garbage collector and rules out whole classes of crashes before they
-ship. rustyfiles is a new app written from scratch, not a rewrite of Explorer; it runs next to
+ship. Speed Fileman is a new app written from scratch, not a rewrite of Explorer; it runs next to
 Explorer and changes nothing of Windows on disk.
 
 </details>
 
 ## Status
 
-rustyfiles is young, and its author uses it every day in place of Explorer. The macOS app is a first
+Speed Fileman is young, and its author uses it every day in place of Explorer. The macOS app is a first
 beta on the same core, and Linux comes after it. Bug reports and pull requests are welcome.
 
 ## Listed on
@@ -506,14 +506,14 @@ beta on the same core, and Linux comes after it. Bug reports and pull requests a
 
 ## Thanks
 
-rustyfiles stands on other people's work, and borrowed a lot of ideas along the way.
+Speed Fileman stands on other people's work, and borrowed a lot of ideas along the way.
 
 [Files](https://github.com/files-community/Files) showed what a modern file manager for Windows can
 be. Its feature set was our checklist, its settings and layout shaped ours, and its approach to
 replacing Explorer as the default file manager guided ours. Thank you to the Files community.
 
 [GPUI](https://gpui.rs), the UI framework of the [Zed](https://github.com/zed-industries/zed) editor,
-draws every pixel of rustyfiles on Windows on the GPU and makes a window this fast possible. Thank you
+draws every pixel of Speed Fileman on Windows on the GPU and makes a window this fast possible. Thank you
 to the Zed team for building it and sharing it, and to [Longbridge](https://github.com/longbridge/gpui-kit)
 for gpui-kit, the components we build on.
 

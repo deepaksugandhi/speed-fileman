@@ -863,6 +863,14 @@ pub fn still_arriving(item: &std::path::Path) -> bool {
         return false;
     }
     // (a second of slack: the file system keeps the creation time coarser than the clock)
+    // a file nobody holds open any more is complete, whatever else the job still does in this folder (a finished file was refused
+    // as "still being copied" for as long as a bigger paste ran beside it)
+    if item.is_file() {
+        use std::os::windows::fs::OpenOptionsExt;
+        if std::fs::OpenOptions::new().read(true).share_mode(0).open(item).is_ok() {
+            return false;
+        }
+    }
     let made = std::fs::metadata(item).and_then(|m| m.created()).ok();
     made.is_some_and(|m| jobs.iter().any(|t| m + std::time::Duration::from_secs(1) >= *t))
 }
@@ -2339,6 +2347,33 @@ static TOAST_CLOSED: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(No
 
 /// A small card at the bottom of the window once an update is downloaded: the version, Restart
 /// and Later. Slides in once; "Later" (or restarting) hides it for that version.
+/// The message of `toast::show`: a small card above the status bar that does not take the mouse.
+pub fn action_toast(p: &Palette, msg: SharedString) -> AnyElement {
+    div()
+        .absolute()
+        .bottom(px(84.))
+        .left_0()
+        .right_0()
+        .flex()
+        .justify_center()
+        .child(
+            h_flex()
+                .id("action-toast")
+                .gap_2()
+                .px_4()
+                .py_2()
+                .items_center()
+                .rounded(theme::RADIUS)
+                .bg(p.card_bg)
+                .border_1()
+                .border_color(p.accent)
+                .shadow_lg()
+                .child(Icon::new(L::Check).size(px(14.)).text_color(p.accent))
+                .child(div().text_sm().child(msg)),
+        )
+        .into_any_element()
+}
+
 pub fn update_toast(p: &Palette, picker: bool) -> Option<AnyElement> {
     let crate::installer::State::Ready(v) = crate::installer::state() else { return None };
     // file dialogs of other apps don't get it
