@@ -1019,7 +1019,7 @@ impl FolderView {
         let item = |id: u32, label: &str| ExtraItem { id, label: label.to_string(), enabled: true };
         let extra: Vec<ExtraItem> = if background {
             vec![
-                item(MENU_NEW_FOLDER, t!("Yeni klasör\tCtrl+Shift+N")),
+                item(MENU_NEW_FOLDER, t!("Yeni klasör\tCtrl+Shift+F")),
                 item(MENU_NEW_TEXT, t!("Yeni metin belgesi")),
                 ExtraItem { id: MENU_PASTE, label: t!("Yapıştır\tCtrl+V").into(), enabled: rf_win::clipboard::can_paste() },
                 item(MENU_TERMINAL, t!("Terminalde aç")),

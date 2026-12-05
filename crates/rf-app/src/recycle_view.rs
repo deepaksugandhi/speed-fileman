@@ -198,7 +198,7 @@ impl RecycleView {
         self.run(cx, || rf_win::recycle::empty(true));
     }
 
-    /// Delete, Shift+Delete and Ctrl+D reach the page also while the search box has the keyboard (the box does not take the
+    /// Delete and Shift+Delete reach the page also while the search box has the keyboard (the box does not take the
     /// two last ones); typing there is not a command on the rows, so it is ignored then.
     fn delete_key(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         // (the action is handled here either way, so that it does not travel on to the folder list behind the page)

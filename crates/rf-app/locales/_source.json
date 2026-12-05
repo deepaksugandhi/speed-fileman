@@ -668,9 +668,9 @@
  },
  {
   "id": "1118faae",
-  "key": "Yeni klasör\tCtrl+Shift+N",
-  "tr": "Yeni klasör\tCtrl+Shift+N",
-  "en": "New folder\tCtrl+Shift+N"
+  "key": "Yeni klasör\tCtrl+Shift+F",
+  "tr": "Yeni klasör\tCtrl+Shift+F",
+  "en": "New folder\tCtrl+Shift+F"
  },
  {
   "id": "418f73a0",
@@ -1364,9 +1364,9 @@
  },
  {
   "id": "0d6d61fe",
-  "key": "Yeni sekme\tCtrl+T",
-  "tr": "Yeni sekme\tCtrl+T",
-  "en": "New tab\tCtrl+T"
+  "key": "Yeni sekme\tCtrl+N",
+  "tr": "Yeni sekme\tCtrl+N",
+  "en": "New tab\tCtrl+N"
  },
  {
   "id": "04290fd3",
@@ -1460,9 +1460,9 @@
  },
  {
   "id": "b42de89c",
-  "key": "Yeni sekme  (Ctrl+T)",
-  "tr": "Yeni sekme  (Ctrl+T)",
-  "en": "New tab  (Ctrl+T)"
+  "key": "Yeni sekme  (Ctrl+N)",
+  "tr": "Yeni sekme  (Ctrl+N)",
+  "en": "New tab  (Ctrl+N)"
  },
  {
   "id": "0fbc0487",
@@ -6165,9 +6165,9 @@
  },
  {
   "id": "111d0c58",
-  "key": "Yeni klasör  (Ctrl+Shift+N)",
-  "tr": "Yeni klasör  (Ctrl+Shift+N)",
-  "en": "New folder  (Ctrl+Shift+N)"
+  "key": "Yeni klasör  (Ctrl+Shift+F)",
+  "tr": "Yeni klasör  (Ctrl+Shift+F)",
+  "en": "New folder  (Ctrl+Shift+F)"
  },
  {
   "id": "dfb11c63",
@@ -12173,9 +12173,9 @@
  },
  {
   "id": "40b27c00",
-  "key": "Ctrl+T, + düğmesi ve sekme menüsü. Sekmeyi çoğalt (Ctrl+Shift+K) her zaman aynı klasörü açar.",
-  "tr": "Ctrl+T, + düğmesi ve sekme menüsü. Sekmeyi çoğalt (Ctrl+Shift+K) her zaman aynı klasörü açar.",
-  "en": "Ctrl+T, the + button and the tab menu. Duplicate tab (Ctrl+Shift+K) always opens the same folder."
+  "key": "Ctrl+N, + düğmesi ve sekme menüsü. Sekmeyi çoğalt (Ctrl+D) her zaman aynı klasörü açar.",
+  "tr": "Ctrl+N, + düğmesi ve sekme menüsü. Sekmeyi çoğalt (Ctrl+D) her zaman aynı klasörü açar.",
+  "en": "Ctrl+N, the + button and the tab menu. Duplicate tab (Ctrl+D) always opens the same folder."
  },
  {
   "id": "25c0e2a2",
@@ -13199,9 +13199,9 @@
  },
  {
   "id": "f4955e82",
-  "key": "Ctrl+T ve + düğmesi: bir yolu hemen yazabilir ya da yapıştırabilirsiniz",
-  "tr": "Ctrl+T ve + düğmesi: bir yolu hemen yazabilir ya da yapıştırabilirsiniz",
-  "en": "Ctrl+T and the + button: type or paste a path at once"
+  "key": "Ctrl+N ve + düğmesi: bir yolu hemen yazabilir ya da yapıştırabilirsiniz",
+  "tr": "Ctrl+N ve + düğmesi: bir yolu hemen yazabilir ya da yapıştırabilirsiniz",
+  "en": "Ctrl+N and the + button: type or paste a path at once"
  },
  {
   "id": "25ac4d3a",

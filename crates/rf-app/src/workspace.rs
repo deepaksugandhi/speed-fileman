@@ -2107,7 +2107,7 @@ impl Workspace {
         self.activate(at, window, cx);
     }
 
-    /// A new tab asked for by the user (Ctrl+T, "+", the tab menu): Home, or the folder of the tab in front when the setting says so.
+    /// A new tab asked for by the user (Ctrl+N, "+", the tab menu): Home, or the folder of the tab in front when the setting says so.
     fn open_new_tab(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let current = cx.global::<crate::settings::Settings>().new_tab_opens == crate::settings::NewTabOpens::Current;
         let front = self.cur().tabs.get(self.cur().active).map(|t| t.read(cx).location().clone());
@@ -2541,13 +2541,13 @@ impl Workspace {
         // the first tab of the group this tab is in
         let lead = (0..=ix).rev().find(|&j| self.cur().tabs.get(j).is_some_and(|t| t.read(cx).tab_separator));
         let mut items = vec![
-            Item::action(t!("Yeni sekme"), MenuIcon::Lucide(L::Plus), act(|ws, _, w, cx| ws.open_new_tab(w, cx))).hint("Ctrl+T"),
+            Item::action(t!("Yeni sekme"), MenuIcon::Lucide(L::Plus), act(|ws, _, w, cx| ws.open_new_tab(w, cx))).hint("Ctrl+N"),
             Item::action(t!("Sekmeyi çoğalt"), MenuIcon::Lucide(L::Copy), act(|ws, ix, w, cx| {
                 if let Some(loc) = ws.cur().tabs.get(ix).map(|t| t.read(cx).location().clone()) {
                     ws.open_tab(loc, w, cx);
                 }
             }))
-            .hint("Ctrl+Shift+K"),
+            .hint("Ctrl+D"),
             Item::action(t!("Sekmeyi yeniden adlandır…"), MenuIcon::Lucide(L::PencilLine), act(|ws, ix, w, cx| ws.rename_tab(ix, w, cx))),
             Item::action(if locked { t!("Sekmenin kilidini aç") } else { t!("Sekmeyi kilitle") }, MenuIcon::Lucide(L::Lock), act(|ws, ix, _, cx| ws.toggle_tab_lock(ix, cx))),
             Item::action(crate::i18n::tx("Burada grup başlat…", "Start group here…"), MenuIcon::Lucide(L::Minus), act(|ws, ix, w, cx| ws.start_group(ix, w, cx))).enabled(!has_sep),
@@ -2968,7 +2968,7 @@ impl Workspace {
         let split = self.dual;
         let vertical = cx.global::<crate::settings::Settings>().dual_pane_vertical;
         let mut items = vec![
-            Item::action(t!("Yeni pencere"), MenuIcon::Lucide(L::AppWindow), |w, cx| w.dispatch_action(Box::new(NewWindow), cx)).hint("Ctrl+N"),
+            Item::action(t!("Yeni pencere"), MenuIcon::Lucide(L::AppWindow), |w, cx| w.dispatch_action(Box::new(NewWindow), cx)).hint("Ctrl+Shift+N"),
             if self.compact.is_some() {
                 Item::action(t!("Kompakt görünümden çık"), MenuIcon::Lucide(L::Maximize2), with(|ws, w, cx| ws.toggle_compact(w, cx)))
             } else {
@@ -3774,7 +3774,7 @@ impl Workspace {
             .id(new_tab_id)
             .flex_shrink_0()
             .ml_1()
-            .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new(t!("Yeni sekme  (Ctrl+T)")).build(w, cx))
+            .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new(t!("Yeni sekme  (Ctrl+N)")).build(w, cx))
             .size(px(28.))
             // (level with the tabs and the tab actions button in both looks: issue 168)
             .mb(px(2.))
@@ -4022,7 +4022,7 @@ impl Workspace {
             .justify_center()
             .text_color(p.text_secondary)
             .hover(|s| s.bg(p.hover))
-            .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new(t!("Yeni sekme  (Ctrl+T)")).build(w, cx))
+            .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new(t!("Yeni sekme  (Ctrl+N)")).build(w, cx))
             .child(Icon::new(L::Plus).size(px(14.)))
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .on_click(cx.listener(move |this, _, window, cx| {
@@ -4939,7 +4939,7 @@ impl Workspace {
                     drop("cb-new", L::CirclePlus, Some(label), "Yeni öğe", in_folder, look("new"), cx, |_, _| crate::ctx_menu::BarMenu::New).into_any_element()
                 }),
                 "newfolder" => extra("newfolder").then(|| {
-                    cmd("cb-newfolder", L::FolderPlus, "Yeni klasör  (Ctrl+Shift+N)", in_folder, look("newfolder"), cx, |_, w, cx| w.dispatch_action(Box::new(NewFolder), cx)).into_any_element()
+                    cmd("cb-newfolder", L::FolderPlus, "Yeni klasör  (Ctrl+Shift+F)", in_folder, look("newfolder"), cx, |_, w, cx| w.dispatch_action(Box::new(NewFolder), cx)).into_any_element()
                 }),
                 "cut" => on("cut").then(|| {
                     cmd("cb-cut", L::Scissors, "Kes  (Ctrl+X)", writable_sel, look("cut"), cx, |this, w, cx| {
@@ -7054,7 +7054,7 @@ impl Render for Workspace {
             }
             .clamp(SIDEBAR_MIN, SIDEBAR_MAX);
         }
-        // Shortcuts (Ctrl+T, Ctrl+W, …) only reach elements on the focus path: with nothing
+        // Shortcuts (Ctrl+N, Ctrl+W, …) only reach elements on the focus path: with nothing
         // focused (a window opened from a desktop icon, a closed popup took focus with it) they
         // would do nothing. The current folder takes focus back.
         if window.focused(cx).is_none() && !self.cur().tabs.is_empty() {

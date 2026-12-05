@@ -28,14 +28,14 @@ macro_rules! cmd {
 
 fn commands() -> Vec<Cmd> {
     vec![
-        cmd!("Yeni sekme", "Ctrl+T", L::Plus, NewTab),
-        cmd!("Yeni pencere", "Ctrl+N", L::AppWindow, NewWindow),
+        cmd!("Yeni sekme", "Ctrl+N", L::Plus, NewTab),
+        cmd!("Yeni pencere", "Ctrl+Shift+N", L::AppWindow, NewWindow),
         cmd!("Sekmeyi kapat", "Ctrl+W", L::X, CloseTab),
-        cmd!("Sekmeyi çoğalt", "Ctrl+Shift+K", L::Copy, DuplicateTab),
+        cmd!("Sekmeyi çoğalt", "Ctrl+D", L::Copy, DuplicateTab),
         cmd!("Diğer sekmeleri kapat", "", L::X, CloseOtherTabs),
         cmd!("Tüm sekmeleri kapat", "", L::X, CloseAllTabs),
         cmd!("Kapatılan sekmeyi yeniden aç", "Ctrl+Shift+T", L::RotateCcw, ReopenClosedTab),
-        cmd!("Yeni klasör", "Ctrl+Shift+N", L::FolderPlus, NewFolder),
+        cmd!("Yeni klasör", "Ctrl+Shift+F", L::FolderPlus, NewFolder),
         cmd!("Yeni metin belgesi", "", L::FilePlus, NewTextFile),
         cmd!("Bağlantıdan indir…", "", L::Download, DownloadFromLink),
         cmd!("Yenile", "F5", L::RotateCw, Refresh),

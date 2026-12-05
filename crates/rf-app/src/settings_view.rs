@@ -934,7 +934,7 @@ fn general(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         p,
         L::Plus,
         t!("Yeni sekme şunu açar"),
-        Some(t!("Ctrl+T, + düğmesi ve sekme menüsü. Sekmeyi çoğalt (Ctrl+Shift+K) her zaman aynı klasörü açar.")),
+        Some(t!("Ctrl+N, + düğmesi ve sekme menüsü. Sekmeyi çoğalt (Ctrl+D) her zaman aynı klasörü açar.")),
         dropdown(
             "new-tab-opens",
             p,
@@ -948,7 +948,7 @@ fn general(p: &Palette, s: &Settings, cx: &mut App) -> Vec<AnyElement> {
         p,
         L::TextCursorInput,
         t!("Yeni sekmede adres çubuğuna yaz"),
-        Some(t!("Ctrl+T ve + düğmesi: bir yolu hemen yazabilir ya da yapıştırabilirsiniz")),
+        Some(t!("Ctrl+N ve + düğmesi: bir yolu hemen yazabilir ya da yapıştırabilirsiniz")),
         sw("new-tab-address", p, s.new_tab_address, |s, v| s.new_tab_address = v),
     ));
     v.push(card(

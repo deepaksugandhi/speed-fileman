@@ -347,9 +347,10 @@ pub enum LookImageTheme {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum DeletePref {
+    /// Ask before every delete, recycle-bin ones included.
+    #[default]
     Always,
     /// Only for permanent deletes (the Recycle Bin can undo the rest) — Explorer's behaviour.
-    #[default]
     PermanentOnly,
     Never,
 }
@@ -721,10 +722,10 @@ pub struct Settings {
     pub startup_pages: Vec<String>,
     /// Switch to tabs opened with Ctrl+click / middle click / "Open in new tab".
     pub focus_new_tab: bool,
-    /// What a new tab opens (Ctrl+T, the "+" button, the tab menu): Home (the default) or the folder of the tab in front (a Reddit
+    /// What a new tab opens (Ctrl+N, the "+" button, the tab menu): Home (the default) or the folder of the tab in front (a Reddit
     /// suggestion, 2026-11-18). Duplicating a tab keeps its folder either way.
     pub new_tab_opens: NewTabOpens,
-    /// A new tab (Ctrl+T, the + button) puts the keyboard in the address bar, ready for a typed or pasted path (issue 240).
+    /// A new tab (Ctrl+N, the + button) puts the keyboard in the address bar, ready for a typed or pasted path (issue 240).
     pub new_tab_address: bool,
     /// Settings and the Recycle Bin open in a tab of their own instead of the tab in front, so its folder is not left (issue 386). Off.
     pub pages_in_new_tab: bool,
@@ -1267,7 +1268,7 @@ impl Default for Settings {
             show_checkboxes: false,
             single_click: ClickPref::Never,
             open_folders_in_new_tab: false,
-            confirm_delete: DeletePref::PermanentOnly,
+            confirm_delete: DeletePref::Always,
             warn_extension_change: true,
             fix_name_characters: true,
             select_on_hover: false,
@@ -1961,6 +1962,10 @@ mod tests {
         let legacy: Settings = toml::from_str("icon_theme = \"xp\"").unwrap();
         assert_eq!(legacy.icon_theme, super::IconThemePref::Legacy);
         assert!(partial.restore_session);
+        // confirming before deleting is on "always" unless the file says otherwise
+        assert_eq!(super::DeletePref::default(), super::DeletePref::Always);
+        assert_eq!(Settings::default().confirm_delete, super::DeletePref::Always);
+        assert_eq!(partial.confirm_delete, super::DeletePref::Always);
     }
 
     /// The Freedesktop choice and its pack survive the file; an unknown choice is inert, a bad pack is dropped.

@@ -947,7 +947,7 @@ fn own_new_items(me: &Me) -> Vec<Item> {
 
 fn own_new_folder(me: &Me) -> Item {
     Item::action(t!("Klasör"), MenuIcon::Tinted(L::Folder, crate::theme::kind_color(crate::icons::Category::Folder, true)), act(me, |v, _, cx| v.create_new(true, cx)))
-        .hint("Ctrl+Shift+N")
+        .hint("Ctrl+Shift+F")
 }
 
 fn own_new_text(me: &Me) -> Item {

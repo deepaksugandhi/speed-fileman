@@ -1,7 +1,7 @@
 //! The point of the last right click on the empty desktop: what "New" and "Paste" of that menu mean by "here". Pure.
 //!
 //! The point belongs to ONE menu use. Whatever else happens (the menu is dismissed, an icon is clicked, a key is pressed) must not leave
-//! it for a later Ctrl+V or Ctrl+Shift+N to find, so the rule is written down once: a command takes the point by saying how it was
+//! it for a later Ctrl+V or Ctrl+Shift+F to find, so the rule is written down once: a command takes the point by saying how it was
 //! started, and the point is spent either way.
 
 use std::time::{Duration, Instant};
@@ -14,7 +14,7 @@ pub const FRESH: Duration = Duration::from_secs(60);
 pub enum Via {
     /// From an entry of the empty desktop's menu: "here" is where the right click was.
     Menu,
-    /// From a key (Ctrl+V, Ctrl+Shift+N): the first free cells, whatever was clicked before.
+    /// From a key (Ctrl+V, Ctrl+Shift+F): the first free cells, whatever was clicked before.
     Keyboard,
 }
 

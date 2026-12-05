@@ -1,7 +1,7 @@
 //! Shortcut editor (Settings → Keyboard shortcuts): click a command, press the new keys.
 //!
 //! Capturing uses a keystroke interceptor, so the pressed keys never reach their current action
-//! (pressing Ctrl+N while recording does not open a window). Escape cancels. The new binding is
+//! (pressing Ctrl+Shift+N while recording does not open a window). Escape cancels. The new binding is
 //! stored in `settings.toml` → `[keybindings]` and bound immediately; bindings are additive, so
 //! the previous keys keep working until restart after a reset.
 

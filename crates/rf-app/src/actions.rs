@@ -184,8 +184,7 @@ pub fn bind(cx: &mut App) {
         KeyBinding::new("ctrl-v", PasteItems, f),
         KeyBinding::new("ctrl-shift-v", PasteIntoSelected, f),
         KeyBinding::new("delete", DeleteItems, f),
-        KeyBinding::new("ctrl-d", DeleteItems, f),
-        // (Ctrl+D deletes, as in Explorer; a copy beside the item has its own chord, issue 161)
+        // (Ctrl+D duplicates the active tab instead (bound below, window-wide); deleting items is the Delete key)
         KeyBinding::new("ctrl-alt-d", DuplicateItems, f),
         // the selection into the other pane of a split tab (issue 152; F5 and F6 are Refresh and the pane switch here)
         KeyBinding::new("shift-f5", CopyToOtherPane, f),
@@ -196,7 +195,7 @@ pub fn bind(cx: &mut App) {
         KeyBinding::new("f3", CopyPath, f),
         KeyBinding::new("f4", CopyFolderPath, f),
         KeyBinding::new("shift-f4", EditFiles, f),
-        KeyBinding::new("ctrl-shift-n", NewFolder, f),
+        KeyBinding::new("ctrl-shift-f", NewFolder, f),
         KeyBinding::new("shift-f10", ShowContextMenu, f),
         KeyBinding::new("menu", ShowContextMenu, f),
         KeyBinding::new("ctrl-shift-c", CopyPath, f),
@@ -212,7 +211,7 @@ pub fn bind(cx: &mut App) {
         KeyBinding::new("ctrl-b", ToggleSidebar, None),
         KeyBinding::new("ctrl-shift-b", ToggleToolbar, None),
         KeyBinding::new("ctrl-y", Redo, f),
-        KeyBinding::new("ctrl-shift-k", DuplicateTab, None),
+        KeyBinding::new("ctrl-d", DuplicateTab, None),
         KeyBinding::new("ctrl-alt-c", CopyPathQuoted, f),
         KeyBinding::new("ctrl-alt-t", ToggleTheme, None),
         KeyBinding::new("ctrl-shift-d", ToggleDualPane, None),
@@ -223,8 +222,8 @@ pub fn bind(cx: &mut App) {
         KeyBinding::new("ctrl-p", SearchFolderHistory, None),
         KeyBinding::new("ctrl-shift-a", SearchTabs, None),
         KeyBinding::new("ctrl-,", GoSettings, None),
-        KeyBinding::new("ctrl-t", NewTab, None),
-        KeyBinding::new("ctrl-n", NewWindow, None),
+        KeyBinding::new("ctrl-n", NewTab, None),
+        KeyBinding::new("ctrl-shift-n", NewWindow, None),
         KeyBinding::new("ctrl-shift-s", AddToShelf, f),
         KeyBinding::new("ctrl-space", ToggleSelection, f),
         // every group folded, or every group open again (issue 181)
