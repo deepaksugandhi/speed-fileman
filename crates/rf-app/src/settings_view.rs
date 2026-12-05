@@ -3845,6 +3845,8 @@ fn about(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
         ),
         section(p, "GitHub"),
         section(p, "Credits"),
+        link_row(p, "credit-author", L::User, "Speed Fileman by Deepak Sugandhi", Some("Developer of this version: new features, updates and support. github.com/deepaksugandhi"), |_, _| open_url("https://github.com/deepaksugandhi")),
+        link_row(p, "credit-repo", L::Library, "Speed Fileman on GitHub", Some("Source code, releases and issues: github.com/deepaksugandhi/speed-fileman"), |_, _| open_url("https://github.com/deepaksugandhi/speed-fileman")),
         link_row(p, "credit-orig", L::Heart, "Based on RustyFiles by Özer Güzel (gelenmedya)", Some("Original open-source project (MIT licence): github.com/gelenmedya/rustyfiles"), |_, _| open_url("https://github.com/gelenmedya/rustyfiles")),
         link_row(p, "gh-star", L::Star, t!("GitHub'da yıldız ver"), Some(t!("rustyfiles işinize yarıyorsa başkalarının da bulmasına yardım eder.")), |_, _| open_url(REPO_URL)),
         link_row(p, "gh-issue", L::MessageSquare, t!("Hata bildir ya da öneride bulun"), None, |_, _| open_url(ISSUES_URL)),

@@ -1386,6 +1386,18 @@ impl Workspace {
                 }
                 this.activate(0, window, cx);
             }
+            // a fresh install: dual pane, Favourites and To Do on the first pane, Home on the second
+            None if prefs.fresh_install => {
+                cx.update_global::<crate::settings::Settings, _>(|s, _| s.fresh_install = false);
+                this.open_tab(Location::Favourites, window, cx);
+                this.open_tab(Location::Todo, window, cx);
+                let home = this.new_view(Location::Home, window, cx);
+                this.right.tabs.push(home);
+                this.right.active = 0;
+                this.dual = true;
+                this.sync_dual(cx);
+                this.activate(0, window, cx);
+            }
             None => this.open_tab(Location::Home, window, cx),
         }
         // The tabs a window opens WITH are simply there: the opening animation is for a tab that is opened in a window one is looking

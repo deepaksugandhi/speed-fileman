@@ -218,6 +218,36 @@ fn insert(list: &mut Vec<Task>, target: u64, zone: Zone, t: Task) -> Result<(), 
 }
 
 impl Store {
+    /// The list a fresh install starts with: three levels deep, every status, priority, due date, tag and a note, so the To Do page
+    /// shows what its columns and its tree are for. Delete it all or edit it freely.
+    pub fn sample(today: chrono::NaiveDate) -> Store {
+        let due = |days: i64| Some((today + chrono::Duration::days(days)).format("%Y-%m-%d").to_string());
+        let mut s = Store::default();
+        let put = |s: &mut Store, parent: Option<u64>, title: &str, status: Status, priority: Priority, due: Option<String>, tags: &[&str], notes: &str| {
+            let id = s.add(parent, title).expect("sample task");
+            let t = find_mut(&mut s.tasks, id).expect("just added");
+            t.status = status;
+            t.priority = priority;
+            t.due = due;
+            t.tags = tags.iter().map(|x| x.to_string()).collect();
+            t.notes = notes.to_string();
+            id
+        };
+        use Priority::*;
+        use Status::*;
+        let trip = put(&mut s, None, "Plan the Goa trip", InProgress, High, due(14), &["travel"], "A sample list: edit or delete anything here.");
+        let book = put(&mut s, Some(trip), "Book travel", InProgress, High, due(5), &["travel"], "");
+        put(&mut s, Some(book), "Compare flight prices", Done, Medium, due(-2), &[], "");
+        put(&mut s, Some(book), "Reserve the hotel", NotStarted, Medium, due(4), &["travel"], "Near the beach, with breakfast.");
+        put(&mut s, Some(trip), "Pack documents", NotStarted, Low, due(12), &[], "Passport, tickets, insurance.");
+        let tax = put(&mut s, None, "File income tax return", Blocked, High, due(-1), &["finance"], "Waiting for Form 16 from the employer.");
+        put(&mut s, Some(tax), "Collect bank statements", Done, Medium, None, &["finance"], "");
+        put(&mut s, Some(tax), "Upload the return", Blocked, High, due(3), &["finance"], "");
+        let files = put(&mut s, None, "Tidy the Documents folder", NotStarted, Low, None, &["files"], "Link a folder to a task with Add link.");
+        put(&mut s, Some(files), "Archive last year's invoices", NotStarted, Low, due(30), &["files"], "");
+        s
+    }
+
     pub fn from_json(s: &str) -> Store {
         serde_json::from_str(s).unwrap_or_default()
     }
@@ -378,6 +408,23 @@ pub fn flatten<'a>(list: &'a [Task], collapsed: &std::collections::HashSet<u64>,
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_sample_list_is_three_levels_deep_with_every_status() {
+        let s = super::Store::sample(chrono::NaiveDate::from_ymd_opt(2026, 1, 1).unwrap());
+        let mut ids = Vec::new();
+        fn walk(l: &[super::Task], d: usize, out: &mut Vec<(usize, super::Status)>) {
+            for t in l {
+                out.push((d, t.status));
+                walk(&t.children, d + 1, out);
+            }
+        }
+        walk(&s.tasks, 1, &mut ids);
+        assert_eq!(ids.iter().map(|x| x.0).max(), Some(3));
+        for st in super::Status::ALL {
+            assert!(ids.iter().any(|x| x.1 == st));
+        }
+    }
+
     use super::*;
 
     fn sample() -> (Store, u64, u64, u64, u64) {

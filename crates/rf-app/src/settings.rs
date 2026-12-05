@@ -738,6 +738,10 @@ pub struct Settings {
     pub sessions_in_this_window: bool,
     /// New tabs start split in two panes.
     pub dual_pane_new_tabs: bool,
+    /// True only for the process that started with no settings file (a fresh install): the first window opens in dual pane with
+    /// Favourites and To Do on the first pane. Never written.
+    #[serde(skip)]
+    pub fresh_install: bool,
     /// Dual pane side by side (true) or stacked (false).
     pub dual_pane_vertical: bool,
     /// The share of the tab the first pane takes (the left one, or the upper one when stacked): the divider between the two panes is
@@ -1219,6 +1223,7 @@ impl Default for Settings {
             launch_in_new_window: false,
             sessions_in_this_window: false,
             dual_pane_new_tabs: false,
+            fresh_install: false,
             dual_pane_vertical: true,
             dual_pane_split: 0.5,
             menu: MenuPrefs::default(),
@@ -1570,7 +1575,8 @@ impl Settings {
     pub fn load() -> Self {
         let mut s = match Self::read_file(true) {
             FileRead::Read(s) => *s,
-            FileRead::Missing | FileRead::Bad => Settings::default(),
+            FileRead::Missing => Settings { fresh_install: true, ..Settings::default() },
+            FileRead::Bad => Settings::default(),
         };
         // what the file held, as a save would write it: the base of every later save's "what did THIS process change" (settings_merge.rs).
         // Taken before the migration, so a migrated value counts as this process's change and is written.

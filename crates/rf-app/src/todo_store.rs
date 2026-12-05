@@ -18,7 +18,9 @@ fn path() -> Option<PathBuf> {
 
 /// Reads the file (a missing or broken one gives an empty list). Call once at start-up.
 pub fn init(cx: &mut App) {
-    let store = path().and_then(|p| std::fs::read_to_string(p).ok()).map(|t| Store::from_json(&t)).unwrap_or_default();
+    let store = path().and_then(|p| std::fs::read_to_string(p).ok()).map(|t| Store::from_json(&t))
+        // no file yet: a fresh install gets a sample list that shows the tree and the columns
+        .unwrap_or_else(|| Store::sample(chrono::Local::now().date_naive()));
     cx.set_global(TodoGlobal(store));
 }
 
