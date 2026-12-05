@@ -74,9 +74,9 @@ impl CopyVerify {
 #[serde(rename_all = "lowercase")]
 pub enum TransferProgress {
     /// A strip in the status bar of every window.
-    #[default]
     StatusBar,
-    /// A card at the bottom right corner of the window's content.
+    /// A card at the bottom right corner of the window's content (the default).
+    #[default]
     #[serde(rename = "card")]
     FloatingCard,
     /// Only in the Status Center (how it was before).
@@ -1289,7 +1289,7 @@ impl Default for Settings {
             copy_verify: CopyVerify::Off,
             wsl_drop_zone: false,
             copy_speed_limit: 0,
-            transfer_progress: TransferProgress::StatusBar,
+            transfer_progress: TransferProgress::FloatingCard,
             thumb_cache_mb: None,
             show_libraries: false,
             sidebar_drive_space: false,
