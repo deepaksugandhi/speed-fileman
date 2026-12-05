@@ -119,7 +119,8 @@ benchmarks and screenshots are in the
   opening in 281 ms, and its own copy engine copying 10,000 small files in 1.8 s
   against Windows' 25.6 s (re-measure on your PC with Settings › Speed test).
 - **Browsing:** tabs, dual pane, Details/grid/list/column views, grouping, a
-  preview pane, colour tags, the Shelf, saved sessions, libraries, network shares
+  folder tree in the sidebar (on by default, following the open folder), a preview
+  pane, colour tags, the Shelf, saved sessions, libraries, network shares
   and FTP, a Git status column, on-demand folder sizes and disk usage with a treemap.
 - **Files:** undo/redo, bulk rename, duplicate/copy/move to the other pane, the
   full Explorer context menu and drag-and-drop with other apps.

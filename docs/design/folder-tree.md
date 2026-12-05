@@ -1,14 +1,14 @@
 # The folder tree in the navigation pane
 
 Explorer's navigation pane is a tree that opens and closes; rustyfiles' sidebar is a flat list (pins, drives, tags). This adds the
-tree as one more section of the sidebar, **off by default**. Nothing changes for a user who does not turn it on.
+tree as one more section of the sidebar, **on by default** (turn it off in Settings; a file that says so stays off).
 
 Code: the model is `crates/rf-core/src/navtree.rs` (pure, tested without a window); the view and the window's hooks are
 `crates/rf-app/src/sidebar_tree.rs` (a child module of `workspace`, so that `workspace.rs` only gets small hooks).
 
 ## What it does
 
-* Settings: `sidebar_tree` (default off) and `sidebar_tree_follow` (default on). Both are switches in Settings, under "Kenar çubuğu
+* Settings: `sidebar_tree` (default on) and `sidebar_tree_follow` (default on). Both are switches in Settings, under "Kenar çubuğu
   bölümleri" ("Klasör ağacı", "Açık klasörü izle"). The tree can also be switched from the window's tab-actions menu (the one that
   has "Kenar çubuğu"). While the tree is on, a right click on the sidebar's own ground (the section headers, gaps and rows
   that have no menu of their own; rows that have one keep it) offers the two switches. With the tree off the sidebar has no

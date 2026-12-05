@@ -878,9 +878,9 @@ pub struct Settings {
     pub show_libraries: bool,
     /// Each drive in the sidebar says how much of it is used, in numbers ("238 GB / 500 GB"), under its bar. Issue 167.
     pub sidebar_drive_space: bool,
-    /// A "Klasörler" section in the sidebar: the folder tree (drives and the profile folder as roots). Off by default.
+    /// A "Klasörler" section in the sidebar: the folder tree (drives and the profile folder as roots). On by default.
     pub sidebar_tree: bool,
-    /// The tree opens the branch to the open folder, marks it and scrolls it into view after every navigation.
+    /// The tree opens the branch to the open folder, marks it and scrolls it into view after every navigation. On by default.
     pub sidebar_tree_follow: bool,
     /// Text typed into the address field that names no place that exists is tried as a program (`cmd`, `wt`, `"C:\Tools\x.exe" /s`) and
     /// started in the open folder, as Explorer does (see `workspace/address_cmd.rs`). On by default, as in Explorer (the issue that asked
@@ -1299,7 +1299,7 @@ impl Default for Settings {
             thumb_cache_mb: None,
             show_libraries: false,
             sidebar_drive_space: false,
-            sidebar_tree: false,
+            sidebar_tree: true,
             sidebar_tree_follow: true,
             address_commands: true,
             address_real_names: false,
@@ -1966,6 +1966,9 @@ mod tests {
         assert_eq!(super::DeletePref::default(), super::DeletePref::Always);
         assert_eq!(Settings::default().confirm_delete, super::DeletePref::Always);
         assert_eq!(partial.confirm_delete, super::DeletePref::Always);
+        // the folder tree (and following the open folder in it) are on unless the file turned them off
+        assert!(Settings::default().sidebar_tree && Settings::default().sidebar_tree_follow);
+        assert!(partial.sidebar_tree && partial.sidebar_tree_follow);
     }
 
     /// The Freedesktop choice and its pack survive the file; an unknown choice is inert, a bad pack is dropped.

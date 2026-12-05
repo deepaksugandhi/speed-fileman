@@ -1,4 +1,4 @@
-//! The folder tree section of the sidebar ("Klasörler", setting `sidebar_tree`, off by default).
+//! The folder tree section of the sidebar ("Klasörler", setting `sidebar_tree`, on by default).
 //!
 //! The model is `rf_core::navtree::NavTree` (nodes, the open set, the rows, the follow rule, the keys); this file is the thin
 //! view on top of it: it lists folders off the UI thread when the model asks, watches the open folders, draws only the rows that
