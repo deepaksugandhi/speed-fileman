@@ -89,14 +89,14 @@ fn play(send: impl Fn(Arc<RenderImage>) -> bool) {
     }
 }
 
-/// The rustyfiles.exe the update replaces and restarts: the one that started this window (`--exe=`, see [`launch`]), else the
+/// The speedfileman.exe the update replaces and restarts: the one that started this window (`--exe=`, see [`launch`]), else the
 /// installed one.
 ///
 /// WHY (issue 85: "When updating the portable version ... the splash screen stays on screen and doesn't disappear"). Only the
 /// installed place was looked at; a portable copy lives in a folder of its own, so its new window was never seen, and the splash
 /// stayed until its two minutes were up.
 fn installed_exe() -> Option<PathBuf> {
-    exe_from_args(std::env::args()).or_else(|| Some(PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("speedfileman").join("current").join("rustyfiles.exe")))
+    exe_from_args(std::env::args()).or_else(|| Some(PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("speedfileman").join("current").join("speedfileman.exe")))
 }
 
 /// The `--exe=<path>` among the arguments.
