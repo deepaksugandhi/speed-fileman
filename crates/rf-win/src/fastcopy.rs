@@ -1421,7 +1421,7 @@ mod tests {
 
     fn answering(r: Resolve) -> Tracker {
         let mut t = tracker();
-        t.ask = Some(Box::new(move |c| Some(vec![r; c.len()])));
+        t.ask = Some(Box::new(move |c| Some(vec![r.clone(); c.len()])));
         t
     }
 

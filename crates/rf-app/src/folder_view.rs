@@ -883,6 +883,9 @@ pub struct FolderView {
     load_serial: u64,
     /// Entries of an in-flight background refresh (swapped in atomically when complete).
     soft_pending: Option<Vec<Entry>>,
+    /// The folder changed on the disk while a listing was running (the watcher said so, but a
+    /// refresh then would have been turned away): listed once more when that listing lands.
+    watch_dirty: bool,
     /// When Space opened Quick Look (a long press closes it again on release).
     space_hold: Option<Instant>,
     /// When the current soft reload (watcher) started (for the live trace).
@@ -1119,6 +1122,7 @@ impl FolderView {
             first_click: None,
             load_serial: 0,
             soft_pending: None,
+            watch_dirty: false,
             space_hold: None,
             soft_started: Instant::now(),
             _watch: None,
@@ -1778,6 +1782,31 @@ impl FolderView {
         self.load_inner(true, cx);
     }
 
+    /// Refresh because the window or this tab came to the front: the watcher normally keeps the
+    /// list current, but it has gaps (search, tag, library, shell and recycle-bin pages have no
+    /// watcher, and a share can drop its events), so coming to the front re-lists once. A listing
+    /// already running is left to land — its result is read from the disk now, and a change during
+    /// it is replayed through `watch_dirty` — and a watcher re-list already running likewise needs
+    /// no second one. A plain folder (an archive and an FTP folder included) is re-listed in the
+    /// background keeping selection and scroll; the pages without a watcher get a full refresh.
+    pub fn refresh_on_focus(&mut self, cx: &mut Context<Self>) {
+        if self.soft_pending.is_some() {
+            return;
+        }
+        if self.loading {
+            // (a first listing that has landed nothing yet already reads the current disk)
+            if !self.entries.is_empty() {
+                self.watch_dirty = true;
+            }
+            return;
+        }
+        match self.location() {
+            Location::Search { .. } | Location::Tag(_) | Location::Library { .. } | Location::Shell { .. } | Location::RecycleBin => self.refresh(cx),
+            _ if self.location().path().is_some() => self.soft_reload(cx),
+            _ => {}
+        }
+    }
+
     fn start_watch(&mut self, cx: &mut Context<Self>) {
         self._watch = None;
         self._watch_task = None;
@@ -1827,6 +1856,9 @@ impl FolderView {
             while let Some(patch) = rx.next().await {
                 let r = this.update(cx, |v, cx| match patch {
                     Some(p) if !v.loading && v.soft_pending.is_none() && !v.is_search() => v.apply_patch(p, cx),
+                    // a listing is under way: a refresh then would be turned away and the change lost,
+                    // so it is remembered and replayed once that listing lands (in `apply`)
+                    _ if v.loading => v.watch_dirty = true,
                     _ => v.soft_reload(cx),
                 });
                 if r.is_err() {
@@ -1847,6 +1879,7 @@ impl FolderView {
         self._load_task = None;
         // a soft reload (watcher) keeps sizes and running walks; a real load starts over
         if !soft {
+            self.watch_dirty = false;
             self.hover_detail_target = None;
             self.hover_detail_serial += 1;
             self.props_reset();
@@ -2372,6 +2405,11 @@ impl FolderView {
             self.apply_reselect(cx);
             // a sort by tag or path makes its ranks now that the listing is complete
             self.sortx_ensure(cx);
+        }
+        if done && self.watch_dirty {
+            // the folder changed on the disk while this listing was running: list it once more, now that it has landed
+            self.watch_dirty = false;
+            self.soft_reload(cx);
         }
         cx.notify();
     }

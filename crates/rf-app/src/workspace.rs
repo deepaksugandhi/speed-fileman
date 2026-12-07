@@ -1184,10 +1184,12 @@ impl Workspace {
             cx.notify();
         })
         .detach();
-        cx.observe_window_activation(window, |_: &mut Self, window, cx| {
+        cx.observe_window_activation(window, |this: &mut Self, window, cx| {
             // (a drag picture left on the screen after a drag goes when rustyfiles comes to the front: issue 80)
             if window.is_window_active() {
                 rf_win::dnd::sweep_drag_images();
+                // coming to the front: the showing lists catch up with whatever changed elsewhere
+                this.refresh_shown_tabs(cx);
             }
             if crate::settings::windows_file_explorer_theme() {
                 cx.notify();
@@ -1607,6 +1609,21 @@ impl Workspace {
         self.cur().view()
     }
 
+    /// Refreshes the tabs that are showing (each pane's active tab): the window coming to the
+    /// front catches their lists up with the disk (see `FolderView::refresh_on_focus`).
+    fn refresh_shown_tabs(&mut self, cx: &mut Context<Self>) {
+        let mut views = Vec::new();
+        if !self.left.tabs.is_empty() {
+            views.push(self.left.view().clone());
+        }
+        if self.dual && !self.right.tabs.is_empty() {
+            views.push(self.right.view().clone());
+        }
+        for v in views {
+            v.update(cx, |v, cx| v.refresh_on_focus(cx));
+        }
+    }
+
     /// One pane's own tab set (the right one is empty until it is first opened).
     fn pane(&self, side: Side) -> &PaneTabs {
         match side {
@@ -2023,6 +2040,9 @@ impl Workspace {
         let want = if right { Side::Right } else { Side::Left };
         if self.dual && self.active_pane != want {
             self.active_pane = want;
+            // that pane's tab comes to the front: its list catches up with the disk
+            let view = self.active_tab().clone();
+            view.update(cx, |v, cx| v.refresh_on_focus(cx));
             cx.notify();
         }
     }
@@ -2031,11 +2051,18 @@ impl Workspace {
         if ix >= self.cur().tabs.len() {
             return;
         }
+        let before = self.cur().view().clone();
         self.cur_mut().active = ix;
         let q = self.active_tab().read(cx).filter.query.clone();
         self.search.update(cx, |s, cx| s.set_value(q, window, cx));
         self.editing_address = false;
         self.focus_active(window, cx);
+        // a different tab came to the front: its list catches up with whatever changed elsewhere
+        // while it was away (the watcher normally does this; this covers the places it does not reach)
+        if *self.active_tab() != before {
+            let view = self.active_tab().clone();
+            view.update(cx, |v, cx| v.refresh_on_focus(cx));
+        }
         cx.notify();
     }
 
@@ -2204,6 +2231,8 @@ impl Workspace {
         self.focus_side(to);
         self.sync_dual(cx);
         self.focus_active(window, cx);
+        // the moved tab (and the one that took its place across) come to the front: catch up with the disk
+        self.refresh_shown_tabs(cx);
         cx.notify();
     }
 
