@@ -4702,6 +4702,13 @@ impl FolderView {
         cx.notify();
     }
 
+    /// Scrolls the list just enough to show entry `ei` (when it is visible at all).
+    pub(crate) fn scroll_to_entry(&mut self, ei: u32) {
+        if let Some(vi) = self.visible.iter().position(|&i| i == ei) {
+            self.scroll.scroll_to_item(self.list_row(vi), ScrollStrategy::Nearest);
+        }
+    }
+
     pub(crate) fn clear_reselect(&mut self) {
         self.reselect = None;
         self.rename_after_load = false;

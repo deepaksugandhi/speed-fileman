@@ -857,6 +857,8 @@ impl FolderView {
             s.set_selected_range(0..sel_end, cx);
         });
         self.set_renaming(Some((ei, input)), Some(sub));
+        // the row being renamed (a new folder / file lands wherever it sorts) must be on screen
+        self.scroll_to_entry(ei);
         cx.notify();
     }
 

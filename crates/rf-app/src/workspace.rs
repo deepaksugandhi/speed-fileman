@@ -1890,6 +1890,20 @@ impl Workspace {
         }
     }
 
+    /// Duplicate tab `ix`: the copy opens right after it (and is the active tab), not at the end of the strip.
+    fn duplicate_tab(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(loc) = self.cur().tabs.get(ix).map(|t| t.read(cx).location().clone()) else { return };
+        let n = self.cur().tabs.len();
+        self.open_tab(loc, window, cx);
+        // open_tab appends (or, for Settings and the like, switches to the existing tab: then nothing was added)
+        if self.cur().tabs.len() == n + 1 {
+            let t = self.cur_mut().tabs.pop().unwrap();
+            self.cur_mut().tabs.insert(ix + 1, t);
+            self.cur_mut().active = ix + 1;
+            cx.notify();
+        }
+    }
+
     /// A tab for `loc` at the end of the strip, left in the background (no animation, the active tab stays).
     pub(crate) fn add_quiet_tab(&mut self, loc: Location, window: &mut Window, cx: &mut Context<Self>) {
         let view = self.new_view(loc, window, cx);
@@ -2051,7 +2065,8 @@ impl Workspace {
         if ix >= self.cur().tabs.len() {
             return;
         }
-        let before = self.cur().view().clone();
+        // (the old active index can be past the end: close_tab removed the last tab, which was the active one)
+        let before = self.cur().tabs.get(self.cur().active).cloned();
         self.cur_mut().active = ix;
         let q = self.active_tab().read(cx).filter.query.clone();
         self.search.update(cx, |s, cx| s.set_value(q, window, cx));
@@ -2059,7 +2074,7 @@ impl Workspace {
         self.focus_active(window, cx);
         // a different tab came to the front: its list catches up with whatever changed elsewhere
         // while it was away (the watcher normally does this; this covers the places it does not reach)
-        if *self.active_tab() != before {
+        if Some(self.active_tab()) != before.as_ref() {
             let view = self.active_tab().clone();
             view.update(cx, |v, cx| v.refresh_on_focus(cx));
         }
@@ -2199,8 +2214,6 @@ impl Workspace {
                 }
             });
         }
-        // dropped back onto a group's first tab, a tab joins that group (it lands after the tab) instead of ending the group before
-        let to = if from > to && tabs[to].read(cx).tab_separator { to + 1 } else { to };
         let active_tab = self.cur().tabs[self.cur().active].clone();
         let t = self.cur_mut().tabs.remove(from);
         self.cur_mut().tabs.insert(to, t);
@@ -2432,7 +2445,8 @@ impl Workspace {
             .on_drop(cx.listener(move |this, d: &TabDrag, window, cx| {
                 if d.side == side {
                     this.focus_side(side);
-                    this.move_tab(d.ix, i, window, cx);
+                    // from below it lands right after the group's first tab (from above, move_tab already puts it after)
+                    this.move_tab(d.ix, if d.ix > i { i + 1 } else { i }, window, cx);
                 }
             }));
         let line = if horizontal { div().w(px(thick)).h(px(18.)).bg(col) } else { div().flex_1().h(px(thick)).bg(col) };
@@ -2571,11 +2585,7 @@ impl Workspace {
         let lead = (0..=ix).rev().find(|&j| self.cur().tabs.get(j).is_some_and(|t| t.read(cx).tab_separator));
         let mut items = vec![
             Item::action(t!("Yeni sekme"), MenuIcon::Lucide(L::Plus), act(|ws, _, w, cx| ws.open_new_tab(w, cx))).hint("Ctrl+N"),
-            Item::action(t!("Sekmeyi çoğalt"), MenuIcon::Lucide(L::Copy), act(|ws, ix, w, cx| {
-                if let Some(loc) = ws.cur().tabs.get(ix).map(|t| t.read(cx).location().clone()) {
-                    ws.open_tab(loc, w, cx);
-                }
-            }))
+            Item::action(t!("Sekmeyi çoğalt"), MenuIcon::Lucide(L::Copy), act(|ws, ix, w, cx| ws.duplicate_tab(ix, w, cx)))
             .hint("Ctrl+D"),
             Item::action(t!("Sekmeyi yeniden adlandır…"), MenuIcon::Lucide(L::PencilLine), act(|ws, ix, w, cx| ws.rename_tab(ix, w, cx))),
             Item::action(if locked { t!("Sekmenin kilidini aç") } else { t!("Sekmeyi kilitle") }, MenuIcon::Lucide(L::Lock), act(|ws, ix, _, cx| ws.toggle_tab_lock(ix, cx))),
@@ -7721,8 +7731,8 @@ impl Render for Workspace {
                 this.toggle_preview(cx);
             }))
             .on_action(cx.listener(|this, _: &DuplicateTab, window, cx| {
-                let loc = this.active_tab().read(cx).location().clone();
-                this.open_tab(loc, window, cx);
+                let ix = this.cur().active;
+                this.duplicate_tab(ix, window, cx);
             }))
             .on_action(cx.listener(|this, _: &CloseOtherTabs, window, cx| this.close_other_tabs(window, cx)))
             .on_action(cx.listener(|this, _: &CloseAllTabs, window, cx| this.close_all_tabs(window, cx)))
