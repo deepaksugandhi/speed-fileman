@@ -65,12 +65,12 @@ pub(crate) fn surface(mode: TransferProgress, status_bar_on: bool, picker: bool)
     }
 }
 
-/// Whether a conflict question opens its dialog at once. With a strip or a card the question
-/// is on them, and the dialog (whose backdrop would cover them) opens only from "Seç…". With
-/// the Status Center only there is nothing else to ask on, and with no window at all the
-/// dialog's code answers for itself.
-pub(crate) fn question_in_dialog(mode: TransferProgress, any_window: bool) -> bool {
-    mode == TransferProgress::StatusCenter || !any_window
+/// Conflict questions always open the centered dialog. Asking on a status-bar strip or a
+/// bottom-right card puts the question at the bottom of the screen instead of the middle, so
+/// those surfaces no longer ask — the dialog does. With no window at all the dialog's code
+/// answers for itself.
+pub(crate) fn question_in_dialog(_mode: TransferProgress, _any_window: bool) -> bool {
+    true
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -679,14 +679,13 @@ mod tests {
     }
 
     #[test]
-    fn a_question_opens_its_dialog_at_once_only_where_nothing_else_can_ask_it() {
+    fn a_question_always_opens_its_centered_dialog() {
         use TransferProgress::{FloatingCard, StatusBar, StatusCenter};
-        assert!(question_in_dialog(StatusCenter, true));
-        assert!(!question_in_dialog(StatusBar, true), "the strip asks; its dialog would cover it");
-        assert!(!question_in_dialog(FloatingCard, true));
-        // no window at all: the dialog's own code answers the copy
-        assert!(question_in_dialog(StatusBar, false));
-        assert!(question_in_dialog(FloatingCard, false));
+        for m in [StatusBar, FloatingCard, StatusCenter] {
+            assert!(question_in_dialog(m, true));
+            // no window at all: the dialog's own code answers the copy
+            assert!(question_in_dialog(m, false));
+        }
     }
 
     #[test]

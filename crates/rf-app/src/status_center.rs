@@ -469,8 +469,12 @@ impl OpState {
         };
         let ran_ms = self.ended.unwrap_or_else(Instant::now).duration_since(self.started).as_millis() as u64;
         let since_end_ms = self.ended.map_or(0, |e| e.elapsed().as_millis() as u64);
-        let question = self.question.as_ref().filter(|q| q.pending()).map(|q| q.count);
-        let stage = xfer::card_stage(&xfer::CardIn { outcome, ran_ms, since_end_ms, asking: question.is_some(), dismissed: self.dismissed });
+        // The conflict question is always answered in the centered dialog now. Keep it on the
+        // operation itself (the dialog and the Status Center still answer through it), but do
+        // not hand it to the status-bar strip or the floating card: those sit at the bottom of
+        // the screen and would show the confirmation there as well.
+        let question = None;
+        let stage = xfer::card_stage(&xfer::CardIn { outcome, ran_ms, since_end_ms, asking: false, dismissed: self.dismissed });
         let pace = if running && !paused { self.stats.pace(self.secs(), (self.done, self.total), b) } else { Pace::default() };
         let can_undo = self.undo_mark.as_ref().and_then(|m| m.lock().ok().and_then(|g| g.clone())).is_some_and(|p| crate::undo::last_made(&p));
         OpView {
@@ -490,7 +494,7 @@ impl OpState {
             open_dest: self.open_dest.clone(),
             can_undo,
             action: self.action.clone(),
-            brief: xfer::Brief { running, noticed: ran_ms >= xfer::CARD_APPEAR_MS, asking: question.is_some(), failed: matches!(self.phase, OpPhase::Failed(_)), dismissed: self.dismissed },
+            brief: xfer::Brief { running, noticed: ran_ms >= xfer::CARD_APPEAR_MS, asking: false, failed: matches!(self.phase, OpPhase::Failed(_)), dismissed: self.dismissed },
         }
     }
 }
@@ -2038,14 +2042,15 @@ mod tests {
         assert_eq!(slow.view().stage, Stage::Running);
         let fresh = op(2, "fresh", OpPhase::Running, 1, 4);
         assert_eq!(fresh.view().stage, Stage::Hidden);
-        // a question
+        // a question: answered in the centered dialog, never on the bottom strip or card
         let (tx, _rx) = std::sync::mpsc::channel();
         let mut asking = op(3, "asking", OpPhase::Running, 0, 1);
         asking.question = Some(Question { count: 3, list: Vec::new(), reply: std::rc::Rc::new(std::cell::RefCell::new(Some(tx))) });
         let v = asking.view();
-        assert_eq!((v.stage, v.question), (Stage::Asking, Some(3)));
-        assert!(v.brief.asking);
-        // answered elsewhere (the dialog took the reply): the question is gone
+        assert_eq!(v.question, None, "the confirmation belongs to the centered dialog");
+        assert!(!v.brief.asking);
+        assert!(asking.question.is_some(), "the dialog still has the question to answer");
+        // answered elsewhere (the dialog took the reply): the operation clears the question
         if let Some(q) = &asking.question {
             q.reply.borrow_mut().take();
         }

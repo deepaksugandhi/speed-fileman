@@ -8,7 +8,6 @@ mod cut_marks;
 pub mod bench;
 mod fast_start;
 mod bench_view;
-mod donate;
 mod ferry;
 mod addons;
 mod hyperdownload;
@@ -1001,7 +1000,6 @@ pub fn main() {
             None if no_window => search_pipe::watch_idle(cx),
             None => {
                 installer::count_start(cx);
-                donate::refresh();
                 start_mark("opening the window");
                 let no_start = start.is_none();
                 open_main_window(if open_look_settings { Some(Location::Settings) } else { start.clone() }, None, None, cx);
